@@ -56,12 +56,19 @@ export default function PokerCarousel() {
   }
 
   return (
-    <div className="w-full py-16 flex justify-center items-center min-h-[600px] bg-black">
+    <div className="w-full pt-52 pb-16 flex flex-col justify-center items-center min-h-[600px] bg-black">
       <div 
         ref={containerRef}
-        className="relative w-[45rem] h-[25rem] mb-4"
+        className="relative w-[45rem] h-[25rem] mb-4 z-10"
         style={{ userSelect: 'none' }}
       >
+        {/* PHOTOS标题 - 容器内部背景文字 */}
+        <div className="absolute -top-44 left-1/2 transform -translate-x-1/2 text-center" style={{ zIndex: -1 }}>
+          <h1 className="font-bold text-white tracking-[0.2em]" style={{ fontSize: '11rem', lineHeight: '0.8' }}>
+            PHOTOS
+          </h1>
+        </div>
+
         {/* 渲染5张扑克牌 - 对应原HTML结构 */}
         <div 
           className="poker absolute w-[20rem] h-[26rem] border-[0.15rem] border-white rounded-[1.5rem] bg-[#17f700] overflow-hidden"
@@ -140,13 +147,23 @@ export default function PokerCarousel() {
 
         {/* 最右侧卡牌的点击区域和蒙版效果 */}
         <div
-          className="absolute w-[20rem] h-[26rem] border-[0.15rem] border-white rounded-[1.5rem] bg-white bg-opacity-0 hover:bg-opacity-20 transition-all duration-300 cursor-pointer z-[1000]"
+          className="absolute w-[20rem] h-[26rem] border-[0.15rem] border-white rounded-[1.5rem] bg-white bg-opacity-0 hover:bg-opacity-20 transition-all duration-300 cursor-pointer z-[9999]"
           style={{
             transformOrigin: 'bottom left',
             transform: 'rotate(6deg) translate(125%, -23%)',
           }}
           onClick={handleMove}
         />
+      </div>
+
+      {/* 下方描述文字 */}
+      <div className="mt-8 text-center">
+        <h2 className="text-2xl font-bold text-white mb-2">
+          GET MORE PHOTOS OF HAKIMI
+        </h2>
+        <p className="text-lg text-green-400 font-bold tracking-wider">
+          1999 - 2025
+        </p>
       </div>
     </div>
   )
