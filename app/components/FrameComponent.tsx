@@ -45,20 +45,111 @@ export function FrameComponent({
   isHovered,
 }: FrameComponentProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const hlsRef = useRef<any>(null)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [isHlsSupported, setIsHlsSupported] = useState(false)
 
+  // 检测是否为m3u8视频
+  const isM3u8Video = video.includes('.m3u8')
+
+  // 初始化HLS支持检测
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsHlsSupported(!!window.Hls)
+    }
+  }, [])
+
+  // HLS视频加载逻辑
+  useEffect(() => {
+    if (!videoRef.current || !isM3u8Video) return
+
+    const videoElement = videoRef.current
+
+    // 动态加载HLS.js
+    const loadHls = async () => {
+      if (!window.Hls && isM3u8Video) {
+        try {
+          const Hls = (await import('hls.js')).default
+          window.Hls = Hls
+        } catch (error) {
+          console.error('Failed to load HLS.js:', error)
+          return
+        }
+      }
+
+      if (window.Hls && window.Hls.isSupported()) {
+        // 清理之前的HLS实例
+        if (hlsRef.current) {
+          hlsRef.current.destroy()
+        }
+
+        const hls = new window.Hls({
+          enableWorker: false,
+          lowLatencyMode: true,
+          backBufferLength: 90,
+        })
+
+        hlsRef.current = hls
+        hls.loadSource(video)
+        hls.attachMedia(videoElement)
+
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          // 仅在悬浮时播放
+          if (isHovered) {
+            videoElement.play().catch(() => {
+              console.log("Autoplay prevented")
+            })
+          }
+        })
+
+        hls.on(window.Hls.Events.ERROR, (event: any, data: any) => {
+          if (data.fatal) {
+            switch (data.type) {
+              case window.Hls.ErrorTypes.NETWORK_ERROR:
+                console.log('Fatal network error encountered, try to recover')
+                hls.startLoad()
+                break
+              case window.Hls.ErrorTypes.MEDIA_ERROR:
+                console.log('Fatal media error encountered, try to recover')
+                hls.recoverMediaError()
+                break
+              default:
+                console.log('Fatal error, cannot recover')
+                hls.destroy()
+                break
+            }
+          }
+        })
+      } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+        // Safari原生支持
+        videoElement.src = video
+      }
+    }
+
+    loadHls()
+
+    return () => {
+      if (hlsRef.current) {
+        hlsRef.current.destroy()
+        hlsRef.current = null
+      }
+    }
+  }, [video, isM3u8Video])
+
+  // 播放控制逻辑
   useEffect(() => {
     if (!videoRef.current) return
 
+    const videoElement = videoRef.current
     const shouldPlay = autoplayMode === "all" || (autoplayMode === "hover" && isHovered)
 
     if (shouldPlay && !isPlaying) {
-      videoRef.current.play().catch(() => {
+      videoElement.play().catch(() => {
         console.log("Autoplay prevented")
       })
       setIsPlaying(true)
     } else if (!shouldPlay && isPlaying) {
-      videoRef.current.pause()
+      videoElement.pause()
       setIsPlaying(false)
     }
   }, [autoplayMode, isHovered, isPlaying])
@@ -89,7 +180,7 @@ export function FrameComponent({
       >
         <video
           ref={videoRef}
-          src={video}
+          src={!isM3u8Video ? video : undefined}
           style={{
             width: "100%",
             height: "100%",
@@ -98,6 +189,7 @@ export function FrameComponent({
           loop
           muted
           playsInline
+          preload={isM3u8Video ? "none" : "metadata"} // m3u8格式不预加载，普通视频只加载元数据
         />
       </div>
 

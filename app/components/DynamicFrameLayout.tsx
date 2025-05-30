@@ -9,17 +9,17 @@ import { Button } from "@/components/ui/button"
 const GRID_SIZE = 12
 const CELL_SIZE = 60 // pixels per grid cell
 
-// 环湾城视频源
+// 环湾城视频源 - 更新为m3u8格式
 const VIDEOS = [
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E6%B7%B1%E5%9C%B3-YI9hDruCRgmMCSjAsTQqS9K6gzhChe.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E6%96%B0%E8%90%A5%E9%94%80%E4%B8%AD%E5%BF%83-aTkiXM44xGTl797ydMhdBdDZXH0h53.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E9%80%9A%E8%A7%88-1P4PIRA6kyDvKSJUqN8YvO5N0MYJHb.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E7%A6%8F%E7%94%B0-SDKdPKRN9pOBWw8OdB6VqTqY4lOLtT.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E5%98%89%E4%BD%A9%E4%B9%90-0wQpMg0PjDAAPRvw4NxbKCaWhtNdyx.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E6%88%BF%E9%97%B43-8tRJDYY5Iq5OdcuupUchbrJ78qLVqh.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E7%90%86%E6%83%B3%E6%B7%B1%E5%9C%B3-%E6%98%A5-OKYmgiK0FOP9eEGxvkhH2Bru2NFx3I.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/pet-TRwgwzHNDGuxP0SHRxO1noyE0yMiIu.mp4",
-  "https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/%E7%8E%AF%E6%B9%BE%E5%9F%8E/%E4%B8%9A%E4%B8%BB%E8%AF%B4%EF%BD%9C%E6%B7%B1%E6%B8%AF%E5%8F%8C%E5%9F%8E%E5%B7%A5%E4%BD%9C%E7%94%9F%E6%B4%BB%E7%9A%84%E4%B8%9A%E4%B8%BBSuki%E5%92%8CDaniel%EF%BC%8C%E8%AE%B2%E8%BF%B0%E4%BA%86%E4%BB%96%E4%BB%AC%E5%AE%89%E5%AE%B6%E9%87%91%E5%9C%B0%E7%8E%AF%E6%B9%BE%E5%9F%8E%EF%BC%8C%E4%BB%8E%E5%BF%83%E5%8A%A8%E5%88%B0%E5%BF%83%E5%AE%9A%E7%9A%84%E8%BF%87%E7%A8%8B%E3%80%82%23%E7%88%B1%E6%83%85%20%23%E9%87%91%E5%9C%B0%E7%8E%AF%E6%B9%BE%E5%9F%8E%20%23%E8%B1%AA%E5%AE%85%20%23%E6%B7%B1%E5%9C%B3%20%23%E4%BA%BA%E6%96%87%E8%AE%B0%E5%BD%95-PdFtIxz8aFhfThvXM6uN9COruFRNLi.mp4",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=4b4286fcc04c31a0&userId=13149&flsign=121c2a099c266721fd3edf8a04bfd7d9&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=8d090d19ab401e1a&userId=13149&flsign=b426a98cb65492033cc0510a18fb0db7&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=971108a520b76607&userId=13149&flsign=0acfe0b3eade466ddfe12effb93aafb0&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=8a0a0fe9c1ae3a3b&userId=13149&flsign=2d1f27944dea536f932f89a2d7d71491&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=449c51622d43d269&userId=13149&flsign=e1c060a8a012de1686fb60c5005f75ab&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=ad4f8dc44a02f785&userId=13149&flsign=ed040e029c194b2310733ad2b1349509&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=387965ee3ea6c91d&userId=13149&flsign=f74cbb1abceee01a40b4dd6a30bbc1cd&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=067f262e87947a60&userId=13149&flsign=dc649b5ebff078aaea5122e612397a4e&ext=.m3u8",
+  "https://permalink.dogevideo.com/player/get.m3u8?vcode=0e976fe2dc4c68e4&userId=13149&flsign=705fdba311e3fc78b299102590700e3b&ext=.m3u8",
 ] as const
 
 interface Frame {
@@ -323,6 +323,7 @@ export default function DynamicFrameLayout() {
                     showControls={showControls && !cleanInterface}
                     label={`Frame ${frame.id}`}
                     showFrame={showFrames}
+                    autoplayMode="hover"
                     isHovered={
                       hovered?.row === Math.floor(frame.defaultPos.y / 4) &&
                       hovered?.col === Math.floor(frame.defaultPos.x / 4)
