@@ -1,9 +1,34 @@
 "use client"
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { useLoading } from '@/app/context/LoadingContext'
+
+// 添加防抖hook
+const useDebounce = (callback: Function, delay: number) => {
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  
+  const debouncedCallback = useCallback((...args: any[]) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
+    
+    timeoutRef.current = setTimeout(() => {
+      callback(...args)
+    }, delay)
+  }, [callback, delay])
+  
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+  
+  return debouncedCallback
+}
 
 // 添加列宽调整的CSS样式
 const tableResizeStyles = `
@@ -200,12 +225,13 @@ const useSupabaseConnection = () => {
   return { isConnected, connectionError }
 }
 
+// 修改表项接口以支持可选的数值字段
 interface TableItem {
   id: string
   category: string
   name: string
-  price: number
-  lifespan: number
+  price: number | null  // 改为可空
+  lifespan: number | null  // 改为可空
   startDate: string
   endDate: string
   created_at?: string
@@ -216,10 +242,10 @@ interface FixedExpenseItem {
   id: string
   type: string
   name: string
-  amount: number
+  amount: number | null  // 改为可空
   currency: 'CNY' | 'USD'
   start_date: string
-  duration_days: number
+  duration_days: number | null  // 改为可空
   end_date: string
   is_frozen?: boolean
   created_at?: string
@@ -241,6 +267,158 @@ export default function TablePage() {
   const [historyItems, setHistoryItems] = useState<TableItem[][]>([])
   const [historyFixedExpenses, setHistoryFixedExpenses] = useState<FixedExpenseItem[][]>([])
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
+
+  // 添加本地输入状态以减少刷新
+  const [localInputs, setLocalInputs] = useState<{[key: string]: any}>({})
+
+  // 防抖更新函数
+  const debouncedUpdateItem = useDebounce(async (id: string, field: keyof TableItem, value: string | number | null) => {
+    try {
+      // 保存当前状态到历史记录
+      if (currentTable === 'items') {
+        const newHistory = historyItems.slice(0, currentHistoryIndex + 1)
+        newHistory.push([...items])
+        setHistoryItems(newHistory)
+        setCurrentHistoryIndex(newHistory.length - 1)
+      }
+
+      const updatedItem = { ...items.find(item => item.id === id)! }
+      
+      if (field === 'startDate' || field === 'lifespan') {
+        if (field === 'startDate') {
+          updatedItem.startDate = value as string
+          updatedItem.endDate = calculateEndDate(value as string, updatedItem.lifespan || 0)
+        } else if (field === 'lifespan') {
+          const lifespanValue = value as number | null
+          updatedItem.lifespan = lifespanValue
+          if (lifespanValue !== null) {
+            updatedItem.endDate = calculateEndDate(updatedItem.startDate, lifespanValue)
+          }
+        }
+      } else {
+        updatedItem[field] = value as any
+      }
+
+      // 只更新数据库，不重新获取数据
+      const { error } = await supabase
+        .from('items')
+        .update(updatedItem)
+        .eq('id', id)
+
+      if (error) throw error
+
+      // 只更新本地状态，不刷新页面
+      setItems(prevItems => 
+        prevItems.map(item => 
+          item.id === id ? updatedItem : item
+        )
+      )
+      
+      // 清除本地输入状态
+      setLocalInputs(prev => {
+        const newState = { ...prev }
+        delete newState[`${id}_${field}`]
+        return newState
+      })
+    } catch (err: any) {
+      setError(`更新失败: ${err?.message || '未知错误'}`)
+    }
+  }, 500)
+
+  const debouncedUpdateFixedExpense = useDebounce(async (id: string, field: keyof FixedExpenseItem, value: string | number | boolean | null) => {
+    try {
+      if (currentTable === 'fixed_expenses') {
+        const newHistory = historyFixedExpenses.slice(0, currentHistoryIndex + 1)
+        newHistory.push([...fixedExpenses])
+        setHistoryFixedExpenses(newHistory)
+        setCurrentHistoryIndex(newHistory.length - 1)
+      }
+
+      const itemToUpdate = fixedExpenses.find(item => item.id === id)
+      if (!itemToUpdate) return
+
+      const updatedItem = {
+        ...itemToUpdate,
+        [field]: field === 'name' ? (value || '') : value
+      }
+
+      if (field === 'start_date' || field === 'duration_days') {
+        const startDate = new Date(field === 'start_date' ? value as string : itemToUpdate.start_date)
+        const durationDays = field === 'duration_days' ? (value as number) || 0 : itemToUpdate.duration_days || 0
+        startDate.setDate(startDate.getDate() + durationDays)
+        updatedItem.end_date = startDate.toISOString().split('T')[0]
+      }
+
+      // 只更新数据库，不重新获取数据
+      const { error } = await supabase
+        .from('fixed_expenses')
+        .update(updatedItem)
+        .eq('id', id)
+
+      if (error) throw error
+
+      // 只更新本地状态，不刷新页面
+      setFixedExpenses(prevItems => 
+        prevItems.map(item => item.id === id ? updatedItem : item)
+      )
+      
+      // 清除本地输入状态
+      setLocalInputs(prev => {
+        const newState = { ...prev }
+        delete newState[`${id}_${field}`]
+        return newState
+      })
+    } catch (err: any) {
+      setError(`更新失败: ${err?.message || '未知错误'}`)
+    }
+  }, 500)
+
+  // 处理输入值变化
+  const handleInputChange = (id: string, field: string, value: string | boolean, isItem: boolean = true) => {
+    const key = `${id}_${field}`
+    setLocalInputs(prev => ({ ...prev, [key]: value }))
+    
+    // 自动判断字段所属的表
+    const fixedExpenseOnlyFields = ['type', 'amount', 'currency', 'start_date', 'duration_days', 'end_date', 'is_frozen']
+    const itemOnlyFields = ['category', 'name', 'price', 'lifespan', 'startDate', 'endDate']
+    
+    if (fixedExpenseOnlyFields.includes(field)) {
+      isItem = false
+    } else if (itemOnlyFields.includes(field)) {
+      isItem = true
+    }
+    
+    // 解析数值
+    let parsedValue: any = value
+    if (field === 'price' || field === 'amount') {
+      if (typeof value === 'string') {
+        parsedValue = value === '' ? null : parseFloat(value)
+        if (isNaN(parsedValue)) parsedValue = null
+      }
+    } else if (field === 'lifespan' || field === 'duration_days') {
+      if (typeof value === 'string') {
+        parsedValue = value === '' ? null : parseFloat(value)  // 支持小数
+        if (isNaN(parsedValue)) parsedValue = null
+      }
+    } else {
+      parsedValue = value
+    }
+    
+    if (isItem) {
+      debouncedUpdateItem(id, field as keyof TableItem, parsedValue)
+    } else {
+      debouncedUpdateFixedExpense(id, field as keyof FixedExpenseItem, parsedValue)
+    }
+  }
+
+  // 获取显示值的辅助函数
+  const getDisplayValue = (id: string, field: string, originalValue: any) => {
+    const key = `${id}_${field}`
+    if (localInputs.hasOwnProperty(key)) {
+      return localInputs[key]
+    }
+    return originalValue === null ? '' : originalValue
+  }
 
   // 表格切换时重置历史记录索引
   useEffect(() => {
@@ -372,7 +550,7 @@ export default function TablePage() {
         router.push('/explore')
         return
       }
-
+      
       const { error } = await supabase
         .from('fixed_expenses')
         .delete()
@@ -387,85 +565,13 @@ export default function TablePage() {
     }
   }
 
-  // 更新年固定支出数据并保存历史记录
-  const updateFixedExpense = async (id: string, field: keyof FixedExpenseItem, value: string | number | boolean) => {
-    try {
-      // 保存当前状态到历史记录 - 在任何修改之前都保存
-      if (currentTable === 'fixed_expenses') {
-        // 如果当前不是最新状态，需要截断后续历史
-        const newHistory = historyFixedExpenses.slice(0, currentHistoryIndex + 1)
-        newHistory.push([...fixedExpenses])
-        setHistoryFixedExpenses(newHistory)
-        setCurrentHistoryIndex(newHistory.length - 1)
-      }
-
-      const itemToUpdate = fixedExpenses.find(item => item.id === id)
-      if (!itemToUpdate) return
-
-      const updatedItem = {
-        ...itemToUpdate,
-        [field]: field === 'name' ? (value || '') : value
-      }
-
-      if (field === 'start_date' || field === 'duration_days') {
-        const startDate = new Date(field === 'start_date' ? value as string : itemToUpdate.start_date)
-        startDate.setDate(startDate.getDate() + (field === 'duration_days' ? value as number : itemToUpdate.duration_days))
-        updatedItem.end_date = startDate.toISOString().split('T')[0]
-      }
-
-      const { error } = await supabase
-        .from('fixed_expenses')
-        .update(updatedItem)
-        .eq('id', id)
-
-      if (error) throw error
-
-      setFixedExpenses(prevItems => 
-        prevItems.map(item => item.id === id ? updatedItem : item)
-      )
-    } catch (err: any) {
-      setError(`更新失败: ${err?.message || '未知错误'}`)
-    }
+  // 计算结束日期
+  const calculateEndDate = (startDate: string, lifespan: number) => {
+    const date = new Date(startDate)
+    date.setDate(date.getDate() + lifespan)
+    return date.toISOString().split('T')[0]
   }
 
-  // 添加新年固定支出数据
-  const addNewFixedExpense = async () => {
-    try {
-      if (!user) {
-        router.push('/explore')
-        return
-      }
-
-      const today = new Date().toISOString().split('T')[0]
-      
-      const newItem = {
-        type: '',
-        name: '',
-        amount: 0,
-        currency: 'CNY' as const,
-        start_date: today,
-        duration_days: 0,
-        end_date: today,
-        is_frozen: false,
-        created_at: new Date().toISOString(),
-        user_id: user.id
-      }
-      
-      const { data, error } = await supabase
-        .from('fixed_expenses')
-        .insert(newItem)
-        .select()
-
-      if (error) throw error
-
-      if (data && data.length > 0) {
-        setFixedExpenses(prevItems => [...prevItems, data[0]])
-      }
-    } catch (err: any) {
-      setError(`添加新项失败: ${err?.message || '未知错误'}`)
-    }
-  }
-  
   // 加载数据
   const fetchItems = async () => {
     try {
@@ -542,205 +648,22 @@ export default function TablePage() {
     }
   }
 
-  // 计算结束日期
-  const calculateEndDate = (startDate: string, lifespan: number) => {
-    const date = new Date(startDate)
-    date.setDate(date.getDate() + lifespan)
-    return date.toISOString().split('T')[0]
-  }
-
-  // 更新项目并保存历史记录
-  const updateItem = async (id: string, field: keyof TableItem, value: string | number) => {
-    try {
-      // 保存当前状态到历史记录 - 在任何修改之前都保存
-      if (currentTable === 'items') {
-        // 如果当前不是最新状态，需要截断后续历史
-        const newHistory = historyItems.slice(0, currentHistoryIndex + 1)
-        newHistory.push([...items])
-        setHistoryItems(newHistory)
-        setCurrentHistoryIndex(newHistory.length - 1)
-      }
-
-      // 如果是日期或寿命改变，需要重新计算结束日期
-      const updatedItem = { ...items.find(item => item.id === id)! }
-      
-      if (field === 'startDate' || field === 'lifespan') {
-        if (field === 'startDate') {
-          updatedItem.startDate = value as string
-          updatedItem.endDate = calculateEndDate(value as string, updatedItem.lifespan)
-        } else if (field === 'lifespan') {
-          updatedItem.lifespan = value as number
-          updatedItem.endDate = calculateEndDate(updatedItem.startDate, value as number)
-        }
-      } else {
-        updatedItem[field] = value as any
-      }
-
-      const { error } = await supabase
-        .from('items')
-        .update(updatedItem)
-        .eq('id', id)
-
-      if (error) throw error
-
-      // 更新本地状态
-      setItems(prevItems => 
-        prevItems.map(item => 
-          item.id === id ? updatedItem : item
-        )
-      )
-    } catch (err: any) {
-      setError(`更新失败: ${err?.message || '未知错误'}`)
-    }
-  }
-
-  // 修复撤回/恢复逻辑，支持所有表格并刷新数据
-  const handleUndo = async () => {
-    if (currentHistoryIndex > 0) {
-      const newIndex = currentHistoryIndex - 1
-      setCurrentHistoryIndex(newIndex)
-      
-      if (currentTable === 'items') {
-        setItems(historyItems[newIndex])
-        // 同步到数据库
-        for (const item of historyItems[newIndex]) {
-          await supabase.from('items').upsert(item)
-        }
-        // 刷新数据
-        await fetchItems()
-      } else if (currentTable === 'fixed_expenses') {
-        setFixedExpenses(historyFixedExpenses[newIndex])
-        // 同步到数据库
-        for (const item of historyFixedExpenses[newIndex]) {
-          await supabase.from('fixed_expenses').upsert(item)
-        }
-        // 刷新数据
-        await fetchFixedExpenses()
-      }
-    }
-  }
-
-  // 恢复操作，支持所有表格并刷新数据
-  const handleRedo = async () => {
-    const maxLength = currentTable === 'items' ? historyItems.length : historyFixedExpenses.length
-    
-    if (currentHistoryIndex < maxLength - 1) {
-      const newIndex = currentHistoryIndex + 1
-      setCurrentHistoryIndex(newIndex)
-      
-      if (currentTable === 'items') {
-        setItems(historyItems[newIndex])
-        // 同步到数据库
-        for (const item of historyItems[newIndex]) {
-          await supabase.from('items').upsert(item)
-        }
-        // 刷新数据
-        await fetchItems()
-      } else if (currentTable === 'fixed_expenses') {
-        setFixedExpenses(historyFixedExpenses[newIndex])
-        // 同步到数据库
-        for (const item of historyFixedExpenses[newIndex]) {
-          await supabase.from('fixed_expenses').upsert(item)
-        }
-        // 刷新数据
-        await fetchFixedExpenses()
-      }
-    }
-  }
-
-  // 获取当前表格的历史状态
-  const getCurrentHistoryLength = () => {
-    return currentTable === 'items' ? historyItems.length : historyFixedExpenses.length
-  }
-
-  const getCurrentHistoryIndex = () => {
-    if (currentTable === 'items') {
-      return historyItems.length > 0 ? currentHistoryIndex : -1
-    } else {
-      return historyFixedExpenses.length > 0 ? currentHistoryIndex : -1
-    }
-  }
-
-  // 添加新项目
-  const addNewItem = async () => {
-    try {
-      if (!user) {
-        router.push('/explore')
-        return
-      }
-
-      const today = new Date().toISOString().split('T')[0]
-
-      const newItem = {
-        category: '',
-        name: '',
-        price: 0,
-        lifespan: 0,
-        startDate: today,
-        endDate: today,
-        created_at: new Date().toISOString(),
-        user_id: user.id
-      }
-      
-        const { data, error } = await supabase
-          .from('items')
-          .insert(newItem)
-            .select()
-            
-      if (error) throw error
-        
-        if (data && data.length > 0) {
-          setItems(prevItems => [...prevItems, data[0]])
-      }
-    } catch (err: any) {
-      setError(`添加新项失败: ${err?.message || '未知错误'}`)
-    }
-  }
-
-  // 登出
-  const handleSignOut = async () => {
-    try {
-      await supabase.auth.signOut()
-      router.push('/explore')
-    } catch (err) {
-      setError('登出失败')
-    }
-  }
-
-  // 手动刷新数据
-  const refreshData = async () => {
-    if (!user) return
-    
-    setRefreshing(true)
-    try {
-      if (currentTable === 'items') {
-        await fetchItems()
-      } else if (currentTable === 'fixed_expenses') {
-        await fetchFixedExpenses()
-      }
-    } catch (err) {
-      console.error("刷新数据失败:", err)
-    } finally {
-      setRefreshing(false)
-    }
-  }
-
   // 计算年消费
   const calculateAnnualAmount = (item: FixedExpenseItem) => {
-    const annualFrequency = item.duration_days > 0 ? 365 / item.duration_days : 0
-    const annualAmount = item.amount * annualFrequency
+    const amount = item.amount || 0
+    const durationDays = item.duration_days || 0
+    const annualFrequency = durationDays > 0 ? 365 / durationDays : 0
+    const annualAmount = amount * annualFrequency
     return item.currency === 'USD' ? annualAmount * exchangeRate : annualAmount
   }
 
-  // 计算总价(人民币) - 排除冻结项目
+  // 计算总价 - 处理null值
   const calculateTotalAmount = useCallback(() => {
     if (currentTable === 'items') {
-      return items.reduce((sum, item) => sum + item.price, 0)
+      return items.reduce((sum, item) => sum + (item.price || 0), 0)
     } else {
       return fixedExpenses.reduce((sum, item) => {
-        // 如果项目被冻结，不参与计算
         if (item.is_frozen) return sum
-        
         const annualAmount = calculateAnnualAmount(item)
         return sum + annualAmount
       }, 0)
@@ -797,6 +720,170 @@ export default function TablePage() {
     }
   }, [])
 
+  // 修复撤回/恢复逻辑，支持所有表格
+  const handleUndo = async () => {
+    if (currentHistoryIndex > 0) {
+      const newIndex = currentHistoryIndex - 1
+      setCurrentHistoryIndex(newIndex)
+      
+      if (currentTable === 'items') {
+        const historyData = historyItems[newIndex]
+        setItems(historyData)
+        // 同步到数据库
+        for (const item of historyData) {
+          await supabase.from('items').upsert(item)
+        }
+      } else if (currentTable === 'fixed_expenses') {
+        const historyData = historyFixedExpenses[newIndex]
+        setFixedExpenses(historyData)
+        // 同步到数据库
+        for (const item of historyData) {
+          await supabase.from('fixed_expenses').upsert(item)
+        }
+      }
+    }
+  }
+
+  // 恢复操作，支持所有表格
+  const handleRedo = async () => {
+    const maxLength = currentTable === 'items' ? historyItems.length : historyFixedExpenses.length
+    
+    if (currentHistoryIndex < maxLength - 1) {
+      const newIndex = currentHistoryIndex + 1
+      setCurrentHistoryIndex(newIndex)
+      
+      if (currentTable === 'items') {
+        const historyData = historyItems[newIndex]
+        setItems(historyData)
+        // 同步到数据库
+        for (const item of historyData) {
+          await supabase.from('items').upsert(item)
+        }
+      } else if (currentTable === 'fixed_expenses') {
+        const historyData = historyFixedExpenses[newIndex]
+        setFixedExpenses(historyData)
+        // 同步到数据库
+        for (const item of historyData) {
+          await supabase.from('fixed_expenses').upsert(item)
+        }
+      }
+    }
+  }
+
+  // 获取当前表格的历史状态
+  const getCurrentHistoryLength = () => {
+    return currentTable === 'items' ? historyItems.length : historyFixedExpenses.length
+  }
+
+  const getCurrentHistoryIndex = () => {
+    if (currentTable === 'items') {
+      return historyItems.length > 0 ? currentHistoryIndex : -1
+    } else {
+      return historyFixedExpenses.length > 0 ? currentHistoryIndex : -1
+    }
+  }
+
+  // 修改新项目添加以设置null值
+  const addNewItem = async () => {
+    try {
+      if (!user) {
+        router.push('/explore')
+        return
+      }
+
+      const today = new Date().toISOString().split('T')[0]
+
+      const newItem = {
+        category: '',
+        name: '',
+        price: null,  // 改为null
+        lifespan: null,  // 改为null
+        startDate: today,
+        endDate: today,
+        created_at: new Date().toISOString(),
+        user_id: user.id
+      }
+      
+      const { data, error } = await supabase
+        .from('items')
+        .insert(newItem)
+        .select()
+          
+      if (error) throw error
+      
+      if (data && data.length > 0) {
+        setItems(prevItems => [...prevItems, data[0]])
+      }
+    } catch (err: any) {
+      setError(`添加新项失败: ${err?.message || '未知错误'}`)
+    }
+  }
+
+  const addNewFixedExpense = async () => {
+    try {
+      if (!user) {
+        router.push('/explore')
+        return
+      }
+
+      const today = new Date().toISOString().split('T')[0]
+      
+      const newItem = {
+        type: '',
+        name: '',
+        amount: null,  // 改为null
+        currency: 'CNY' as const,
+        start_date: today,
+        duration_days: null,  // 改为null
+        end_date: today,
+        is_frozen: false,
+        created_at: new Date().toISOString(),
+        user_id: user.id
+      }
+      
+      const { data, error } = await supabase
+        .from('fixed_expenses')
+        .insert(newItem)
+        .select()
+
+      if (error) throw error
+
+      if (data && data.length > 0) {
+        setFixedExpenses(prevItems => [...prevItems, data[0]])
+      }
+    } catch (err: any) {
+      setError(`添加新项失败: ${err?.message || '未知错误'}`)
+    }
+  }
+
+  // 登出
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut()
+      router.push('/explore')
+    } catch (err) {
+      setError('登出失败')
+    }
+  }
+
+  // 手动刷新数据
+  const refreshData = async () => {
+    if (!user) return
+    
+    setRefreshing(true)
+    try {
+      if (currentTable === 'items') {
+        await fetchItems()
+      } else if (currentTable === 'fixed_expenses') {
+        await fetchFixedExpenses()
+      }
+    } catch (err) {
+      console.error("刷新数据失败:", err)
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
   // 删除"加载中..."文本，使用全局加载动画
   if (!isConnected && connectionError) {
     return <div className="min-h-screen flex items-center justify-center text-red-500">连接错误: {connectionError}</div>
@@ -829,10 +916,10 @@ export default function TablePage() {
               <div 
                 key={table.id} 
                 onClick={() => setCurrentTable(table.id)}
-                className={`px-4 py-3 rounded-lg flex items-center cursor-pointer transition-colors ${
+                className={`px-4 py-3 rounded-lg flex items-center cursor-pointer transition-colors duration-200 ${
                   table.id === currentTable 
                     ? 'bg-[#2563eb] text-white' 
-                    : 'text-gray-600 hover:bg-gray-100'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
                 }`}
               >
                 <span className="text-sm">{table.name}</span>
@@ -969,40 +1056,46 @@ export default function TablePage() {
                       <td className="px-6 py-4">
                         <input
                           type="text"
-                          value={item.category}
-                          onChange={(e) => updateItem(item.id, 'category', e.target.value)}
+                          value={getDisplayValue(item.id, 'category', item.category)}
+                          onChange={(e) => handleInputChange(item.id, 'category', e.target.value)}
                           className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                         />
                       </td>
                       <td className="px-6 py-4">
                         <input
                           type="text"
-                          value={item.name}
-                          onChange={(e) => updateItem(item.id, 'name', e.target.value)}
+                          value={getDisplayValue(item.id, 'name', item.name)}
+                          onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
                           className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                         />
                       </td>
                       <td className="px-6 py-4">
                         <input
                           type="number"
-                          value={item.price}
-                          onChange={(e) => updateItem(item.id, 'price', parseFloat(e.target.value) || 0)}
+                          value={getDisplayValue(item.id, 'price', item.price)}
+                          onChange={(e) => handleInputChange(item.id, 'price', e.target.value)}
+                          step="0.01"
+                          min="0"
+                          placeholder="输入价格"
                           className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                         />
                       </td>
                       <td className="px-6 py-4">
                         <input
                           type="number"
-                          value={item.lifespan}
-                          onChange={(e) => updateItem(item.id, 'lifespan', parseInt(e.target.value) || 0)}
+                          value={getDisplayValue(item.id, 'lifespan', item.lifespan)}
+                          onChange={(e) => handleInputChange(item.id, 'lifespan', e.target.value)}
+                          step="0.1"
+                          min="0"
+                          placeholder="输入天数"
                           className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                         />
                       </td>
                       <td className="px-6 py-4">
                         <input
                           type="date"
-                          value={item.startDate}
-                          onChange={(e) => updateItem(item.id, 'startDate', e.target.value)}
+                          value={getDisplayValue(item.id, 'startDate', item.startDate)}
+                          onChange={(e) => handleInputChange(item.id, 'startDate', e.target.value)}
                           className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                         />
                       </td>
@@ -1099,7 +1192,7 @@ export default function TablePage() {
                       <tr key={item.id} className={`hover:bg-gray-50 ${item.is_frozen ? 'bg-gray-100 opacity-60' : ''}`}>
                         <td className="px-6 py-4">
                           <button
-                            onClick={() => updateFixedExpense(item.id, 'is_frozen', !item.is_frozen)}
+                            onClick={() => handleInputChange(item.id, 'is_frozen', !item.is_frozen, false)}
                             className={`p-2 rounded-lg transition-colors duration-300 ${
                               item.is_frozen 
                                 ? 'bg-blue-500 text-white hover:bg-blue-600' 
@@ -1113,8 +1206,8 @@ export default function TablePage() {
                         <td className="px-6 py-4">
                           <input
                             type="text"
-                            value={item.type || ''}
-                            onChange={(e) => updateFixedExpense(item.id, 'type', e.target.value)}
+                            value={getDisplayValue(item.id, 'type', item.type)}
+                            onChange={(e) => handleInputChange(item.id, 'type', e.target.value, false)}
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           />
@@ -1122,8 +1215,8 @@ export default function TablePage() {
                         <td className="px-6 py-4">
                           <input
                             type="text"
-                            value={item.name || ''}
-                            onChange={(e) => updateFixedExpense(item.id, 'name', e.target.value)}
+                            value={getDisplayValue(item.id, 'name', item.name)}
+                            onChange={(e) => handleInputChange(item.id, 'name', e.target.value, false)}
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           />
@@ -1131,16 +1224,19 @@ export default function TablePage() {
                         <td className="px-6 py-4">
                           <input
                             type="number"
-                            value={item.amount}
-                            onChange={(e) => updateFixedExpense(item.id, 'amount', parseFloat(e.target.value) || 0)}
+                            value={getDisplayValue(item.id, 'amount', item.amount)}
+                            onChange={(e) => handleInputChange(item.id, 'amount', e.target.value, false)}
+                            step="0.01"
+                            min="0"
+                            placeholder="输入金额"
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           />
                         </td>
                         <td className="px-6 py-4">
                           <select
-                            value={item.currency}
-                            onChange={(e) => updateFixedExpense(item.id, 'currency', e.target.value as 'CNY' | 'USD')}
+                            value={getDisplayValue(item.id, 'currency', item.currency)}
+                            onChange={(e) => handleInputChange(item.id, 'currency', e.target.value as 'CNY' | 'USD', false)}
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           >
@@ -1154,8 +1250,8 @@ export default function TablePage() {
                         <td className="px-6 py-4">
                           <input
                             type="date"
-                            value={item.start_date}
-                            onChange={(e) => updateFixedExpense(item.id, 'start_date', e.target.value)}
+                            value={getDisplayValue(item.id, 'start_date', item.start_date)}
+                            onChange={(e) => handleInputChange(item.id, 'start_date', e.target.value, false)}
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           />
@@ -1163,8 +1259,11 @@ export default function TablePage() {
                         <td className="px-6 py-4">
                           <input
                             type="number"
-                            value={item.duration_days}
-                            onChange={(e) => updateFixedExpense(item.id, 'duration_days', parseInt(e.target.value) || 0)}
+                            value={getDisplayValue(item.id, 'duration_days', item.duration_days)}
+                            onChange={(e) => handleInputChange(item.id, 'duration_days', e.target.value, false)}
+                            step="0.1"
+                            min="0"
+                            placeholder="输入天数"
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                             disabled={item.is_frozen}
                           />

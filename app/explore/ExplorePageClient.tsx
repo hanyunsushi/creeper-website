@@ -338,8 +338,8 @@ export default function ExplorePageClient() {
               muted 
               loop 
               playsInline
-              src="https://wpnkpr0sxscxespz.public.blob.vercel-storage.com/hwc1%E7%AB%96%E5%90%91%E9%83%BD%E5%B8%82%E7%BE%8E%E5%AD%A6-VXFTWsIpZvp711mAUKgp4RBDYAGIRo"
             >
+              <source src="https://permalink.dogevideo.com/player/get.m3u8?vcode=d491cbd3c9ce7141&userId=13149&flsign=4e7a4c503c890f95f34a99cf996e2ec8&ext=.m3u8" type="application/x-mpegURL" />
               您的浏览器不支持视频播放。
             </video>
           </div>
