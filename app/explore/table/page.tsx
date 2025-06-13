@@ -88,6 +88,11 @@ const tableResizeStyles = `
     background-color: #3aa856;
   }
 
+  .styled-button.sort-button {
+    border-color: #000000;
+    background-color: #000000;
+  }
+
   .styled-button .button__text {
     transform: translateX(25px);
     font-weight: 600;
@@ -99,6 +104,10 @@ const tableResizeStyles = `
   }
 
   .styled-button.refresh-button .button__text {
+    color: #ffffff;
+  }
+
+  .styled-button.sort-button .button__text {
     color: #ffffff;
   }
 
@@ -120,6 +129,10 @@ const tableResizeStyles = `
 
   .styled-button.refresh-button .button__icon {
     background-color: #34974d;
+  }
+
+  .styled-button.sort-button .button__icon {
+    background-color: #333333;
   }
 
   .styled-button .button__icon svg {
@@ -146,12 +159,20 @@ const tableResizeStyles = `
     background: #34974d;
   }
 
+  .styled-button.sort-button:hover {
+    background: #333333;
+  }
+
   .styled-button.add-button:active .button__icon {
     background-color: #1e40af;
   }
 
   .styled-button.refresh-button:active .button__icon {
     background-color: #2e8644;
+  }
+
+  .styled-button.sort-button:active .button__icon {
+    background-color: #1a1a1a;
   }
 
   .styled-button.add-button:active {
@@ -162,9 +183,45 @@ const tableResizeStyles = `
     border-color: #2e8644;
   }
 
+  .styled-button.sort-button:active {
+    border-color: #1a1a1a;
+  }
+
   .styled-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* 排序下拉菜单样式 */
+  .sort-dropdown {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    z-index: 50;
+    min-width: 180px;
+  }
+
+  .sort-dropdown-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #000000;
+  }
+
+  .sort-dropdown-item:hover {
+    background-color: #f3f4f6;
+  }
+
+  .sort-dropdown-item.active {
+    background-color: #f3f4f6;
+    font-weight: 500;
   }
 `
 
@@ -267,9 +324,20 @@ export default function TablePage() {
   const [historyItems, setHistoryItems] = useState<TableItem[][]>([])
   const [historyFixedExpenses, setHistoryFixedExpenses] = useState<FixedExpenseItem[][]>([])
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
+  const pageLoadedRef = useRef(false)
+
+  // 添加排序状态
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false)
+  const [sortConfig, setSortConfig] = useState<{
+    field: string;
+    direction: 'asc' | 'desc';
+  }>({ field: '', direction: 'asc' })
 
   // 添加本地输入状态以减少刷新
   const [localInputs, setLocalInputs] = useState<{[key: string]: any}>({})
+  
+  // 添加状态来跟踪要删除的项目
+  const [itemToDelete, setItemToDelete] = useState<{id: string, isItem: boolean} | null>(null)
 
   // 防抖更新函数
   const debouncedUpdateItem = useDebounce(async (id: string, field: keyof TableItem, value: string | number | null) => {
@@ -296,7 +364,8 @@ export default function TablePage() {
           }
         }
       } else {
-        updatedItem[field] = value as any
+        // 解决类型"any"不能赋值给类型"never"的问题
+        (updatedItem as any)[field] = value
       }
 
       // 只更新数据库，不重新获取数据
@@ -314,12 +383,15 @@ export default function TablePage() {
         )
       )
       
-      // 清除本地输入状态
+      // 不再清除本地输入状态，保留用户输入
+      // 注释掉原来的代码，不再删除localInputs中的值
+      /*
       setLocalInputs(prev => {
         const newState = { ...prev }
         delete newState[`${id}_${field}`]
         return newState
       })
+      */
     } catch (err: any) {
       setError(`更新失败: ${err?.message || '未知错误'}`)
     }
@@ -339,7 +411,7 @@ export default function TablePage() {
 
       const updatedItem = {
         ...itemToUpdate,
-        [field]: field === 'name' ? (value || '') : value
+        [field]: value
       }
 
       if (field === 'start_date' || field === 'duration_days') {
@@ -362,12 +434,15 @@ export default function TablePage() {
         prevItems.map(item => item.id === id ? updatedItem : item)
       )
       
-      // 清除本地输入状态
+      // 不再清除本地输入状态，保留用户输入
+      // 注释掉原来的代码，不再删除localInputs中的值
+      /*
       setLocalInputs(prev => {
         const newState = { ...prev }
         delete newState[`${id}_${field}`]
         return newState
       })
+      */
     } catch (err: any) {
       setError(`更新失败: ${err?.message || '未知错误'}`)
     }
@@ -376,7 +451,12 @@ export default function TablePage() {
   // 处理输入值变化
   const handleInputChange = (id: string, field: string, value: string | boolean, isItem: boolean = true) => {
     const key = `${id}_${field}`
-    setLocalInputs(prev => ({ ...prev, [key]: value }))
+    
+    // 确保本地输入状态被正确更新
+    setLocalInputs(prev => {
+      const newInputs = { ...prev, [key]: value };
+      return newInputs;
+    })
     
     // 自动判断字段所属的表
     const fixedExpenseOnlyFields = ['type', 'amount', 'currency', 'start_date', 'duration_days', 'end_date', 'is_frozen']
@@ -404,21 +484,63 @@ export default function TablePage() {
       parsedValue = value
     }
     
-    if (isItem) {
-      debouncedUpdateItem(id, field as keyof TableItem, parsedValue)
-    } else {
-      debouncedUpdateFixedExpense(id, field as keyof FixedExpenseItem, parsedValue)
-    }
+    // 延迟更新数据库，增加延迟时间以确保输入值被正确处理
+    setTimeout(() => {
+      if (isItem) {
+        debouncedUpdateItem(id, field as keyof TableItem, parsedValue)
+      } else {
+        debouncedUpdateFixedExpense(id, field as keyof FixedExpenseItem, parsedValue)
+      }
+    }, 100);
   }
 
   // 获取显示值的辅助函数
   const getDisplayValue = (id: string, field: string, originalValue: any) => {
     const key = `${id}_${field}`
-    if (localInputs.hasOwnProperty(key)) {
-      return localInputs[key]
+    
+    // 优先使用本地输入状态
+    if (localInputs && localInputs.hasOwnProperty(key)) {
+      const localValue = localInputs[key];
+      // 确保返回的不是undefined或null
+      return localValue === undefined || localValue === null ? '' : localValue;
     }
-    return originalValue === null ? '' : originalValue
+    
+    // 如果没有本地输入状态，则使用原始值
+    return originalValue === null || originalValue === undefined ? '' : originalValue;
   }
+
+  // 添加页面加载完成后自动停止加载动画的逻辑
+  useEffect(() => {
+    // 确保只执行一次
+    if (pageLoadedRef.current) {
+      return;
+    }
+
+    // 确保页面已加载完成
+    if (document.readyState === 'complete') {
+      console.log('Table page loaded - stopping loader');
+      stopLoading();
+      pageLoadedRef.current = true;
+    } else {
+      // 如果页面尚未加载完成，监听load事件
+      const handleLoad = () => {
+        console.log('Table page loaded (event) - stopping loader');
+        stopLoading();
+        pageLoadedRef.current = true;
+      };
+      window.addEventListener('load', handleLoad, { once: true });
+      return () => window.removeEventListener('load', handleLoad);
+    }
+    
+    // 无论如何，设置一个超时来确保最终会停止加载动画
+    const timeoutId = setTimeout(() => {
+      console.log('Table page timeout - stopping loader');
+      stopLoading();
+      pageLoadedRef.current = true;
+    }, 2000);
+    
+    return () => clearTimeout(timeoutId);
+  }, [stopLoading]);
 
   // 表格切换时重置历史记录索引
   useEffect(() => {
@@ -429,20 +551,26 @@ export default function TablePage() {
     }
   }, [currentTable, historyItems.length, historyFixedExpenses.length])
 
-  // 初始加载数据
+  // 初始加载数据 - 修改为只在用户状态变化时加载一次
   useEffect(() => {
     const loadInitialData = async () => {
       if (user) {
+        // 保存当前的本地输入状态
+        const currentLocalInputs = { ...localInputs };
+        
         // 表格切换时不显示全局加载动画，只刷新数据
         if (currentTable === 'items') {
           await fetchItems()
         } else if (currentTable === 'fixed_expenses') {
           await fetchFixedExpenses()
         }
+        
+        // 恢复本地输入状态
+        setLocalInputs(currentLocalInputs);
       }
     }
     loadInitialData()
-  }, [user, currentTable])
+  }, [user]) // 移除currentTable依赖，避免表格切换时重复加载
 
   // 检查用户登录状态
   useEffect(() => {
@@ -505,7 +633,11 @@ export default function TablePage() {
 
       if (error) throw error
 
+      // 保存当前的本地输入状态
+      const currentLocalInputs = { ...localInputs };
+      
       setFixedExpenses(data || [])
+      
       // 初始化历史记录
       if (data && data.length > 0 && historyFixedExpenses.length === 0) {
         setHistoryFixedExpenses([data])
@@ -513,6 +645,9 @@ export default function TablePage() {
           setCurrentHistoryIndex(0)
         }
       }
+      
+      // 恢复本地输入状态
+      setLocalInputs(currentLocalInputs);
     } catch (err: any) {
       setError(`加载数据失败: ${err?.message || '未知错误'}`)
     } finally {
@@ -560,8 +695,11 @@ export default function TablePage() {
       if (error) throw error
 
       setFixedExpenses(prevItems => prevItems.filter(item => item.id !== id))
+      // 清除删除确认状态
+      setItemToDelete(null)
     } catch (err: any) {
       setError(`删除数据失败: ${err?.message || '未知错误'}`)
+      setItemToDelete(null)
     }
   }
 
@@ -643,9 +781,28 @@ export default function TablePage() {
       if (error) throw error
 
       setItems(prevItems => prevItems.filter(item => item.id !== id))
+      // 清除删除确认状态
+      setItemToDelete(null)
     } catch (err: any) {
       setError(`删除数据失败: ${err?.message || '未知错误'}`)
+      setItemToDelete(null)
     }
+  }
+  
+  // 确认删除项目
+  const confirmDelete = () => {
+    if (itemToDelete) {
+      if (itemToDelete.isItem) {
+        deleteItem(itemToDelete.id)
+      } else {
+        deleteFixedExpense(itemToDelete.id)
+      }
+    }
+  }
+  
+  // 取消删除
+  const cancelDelete = () => {
+    setItemToDelete(null)
   }
 
   // 计算年消费
@@ -723,6 +880,9 @@ export default function TablePage() {
   // 修复撤回/恢复逻辑，支持所有表格
   const handleUndo = async () => {
     if (currentHistoryIndex > 0) {
+      // 保存当前的本地输入状态
+      const currentLocalInputs = { ...localInputs };
+      
       const newIndex = currentHistoryIndex - 1
       setCurrentHistoryIndex(newIndex)
       
@@ -741,6 +901,9 @@ export default function TablePage() {
           await supabase.from('fixed_expenses').upsert(item)
         }
       }
+      
+      // 恢复本地输入状态
+      setLocalInputs(currentLocalInputs);
     }
   }
 
@@ -749,6 +912,9 @@ export default function TablePage() {
     const maxLength = currentTable === 'items' ? historyItems.length : historyFixedExpenses.length
     
     if (currentHistoryIndex < maxLength - 1) {
+      // 保存当前的本地输入状态
+      const currentLocalInputs = { ...localInputs };
+      
       const newIndex = currentHistoryIndex + 1
       setCurrentHistoryIndex(newIndex)
       
@@ -767,6 +933,9 @@ export default function TablePage() {
           await supabase.from('fixed_expenses').upsert(item)
         }
       }
+      
+      // 恢复本地输入状态
+      setLocalInputs(currentLocalInputs);
     }
   }
 
@@ -870,19 +1039,105 @@ export default function TablePage() {
   const refreshData = async () => {
     if (!user) return
     
+    // 保存当前的本地输入状态
+    const currentLocalInputs = { ...localInputs };
+    
     setRefreshing(true)
     try {
       if (currentTable === 'items') {
         await fetchItems()
-      } else if (currentTable === 'fixed_expenses') {
+      } else {
         await fetchFixedExpenses()
       }
-    } catch (err) {
-      console.error("刷新数据失败:", err)
+      
+      // 恢复本地输入状态
+      setLocalInputs(currentLocalInputs);
+    } catch (err: any) {
+      setError(`刷新数据失败: ${err?.message || '未知错误'}`)
     } finally {
       setRefreshing(false)
     }
   }
+
+  // 添加排序函数
+  const handleSort = (field: string) => {
+    setSortConfig(prev => {
+      // 如果点击的是当前排序字段，切换排序方向
+      if (prev.field === field) {
+        return { field, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+      }
+      // 否则，使用新字段并默认为升序
+      return { field, direction: 'asc' }
+    })
+    setSortDropdownOpen(false)
+  }
+
+  // 获取排序后的数据
+  const getSortedItems = () => {
+    if (!sortConfig.field) return items;
+    
+    return [...items].sort((a, b) => {
+      if (sortConfig.field === 'name') {
+        const aValue = a.name || '';
+        const bValue = b.name || '';
+        return sortConfig.direction === 'asc' 
+          ? aValue.localeCompare(bValue)
+          : bValue.localeCompare(aValue);
+      } else if (sortConfig.field === 'price') {
+        const aValue = a.price || 0;
+        const bValue = b.price || 0;
+        return sortConfig.direction === 'asc' 
+          ? aValue - bValue
+          : bValue - aValue;
+      }
+      return 0;
+    });
+  }
+
+  // 获取排序后的固定支出数据
+  const getSortedFixedExpenses = () => {
+    if (!sortConfig.field) return fixedExpenses;
+    
+    return [...fixedExpenses].sort((a, b) => {
+      if (sortConfig.field === 'name') {
+        const aValue = a.name || '';
+        const bValue = b.name || '';
+        return sortConfig.direction === 'asc' 
+          ? aValue.localeCompare(bValue)
+          : bValue.localeCompare(aValue);
+      } else if (sortConfig.field === 'annual') {
+        const aValue = calculateAnnualAmount(a);
+        const bValue = calculateAnnualAmount(b);
+        return sortConfig.direction === 'asc' 
+          ? aValue - bValue
+          : bValue - aValue;
+      } else if (sortConfig.field === 'amount') {
+        const aValue = a.amount || 0;
+        const bValue = b.amount || 0;
+        return sortConfig.direction === 'asc' 
+          ? aValue - bValue
+          : bValue - aValue;
+      }
+      return 0;
+    });
+  }
+
+  // 关闭排序下拉菜单的引用
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
+
+  // 点击外部关闭排序下拉菜单
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+        setSortDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // 删除"加载中..."文本，使用全局加载动画
   if (!isConnected && connectionError) {
@@ -896,6 +1151,13 @@ export default function TablePage() {
     { id: 'items', name: '易耗物品表' },
     { id: 'fixed_expenses', name: '年固定支出表' }
   ]
+
+  // 切换表格
+  const handleTableChange = (table: string) => {
+    setCurrentTable(table)
+    // 重置排序配置
+    setSortConfig({ field: '', direction: 'asc' })
+  }
 
   return (
     <div className="fixed inset-0 bg-[#f5f8fa] flex overflow-hidden">
@@ -915,7 +1177,7 @@ export default function TablePage() {
             {tables.map(table => (
               <div 
                 key={table.id} 
-                onClick={() => setCurrentTable(table.id)}
+                onClick={() => handleTableChange(table.id)}
                 className={`px-4 py-3 rounded-lg flex items-center cursor-pointer transition-colors duration-200 ${
                   table.id === currentTable 
                     ? 'bg-[#2563eb] text-white' 
@@ -964,24 +1226,79 @@ export default function TablePage() {
               <h2 className="text-2xl font-bold text-gray-800">
                 {currentTable === 'items' ? '易耗物品表' : '年固定支出表'}
               </h2>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleUndo}
-                  disabled={getCurrentHistoryIndex() <= 0}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <img src="/undo.png" alt="撤回" className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={handleRedo}
-                  disabled={getCurrentHistoryIndex() >= getCurrentHistoryLength() - 1}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <img src="/redo.png" alt="恢复" className="w-5 h-5" />
-                </button>
-              </div>
             </div>
             <div className="flex items-center gap-4">
+              <div className="styled-button-wrapper relative" ref={sortDropdownRef}>
+                <button
+                  onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                  className="styled-button sort-button"
+                >
+                  <span className="button__text">排序</span>
+                  <span className="button__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={24} viewBox="0 0 24 24" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" stroke="currentColor" height={24} fill="none">
+                      <path d="M11 9l3 3l-3 3" />
+                      <path d="M3 5h12" />
+                      <path d="M3 12h8" />
+                      <path d="M3 19h4" />
+                    </svg>
+                  </span>
+                </button>
+                {sortDropdownOpen && (
+                  <div className="sort-dropdown">
+                    {currentTable === 'items' ? (
+                      <>
+                        <div 
+                          className={`sort-dropdown-item ${sortConfig.field === 'name' ? 'active' : ''}`}
+                          onClick={() => handleSort('name')}
+                        >
+                          <span>按名称排序</span>
+                          {sortConfig.field === 'name' && (
+                            <span>
+                              {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                            </span>
+                          )}
+                        </div>
+                        <div 
+                          className={`sort-dropdown-item ${sortConfig.field === 'price' ? 'active' : ''}`}
+                          onClick={() => handleSort('price')}
+                        >
+                          <span>按金额排序</span>
+                          {sortConfig.field === 'price' && (
+                            <span>
+                              {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div 
+                          className={`sort-dropdown-item ${sortConfig.field === 'name' ? 'active' : ''}`}
+                          onClick={() => handleSort('name')}
+                        >
+                          <span>按名称排序</span>
+                          {sortConfig.field === 'name' && (
+                            <span>
+                              {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                            </span>
+                          )}
+                        </div>
+                        <div 
+                          className={`sort-dropdown-item ${sortConfig.field === 'annual' ? 'active' : ''}`}
+                          onClick={() => handleSort('annual')}
+                        >
+                          <span>按年消费排序</span>
+                          {sortConfig.field === 'annual' && (
+                            <span>
+                              {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
               <div className="styled-button-wrapper">
                 <button
                   onClick={refreshData}
@@ -1051,7 +1368,7 @@ export default function TablePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {items.map(item => (
+                  {getSortedItems().map(item => (
                     <tr key={item.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4">
                         <input
@@ -1104,7 +1421,7 @@ export default function TablePage() {
                       </td>
                       <td className="px-6 py-4">
                         <button
-                          onClick={() => deleteItem(item.id)}
+                          onClick={() => setItemToDelete({id: item.id, isItem: true})}
                           className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300"
                         >
                           删除
@@ -1188,7 +1505,7 @@ export default function TablePage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {fixedExpenses.map(item => (
+                    {getSortedFixedExpenses().map(item => (
                       <tr key={item.id} className={`hover:bg-gray-50 ${item.is_frozen ? 'bg-gray-100 opacity-60' : ''}`}>
                         <td className="px-6 py-4">
                           <button
@@ -1273,7 +1590,7 @@ export default function TablePage() {
                         </td>
                         <td className="px-6 py-4">
                           <button
-                            onClick={() => deleteFixedExpense(item.id)}
+                            onClick={() => setItemToDelete({id: item.id, isItem: false})}
                             className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300 disabled:opacity-50"
                             disabled={item.is_frozen}
                           >
@@ -1296,6 +1613,30 @@ export default function TablePage() {
           </div>
         </div>
       </div>
+      
+      {/* 删除确认对话框 */}
+      {itemToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full text-black" style={{backgroundColor: 'rgb(255, 255, 255)'}}>
+            <h3 className="text-lg font-bold mb-4">确认删除</h3>
+            <p className="mb-6">您确定要删除这个项目吗？此操作无法撤销。</p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={cancelDelete}
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-300"
+              >
+                取消
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-300"
+              >
+                删除
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 } 

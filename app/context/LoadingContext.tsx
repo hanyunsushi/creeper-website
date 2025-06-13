@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
 interface LoadingContextType {
@@ -35,130 +35,124 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const isLoadingRef = useRef(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const initialLoadDoneRef = useRef(false);
+  const loadingOperationCountRef = useRef(0);
   
   // 根据路径初始化加载状态：主页不加载，其他页面加载
   const [isLoading, setIsLoading] = useState(() => {
     // 在服务端渲染时，无法获取真实路径，默认不加载
     if (typeof window === 'undefined') return false;
     // 客户端：主页不加载，其他页面加载
-    return pathname !== '/';
+    return pathname !== '/' && !initialLoadDoneRef.current;
   });
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // 监听路由变化，立即响应
-  useEffect(() => {
-    if (!isMounted) return;
-    
-    // 主页永远不显示加载动画
-    if (pathname === '/') {
-      setIsLoading(false);
+  // 设置加载状态的安全方法，避免重复触发
+  const setLoadingSafely = (state: boolean) => {
+    // 避免重复设置相同状态
+    if (isLoadingRef.current === state) {
+      console.log(`🔄 Loading state already ${state ? 'active' : 'inactive'}, skipping`);
       return;
     }
     
-    // 其他页面显示加载动画
-    setIsLoading(true);
+    console.log(`🔄 Setting loading state: ${state}`);
     
-    // 其他页面显示完整的加载动画
-    const animationDuration = 3000;
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, animationDuration);
-
-    return () => clearTimeout(timer);
-  }, [pathname, isMounted]);
-
-  // 添加路由拦截，提前启动加载动画
-  useEffect(() => {
-    if (!isMounted) return;
-
-    // 拦截所有链接点击事件
-    const handleLinkClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const link = target.closest('a[href]') as HTMLAnchorElement;
-      
-      if (link && link.href) {
-        // 排除外部链接和锚点链接
-        const url = new URL(link.href);
-        const targetPath = url.pathname;
-        const isExternal = url.origin !== window.location.origin;
-        const isSamePage = targetPath === pathname;
-        
-        // 只对内部链接且目标页面不是主页和当前页面的情况显示加载动画
-        if (!isExternal && targetPath !== '/' && !isSamePage) {
-          console.log('🚀 Starting loading animation for:', targetPath);
-          setIsLoading(true);
+    // 更新引用状态
+    isLoadingRef.current = state;
+    
+    // 如果开始加载，增加计数；如果停止加载，减少计数
+    if (state) {
+      loadingOperationCountRef.current++;
+      console.log(`📈 Loading operation count: ${loadingOperationCountRef.current}`);
+    } else {
+      // 确保计数不会小于0
+      if (loadingOperationCountRef.current > 0) {
+        loadingOperationCountRef.current--;
+      }
+      console.log(`📉 Loading operation count: ${loadingOperationCountRef.current}`);
+    }
+    
+    // 只有当计数为0时才真正停止加载，或者当计数从0变为正数时才开始加载
+    if ((state && loadingOperationCountRef.current === 1) || (!state && loadingOperationCountRef.current === 0)) {
+      setIsLoading(state);
+    }
+    
+    // 如果有正在进行的定时器，清除它
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    
+    // 如果是停止加载，设置一个安全超时，确保最终会停止
+    if (!state) {
+      timerRef.current = setTimeout(() => {
+        // 如果5秒后仍在加载，强制停止
+        if (isLoadingRef.current) {
+          console.log('⚠️ Force stopping loader after timeout');
+          isLoadingRef.current = false;
+          loadingOperationCountRef.current = 0;
+          setIsLoading(false);
         }
-      }
-    };
+      }, 5000);
+    }
+  };
 
-    // 拦截按钮和其他元素的点击，检查是否会触发路由跳转
-    const handleGenericClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      
-      // 检查是否点击了可能触发路由跳转的元素
-      if (target.dataset.navigate || target.getAttribute('data-navigate')) {
-        const targetPath = target.dataset.navigate || target.getAttribute('data-navigate');
-        if (targetPath && targetPath !== '/' && targetPath !== pathname) {
-          console.log('🚀 Starting loading animation for navigation:', targetPath);
-          setIsLoading(true);
-        }
-      }
-    };
-
-    // 监听整个文档的点击事件（使用捕获阶段确保在其他事件处理器之前执行）
-    document.addEventListener('click', handleLinkClick, true);
-    document.addEventListener('click', handleGenericClick, true);
-    
-    return () => {
-      document.removeEventListener('click', handleLinkClick, true);
-      document.removeEventListener('click', handleGenericClick, true);
-    };
-  }, [pathname, isMounted]);
-
-  // 监听浏览器前进后退按钮
   useEffect(() => {
-    if (!isMounted) return;
-
-    const handlePopState = () => {
-      // 浏览器导航时，根据即将到达的页面决定是否显示加载动画
-      const currentPath = window.location.pathname;
-      if (currentPath !== '/') {
-        console.log('🚀 Starting loading animation for browser navigation:', currentPath);
-        setIsLoading(true);
+    setIsMounted(true);
+    
+    // 初始加载完成后，标记为已完成初始加载
+    if (typeof window !== 'undefined') {
+      const markInitialLoadDone = () => {
+        initialLoadDoneRef.current = true;
+        // 如果不是主页，则初始加载时显示一次加载动画
+        if (pathname !== '/') {
+          setLoadingSafely(true);
+          timerRef.current = setTimeout(() => {
+            setLoadingSafely(false);
+          }, 1000);
+        }
+      };
+      
+      if (document.readyState === 'complete') {
+        markInitialLoadDone();
+      } else {
+        window.addEventListener('load', markInitialLoadDone, { once: true });
+        return () => {
+          window.removeEventListener('load', markInitialLoadDone);
+        };
+      }
+    }
+    
+    // 组件卸载时清理定时器
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
     };
+  }, []);
 
-    window.addEventListener('popstate', handlePopState);
-    
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [isMounted]);
+  // 移除自动触发加载动画的路由监听逻辑
+  // 只保留手动触发的加载动画
 
   const startLoading = () => {
     // 主页永远不允许手动开启加载动画
     if (pathname !== '/') {
-      setIsLoading(true);
+      setLoadingSafely(true);
     }
   };
   
   const stopLoading = () => {
-    // 主页立即停止，其他页面延迟停止确保完整播放
-    if (pathname === '/') {
-      setIsLoading(false);
-    } else {
-      setTimeout(() => setIsLoading(false), 500);
-    }
+    // 停止加载动画
+    setLoadingSafely(false);
   };
 
   const navigateWithLoading = (path: string) => {
     // 如果目标不是主页，启动加载动画
     if (path !== '/') {
       console.log('🚀 Starting loading animation for programmatic navigation:', path);
-      setIsLoading(true);
+      setLoadingSafely(true);
     }
     
     // 执行导航
@@ -167,7 +161,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
 
   const value: LoadingContextType = {
     isLoading,
-    setIsLoading,
+    setIsLoading: setLoadingSafely,
     startLoading,
     stopLoading,
     navigateWithLoading,

@@ -1,390 +1,278 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useLoading } from '@/app/context/LoadingContext';
 
 const GlobalLoader: React.FC = () => {
-  const { isLoading } = useLoading();
+  const { isLoading, stopLoading } = useLoading();
   const [isClient, setIsClient] = useState(false);
+  const [direction, setDirection] = useState<'top' | 'right' | 'bottom' | 'left'>('top');
+  const directionRef = useRef<'top' | 'right' | 'bottom' | 'left'>('top');
+  const loadingStateRef = useRef<boolean>(false);
+  const animationInProgressRef = useRef<boolean>(false);
+  const animationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debugIdRef = useRef<number>(0);
   
   // 根据isLoading初始化shouldRender和isVisible
   const [shouldRender, setShouldRender] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+
+  // 清理定时器
+  useEffect(() => {
+    return () => {
+      if (animationTimerRef.current) {
+        clearTimeout(animationTimerRef.current);
+      }
+    };
+  }, []);
+
+  // 安全超时，确保最终会停止加载动画
+  useEffect(() => {
+    // 如果是加载状态，设置安全超时
+    if (isLoading) {
+      const safetyTimeoutId = setTimeout(() => {
+        console.log('🚨 GlobalLoader: Safety timeout triggered - forcing animation to complete');
+        if (loadingStateRef.current) {
+          stopLoading();
+          animationInProgressRef.current = false;
+        }
+      }, 8000); // 8秒安全超时
+      
+      return () => clearTimeout(safetyTimeoutId);
+    }
+  }, [isLoading, stopLoading]);
 
   useEffect(() => {
     setIsClient(true);
     // 客户端挂载时，根据当前isLoading状态设置初始值
     setShouldRender(isLoading);
     setIsVisible(isLoading);
+    loadingStateRef.current = isLoading;
+    
+    // 随机选择一个方向
+    const directions: Array<'top' | 'right' | 'bottom' | 'left'> = ['top', 'right', 'bottom', 'left'];
+    const randomDirection = directions[Math.floor(Math.random() * directions.length)];
+    setDirection(randomDirection);
+    directionRef.current = randomDirection;
   }, []);
 
   useEffect(() => {
+    // 生成唯一的调试ID
+    const debugId = ++debugIdRef.current;
+    
+    // 避免重复触发相同的加载状态
+    if (loadingStateRef.current === isLoading) {
+      console.log(`🔄 GlobalLoader[${debugId}]: Loading state unchanged (${isLoading}), skipping update`);
+      return;
+    }
+    
+    // 更新当前状态引用
+    loadingStateRef.current = isLoading;
+    console.log(`🔄 GlobalLoader[${debugId}]: Loading state changed to ${isLoading}`);
+    
+    // 清除任何现有的动画计时器
+    if (animationTimerRef.current) {
+      console.log(`🧹 GlobalLoader[${debugId}]: Clearing existing animation timer`);
+      clearTimeout(animationTimerRef.current);
+      animationTimerRef.current = null;
+    }
+    
+    // 如果动画正在进行中，不要重复触发
+    if (animationInProgressRef.current) {
+      console.log(`⚠️ GlobalLoader[${debugId}]: Animation already in progress, completing current animation first`);
+      
+      // 如果当前动画是显示，但现在需要隐藏，强制完成当前动画并开始隐藏
+      if (!isLoading) {
+        console.log(`🔄 GlobalLoader[${debugId}]: Forcing hide animation`);
+        setIsVisible(false);
+        
+        animationTimerRef.current = setTimeout(() => {
+          setShouldRender(false);
+          animationInProgressRef.current = false;
+          console.log(`✅ GlobalLoader[${debugId}]: Forced hide animation complete`);
+        }, 600);
+      }
+      return;
+    }
+    
     if (!isLoading) {
+      // 标记动画开始
+      animationInProgressRef.current = true;
+      console.log(`🔄 GlobalLoader[${debugId}]: Starting hide animation`);
+      
       // 开始淡出动画
       setIsVisible(false);
-      // 动画完成后移除组件
-      const timer = setTimeout(() => {
-        setShouldRender(false);
-      }, 500); // 与 CSS 过渡时间匹配
       
-      return () => clearTimeout(timer);
+      // 动画完成后移除组件
+      animationTimerRef.current = setTimeout(() => {
+        setShouldRender(false);
+        // 标记动画结束
+        animationInProgressRef.current = false;
+        console.log(`✅ GlobalLoader[${debugId}]: Hide animation complete`);
+      }, 600); // 比CSS过渡时间稍长一点，确保动画完成
     } else {
+      // 标记动画开始
+      animationInProgressRef.current = true;
+      console.log(`🔄 GlobalLoader[${debugId}]: Starting show animation`);
+      
+      // 每次显示时随机选择一个方向
+      const directions: Array<'top' | 'right' | 'bottom' | 'left'> = ['top', 'right', 'bottom', 'left'];
+      const randomDirection = directions[Math.floor(Math.random() * directions.length)];
+      console.log(`🧭 GlobalLoader[${debugId}]: Selected direction: ${randomDirection}`);
+      setDirection(randomDirection);
+      directionRef.current = randomDirection;
+      
+      // 先设置应该渲染
       setShouldRender(true);
-      setIsVisible(true);
+      
+      // 确保DOM更新后再设置可见性，避免跳过动画
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsVisible(true);
+          console.log(`👁️ GlobalLoader[${debugId}]: Set visible to true`);
+          
+          // 动画完成后重置标记
+          animationTimerRef.current = setTimeout(() => {
+            animationInProgressRef.current = false;
+            console.log(`✅ GlobalLoader[${debugId}]: Show animation complete`);
+          }, 600); // 比CSS过渡时间稍长一点
+        });
+      });
     }
   }, [isLoading]);
 
   if (!isClient || !shouldRender) return null;
 
   return (
-    <LoaderOverlay $isVisible={isVisible}>
-      <StyledWrapper>
-        <div className="loader">
-          <div className="ph1">
-            <div className="record" />
-            <div className="record-text">REC</div>
-          </div>
-          <div className="ph2">
-            <div className="laptop-b" />
-            <svg className="laptop-t" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 30">
-              <path d="M21 1H5C2.78 1 1 2.78 1 5V25a4 4 90 004 4H37a4 4 90 004-4V5c0-2.22-1.8-4-4-4H21" pathLength={100} strokeWidth={2} stroke="currentColor" fill="none" />
-            </svg>
-          </div>
-          <div className="icon" />
-        </div>
-      </StyledWrapper>
+    <LoaderOverlay $isVisible={isVisible} $direction={direction}>
+      <div 
+        className="blue-panel" 
+        onAnimationEnd={(e) => {
+          const animationName = (e.target as any).style.animationName || 'unknown';
+          console.log(`🎬 GlobalLoader: Animation ended, direction: ${direction}, visible: ${isVisible}, animation: ${animationName}`);
+          
+          // 动画结束时如果是隐藏状态，确保标记动画已完成
+          if (!isVisible) {
+            console.log('🏁 GlobalLoader: Hide animation ended naturally, resetting state');
+            animationInProgressRef.current = false;
+          }
+        }} 
+      />
     </LoaderOverlay>
   );
 };
 
-const fadeOut = keyframes`
+const slideInFromTop = keyframes`
   from {
-    opacity: 1;
+    transform: translateY(-100%);
   }
   to {
-    opacity: 0;
+    transform: translateY(0);
   }
 `;
 
-const LoaderOverlay = styled.div<{ $isVisible: boolean }>`
+const slideOutToTop = keyframes`
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+`;
+
+const slideInFromRight = keyframes`
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+`;
+
+const slideOutToRight = keyframes`
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+`;
+
+const slideInFromBottom = keyframes`
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+`;
+
+const slideOutToBottom = keyframes`
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+`;
+
+const slideInFromLeft = keyframes`
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+`;
+
+const slideOutToLeft = keyframes`
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+`;
+
+const LoaderOverlay = styled.div<{ $isVisible: boolean, $direction: 'top' | 'right' | 'bottom' | 'left' }>`
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: #000;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  opacity: ${props => props.$isVisible ? 1 : 0};
-  transition: opacity 0.5s ease-out;
   pointer-events: ${props => props.$isVisible ? 'auto' : 'none'};
-`;
-
-const StyledWrapper = styled.div`
-  .loader {
-    --c: #f7971d;
-  }
-
-  .ph1 {
+  
+  .blue-panel {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    animation: ph1 3s ease infinite;
-    clip-path: polygon(-4em -1em, 4em -1em, 4em 1em, -4em 1em);
-  }
-
-  .record {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 2em;
-    height: 2em;
-    background: var(--c);
-    border-radius: 999px;
-    animation: blink 1s step-end infinite;
-    transform: translate(-3.5em, -50%);
-  }
-
-  .record-text {
-    position: absolute;
-    color: var(--c);
-    font-size: 2.2em;
-    font-weight: 700;
-    left: 50%;
-    top: 50%;
-    transform: translate(-0.5em, -50%);
-    width: 2em;
-    height: 1.5em;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-    75% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes ph1 {
-    25.5% {
-      translate: 0 0;
-      clip-path: polygon(-4em -1em, 4em -1em, 4em 1em, -4em 1em);
-    }
-    30%,
-    to {
-      opacity: 1;
-      translate: 0 3em;
-      clip-path: polygon(-4em 1em, 4em 1em, 4em 1em, -4em 1em);
-    }
-    30.1% {
-      opacity: 0;
-      translate: 0 3em;
-    }
-
-    92.4%,
-    to {
-      translate: 0 0;
-      opacity: 0;
-      clip-path: polygon(-4em -1em, 4em -1em, 4em 1em, -4em 1em);
-    }
-    92.5% {
-      opacity: 1;
-      clip-path: polygon(-4em -1em, -0.5em -1em, -0.5em 1em, -4em 1em);
-    }
-    to {
-      opacity: 1;
-      clip-path: polygon(-4em -1em, 4em -1em, 4em 1em, -4em 1em);
-    }
-  }
-
-  .ph2 {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -4em);
-    width: 11em;
-    height: 7em;
-    perspective: 150px;
-    perspective-origin: 50% 0%;
-    transform-style: preserve-3d;
-    animation: ph2 3s ease-in-out infinite;
-  }
-
-  @keyframes ph2 {
-    0%,
-    15% {
-      translate: 0 4em;
-    }
-    0%,
-    29% {
-      opacity: 0;
-    }
-    30% {
-      opacity: 1;
-    }
-    40% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 0.5em;
-      opacity: 1;
-    }
-    50.1%,
-    to {
-      opacity: 0;
-    }
-  }
-
-  .laptop-b {
-    position: absolute;
+    top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
-    height: 0.5em;
-    background: var(--c);
-    border-bottom-left-radius: 2em;
-    border-bottom-right-radius: 2em;
-    animation: ph2b 3s ease infinite;
-  }
-
-  .laptop-t {
-    margin: 0 1.25em;
-    color: var(--c);
-    transform-origin: 50% 100%;
-    animation: ph2t 3s ease infinite;
-  }
-
-  @keyframes ph2t {
-    0%,
-    29% {
-      transform: rotateX(-10deg);
-    }
-    0%,
-    41.9% {
-      stroke-dasharray: unset;
-    }
-    42% {
-      transform: rotateX(4deg);
-      stroke-dasharray: 0 0 100;
-    }
-    50% {
-      transform: rotateX(-20deg);
-      stroke-dasharray: 0 50 0 100;
-    }
-  }
-
-  @keyframes ph2b {
-    42% {
-      scale: 1 1;
-    }
-    50% {
-      scale: 0 1;
-    }
-  }
-
-  .icon {
-    position: absolute;
-    width: 4em;
-    height: 4em;
-    background: var(--c);
-    border-radius: 999px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    transform-origin: center;
-    animation: icon 3s ease-in-out infinite;
-    isolation: isolate;
-    border-color: var(--c);
-    border-style: solid;
-    z-index: -1;
-  }
-
-  @keyframes icon {
-    0%,
-    15% {
-      translate: 0 4.5em;
-      width: 0;
-      height: 0;
-    }
-    0%,
-    29% {
-      opacity: 0;
-    }
-    30% {
-      opacity: 1;
-    }
-    40% {
-      translate: 0 -0.75em;
-      width: 4em;
-      height: 4em;
-    }
-    50% {
-      translate: 0 0em;
-      opacity: 1;
-      background: var(--c);
-    }
-    50.1% {
-      border-width: 2em;
-      background: black;
-    }
-    65% {
-      width: 4em;
-      height: 4em;
-      transform: translate(-50%, -50%);
-      border-width: 4px;
-    }
-    80%,
-    to {
-      width: 2em;
-      height: 2em;
-      translate: 0 0;
-      transform: translate(-3.5em, -50%);
-      border-width: 1em;
-      background: black;
-    }
-    80.1%,
-    to {
-      background: var(--c);
-    }
-    84.9% {
-      opacity: 1;
-    }
-    85%,
-    to {
-      opacity: 0;
-    }
-  }
-
-  .icon::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    border: 0.8em solid black;
-    box-sizing: border-box;
-    border-left-color: transparent !important;
-    border-bottom-color: transparent !important;
-    transform: translate(-50%, 2.5em) rotate(-45deg);
-    transform-origin: center;
-    animation: iconb 3s ease-in-out infinite;
-    z-index: -1;
-  }
-
-  @keyframes iconb {
-    20% {
-      transform: translate(-50%, 2.5em) rotate(-45deg);
-    }
-    50% {
-      transform: translate(-50%, -25%) rotate(-45deg);
-      border-color: black;
-    }
-    65%,
-    to {
-      transform: translateY(0) scale(1) scaleX(1.5) translate(-60%, -50%)
-        rotate(45deg);
-      border-color: var(--c);
-    }
-    85%,
-    to {
-      transform: translate(-40%, -50%) scale(0) scaleX(1.5) translate(-75%, -50%)
-        rotate(45deg);
-    }
-  }
-
-  .icon::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    background: black;
-    width: 1em;
-    height: 2em;
-    box-sizing: border-box;
-    border-left-color: transparent;
-    border-bottom-color: transparent;
-    animation: icona 3s ease-in-out infinite;
-  }
-
-  @keyframes icona {
-    20% {
-      transform: translate(-50%, 2.5em);
-    }
-    50% {
-      transform: translate(-50%, 0.4em);
-    }
-    65%,
-    to {
-      transform: translate(-50%, 2.5em);
-    }
+    width: 100%;
+    height: 100%;
+    background-color: #0066ff;
+    animation: ${props => {
+      if (props.$isVisible) {
+        switch (props.$direction) {
+          case 'top': return slideInFromTop;
+          case 'right': return slideInFromRight;
+          case 'bottom': return slideInFromBottom;
+          case 'left': return slideInFromLeft;
+          default: return slideInFromTop;
+        }
+      } else {
+        switch (props.$direction) {
+          case 'top': return slideOutToTop;
+          case 'right': return slideOutToRight;
+          case 'bottom': return slideOutToBottom;
+          case 'left': return slideOutToLeft;
+          default: return slideOutToTop;
+        }
+      }
+    }} 0.5s ease-in-out forwards;
   }
 `;
 
