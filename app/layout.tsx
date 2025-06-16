@@ -6,10 +6,9 @@ import { ThemeProvider } from "@/components/theme-provider"
 import HeaderWrapper from "./components/HeaderWrapper"
 import { AudioProvider } from "./context/AudioContext"
 import BackgroundWrapper from "./components/BackgroundWrapper"
-import { StagewiseToolbar } from "@stagewise/toolbar-next"
 import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
-import GlobalLoader from "@/components/GlobalLoader"
+import StagewiseToolbarWrapper from "./components/StagewiseToolbarWrapper"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -33,7 +32,6 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <LoadingProvider>
       <LoadingManager />
-      <GlobalLoader />
       <AudioProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <BackgroundWrapper>
@@ -57,9 +55,7 @@ export default function RootLayout({
         <RootLayoutContent>{children}</RootLayoutContent>
         
         {/* Stagewise Toolbar - Only in development */}
-        {process.env.NODE_ENV === 'development' && (
-          <StagewiseToolbar config={stagewiseConfig} />
-        )}
+        <StagewiseToolbarWrapper />
       </body>
     </html>
   )

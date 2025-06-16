@@ -13,10 +13,12 @@ const GlobalLoader: React.FC = () => {
   const animationInProgressRef = useRef<boolean>(false);
   const animationTimerRef = useRef<NodeJS.Timeout | null>(null);
   const debugIdRef = useRef<number>(0);
+  const animationCountRef = useRef<number>(0);
   
   // 根据isLoading初始化shouldRender和isVisible
   const [shouldRender, setShouldRender] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [animationKey, setAnimationKey] = useState(0); // 用于强制重新渲染动画
 
   // 清理定时器
   useEffect(() => {
@@ -43,39 +45,49 @@ const GlobalLoader: React.FC = () => {
     }
   }, [isLoading, stopLoading]);
 
+  // 客户端初始化
   useEffect(() => {
     setIsClient(true);
-    // 客户端挂载时，根据当前isLoading状态设置初始值
-    setShouldRender(isLoading);
-    setIsVisible(isLoading);
-    loadingStateRef.current = isLoading;
-    
-    // 随机选择一个方向
-    const directions: Array<'top' | 'right' | 'bottom' | 'left'> = ['top', 'right', 'bottom', 'left'];
-    const randomDirection = directions[Math.floor(Math.random() * directions.length)];
-    setDirection(randomDirection);
-    directionRef.current = randomDirection;
+    debugIdRef.current = Math.floor(Math.random() * 1000);
   }, []);
 
+  // 监听isLoading变化，控制加载动画
   useEffect(() => {
-    // 生成唯一的调试ID
-    const debugId = ++debugIdRef.current;
+    // 只在客户端执行
+    if (!isClient) return;
     
-    // 避免重复触发相同的加载状态
-    if (loadingStateRef.current === isLoading) {
-      console.log(`🔄 GlobalLoader[${debugId}]: Loading state unchanged (${isLoading}), skipping update`);
-      return;
-    }
-    
-    // 更新当前状态引用
+    // 保存最新的加载状态到ref
     loadingStateRef.current = isLoading;
-    console.log(`🔄 GlobalLoader[${debugId}]: Loading state changed to ${isLoading}`);
     
-    // 清除任何现有的动画计时器
-    if (animationTimerRef.current) {
-      console.log(`🧹 GlobalLoader[${debugId}]: Clearing existing animation timer`);
-      clearTimeout(animationTimerRef.current);
-      animationTimerRef.current = null;
+    const debugId = debugIdRef.current;
+    console.log(`🔄 GlobalLoader[${debugId}]: isLoading changed to ${isLoading}`);
+    
+    // 如果是开始加载
+    if (isLoading) {
+      // 增加动画计数
+      animationCountRef.current += 1;
+      // 更新动画key，强制重新渲染
+      setAnimationKey(animationCountRef.current);
+      
+      // 随机选择一个方向
+      const directions: Array<'top' | 'right' | 'bottom' | 'left'> = ['top', 'right', 'bottom', 'left'];
+      const randomDirection = directions[Math.floor(Math.random() * directions.length)];
+      directionRef.current = randomDirection;
+      setDirection(randomDirection);
+      
+      // 标记动画开始
+      animationInProgressRef.current = true;
+      
+      // 先设置shouldRender为true，使组件渲染
+      setShouldRender(true);
+      
+      // 然后在下一帧设置isVisible为true，触发动画
+      requestAnimationFrame(() => {
+        setIsVisible(true);
+        console.log(`🔄 GlobalLoader[${debugId}]: Starting show animation from ${randomDirection}`);
+      });
+      
+      return;
     }
     
     // 如果动画正在进行中，不要重复触发
@@ -85,13 +97,15 @@ const GlobalLoader: React.FC = () => {
       // 如果当前动画是显示，但现在需要隐藏，强制完成当前动画并开始隐藏
       if (!isLoading) {
         console.log(`🔄 GlobalLoader[${debugId}]: Forcing hide animation`);
+        // 更新动画key，强制重新渲染
+        setAnimationKey(prev => prev + 1);
         setIsVisible(false);
         
         animationTimerRef.current = setTimeout(() => {
           setShouldRender(false);
           animationInProgressRef.current = false;
           console.log(`✅ GlobalLoader[${debugId}]: Forced hide animation complete`);
-        }, 600);
+        }, 800); // 增加动画时间，确保过渡平滑
       }
       return;
     }
@@ -101,6 +115,8 @@ const GlobalLoader: React.FC = () => {
       animationInProgressRef.current = true;
       console.log(`🔄 GlobalLoader[${debugId}]: Starting hide animation`);
       
+      // 更新动画key，强制重新渲染
+      setAnimationKey(prev => prev + 1);
       // 开始淡出动画
       setIsVisible(false);
       
@@ -110,43 +126,20 @@ const GlobalLoader: React.FC = () => {
         // 标记动画结束
         animationInProgressRef.current = false;
         console.log(`✅ GlobalLoader[${debugId}]: Hide animation complete`);
-      }, 600); // 比CSS过渡时间稍长一点，确保动画完成
-    } else {
-      // 标记动画开始
-      animationInProgressRef.current = true;
-      console.log(`🔄 GlobalLoader[${debugId}]: Starting show animation`);
-      
-      // 每次显示时随机选择一个方向
-      const directions: Array<'top' | 'right' | 'bottom' | 'left'> = ['top', 'right', 'bottom', 'left'];
-      const randomDirection = directions[Math.floor(Math.random() * directions.length)];
-      console.log(`🧭 GlobalLoader[${debugId}]: Selected direction: ${randomDirection}`);
-      setDirection(randomDirection);
-      directionRef.current = randomDirection;
-      
-      // 先设置应该渲染
-      setShouldRender(true);
-      
-      // 确保DOM更新后再设置可见性，避免跳过动画
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsVisible(true);
-          console.log(`👁️ GlobalLoader[${debugId}]: Set visible to true`);
-          
-          // 动画完成后重置标记
-          animationTimerRef.current = setTimeout(() => {
-            animationInProgressRef.current = false;
-            console.log(`✅ GlobalLoader[${debugId}]: Show animation complete`);
-          }, 600); // 比CSS过渡时间稍长一点
-        });
-      });
+      }, 800); // 增加动画时间，确保过渡平滑
     }
-  }, [isLoading]);
+  }, [isLoading, isClient]);
 
-  if (!isClient || !shouldRender) return null;
+  // 如果不应该渲染，返回null
+  if (!shouldRender) return null;
+  
+  // 如果不是客户端，返回null
+  if (!isClient) return null;
 
   return (
     <LoaderOverlay $isVisible={isVisible} $direction={direction}>
       <div 
+        key={`blue-panel-${animationKey}`} // 使用key强制重新渲染
         className="blue-panel" 
         onAnimationEnd={(e) => {
           const animationName = (e.target as any).style.animationName || 'unknown';
@@ -156,6 +149,11 @@ const GlobalLoader: React.FC = () => {
           if (!isVisible) {
             console.log('🏁 GlobalLoader: Hide animation ended naturally, resetting state');
             animationInProgressRef.current = false;
+            if (animationTimerRef.current) {
+              clearTimeout(animationTimerRef.current);
+              animationTimerRef.current = null;
+            }
+            setShouldRender(false);
           }
         }} 
       />
@@ -272,7 +270,7 @@ const LoaderOverlay = styled.div<{ $isVisible: boolean, $direction: 'top' | 'rig
           default: return slideOutToTop;
         }
       }
-    }} 0.5s ease-in-out forwards;
+    }} 0.8s ease-in-out forwards;
   }
 `;
 

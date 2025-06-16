@@ -153,10 +153,45 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
     if (path !== '/') {
       console.log('🚀 Starting loading animation for programmatic navigation:', path);
       setLoadingSafely(true);
+      
+      // 延迟一下再导航，确保加载动画有时间显示
+      setTimeout(() => {
+        // 执行导航
+        router.push(path);
+        
+        // 设置一个合理的最小显示时间，确保加载动画不会太快消失
+        // 同时设置一个最大显示时间，避免加载动画显示太久
+        const minLoadingTime = 800; // 最小显示800毫秒
+        const maxLoadingTime = 2000; // 最大显示2秒
+        
+        // 使用setTimeout确保加载动画至少显示minLoadingTime
+        setTimeout(() => {
+          // 检查页面是否已经加载完成
+          if (document.readyState === 'complete') {
+            // 如果页面已加载完成，停止加载动画
+            setLoadingSafely(false);
+          } else {
+            // 如果页面还没加载完成，监听load事件或设置最大超时
+            const loadHandler = () => {
+              setLoadingSafely(false);
+              window.removeEventListener('load', loadHandler);
+            };
+            
+            // 监听页面加载完成事件
+            window.addEventListener('load', loadHandler);
+            
+            // 设置最大显示时间，确保不会无限期显示
+            setTimeout(() => {
+              setLoadingSafely(false);
+              window.removeEventListener('load', loadHandler);
+            }, maxLoadingTime - minLoadingTime);
+          }
+        }, minLoadingTime);
+      }, 100);
+    } else {
+      // 如果是主页，直接导航，不显示加载动画
+      router.push(path);
     }
-    
-    // 执行导航
-    router.push(path);
   };
 
   const value: LoadingContextType = {

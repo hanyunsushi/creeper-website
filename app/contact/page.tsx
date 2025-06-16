@@ -200,7 +200,7 @@ export default function ContactPage() {
                 />
                 <Button 
                   type="submit" 
-                  className="w-full bg-black text-white hover:bg-gray-900 transition-colors font-semibold" 
+                  className="w-full bg-blue-600 text-white hover:bg-blue-700 transition-colors font-semibold" 
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? "Sending..." : "确认提交"}

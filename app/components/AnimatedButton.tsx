@@ -1,15 +1,25 @@
 import React from 'react';
 import styled from 'styled-components';
-import Link from 'next/link';
+import { useLoading } from '../context/LoadingContext';
 
 interface AnimatedButtonProps {
   onClick?: () => void;
 }
 
 const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
+  const { navigateWithLoading } = useLoading();
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // 执行传入的onClick回调（关闭侧边栏）
+    if (onClick) onClick();
+    // 使用加载动画导航到联系页面
+    navigateWithLoading('/contact');
+  };
+
   return (
     <StyledWrapper>
-      <Link href="/contact" onClick={onClick}>
+      <a href="/contact" onClick={handleClick}>
         <button className="animated-button">
           <svg viewBox="0 0 24 24" className="arr-2" xmlns="http://www.w3.org/2000/svg">
             <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
@@ -20,7 +30,7 @@ const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
             <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
           </svg>
         </button>
-      </Link>
+      </a>
     </StyledWrapper>
   );
 }

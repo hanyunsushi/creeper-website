@@ -1139,6 +1139,22 @@ export default function TablePage() {
     };
   }, []);
 
+  // 检查日期是否接近结束日期5天及以内
+  const isCloseToEndDate = (endDateStr: string) => {
+    if (!endDateStr) return false;
+    
+    const today = new Date();
+    const endDate = new Date(endDateStr);
+    
+    // 计算日期差值（毫秒）
+    const diffTime = endDate.getTime() - today.getTime();
+    // 转换为天数
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    // 如果差值小于等于5天且大于等于0天，则返回true
+    return diffDays <= 5 && diffDays >= 0;
+  };
+
   // 删除"加载中..."文本，使用全局加载动画
   if (!isConnected && connectionError) {
     return <div className="min-h-screen flex items-center justify-center text-red-500">连接错误: {connectionError}</div>
@@ -1383,7 +1399,7 @@ export default function TablePage() {
                           type="text"
                           value={getDisplayValue(item.id, 'name', item.name)}
                           onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
-                          className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                          className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.endDate) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
                         />
                       </td>
                       <td className="px-6 py-4">
@@ -1517,7 +1533,15 @@ export default function TablePage() {
                             }`}
                             title={item.is_frozen ? '点击取消冻结' : '点击冻结'}
                           >
-                            {item.is_frozen ? '🧊' : '❄️'}
+                            {item.is_frozen ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
+                                <path d="M8 16a.5.5 0 0 1-.5-.5v-1.293l-.646.647a.5.5 0 0 1-.707-.708L7.5 12.793V8.866l-3.4 1.963-.496 1.85a.5.5 0 1 1-.966-.26l.237-.882-1.12.646a.5.5 0 0 1-.5-.866l1.12-.646-.883-.237a.5.5 0 1 1 .258-.966l1.85.495L7 8 3.6 6.037l-1.85.495a.5.5 0 0 1-.258-.966l.883-.237-1.12-.646a.5.5 0 0 1 .5-.866l1.12.646-.237-.883a.5.5 0 1 1 .966-.258l.495 1.85L7.5 7.134V3.207L6.147 1.854a.5.5 0 1 1 .707-.708l.646.647V.5a.5.5 0 1 1 1 0v1.293l.647-.647a.5.5 0 1 1 .707.708L8.5 3.207v3.927l3.4-1.963.496-1.85a.5.5 0 1 1 .966.26l-.236.882 1.12-.646a.5.5 0 0 1 .5.866l-1.12.646.883.237a.5.5 0 1 1-.26.966l-1.85-.495L9 8l3.4 1.963 1.85-.495a.5.5 0 0 1 .26.966l-.883.237 1.12.646a.5.5 0 0 1-.5.866l-1.12-.646.236.883a.5.5 0 1 1-.966.258l-.495-1.85-3.4-1.963v3.927l1.353 1.353a.5.5 0 0 1-.707.708l-.647-.647V15.5a.5.5 0 0 1-.5.5z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
+                                <path d="M2.5 9a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-11zm5-5a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6zm0 10a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6z"/>
+                              </svg>
+                            )}
                           </button>
                         </td>
                         <td className="px-6 py-4">
@@ -1533,8 +1557,8 @@ export default function TablePage() {
                           <input
                             type="text"
                             value={getDisplayValue(item.id, 'name', item.name)}
-                            onChange={(e) => handleInputChange(item.id, 'name', e.target.value, false)}
-                            className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                            onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
+                            className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.end_date) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
                             disabled={item.is_frozen}
                           />
                         </td>

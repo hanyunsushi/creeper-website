@@ -11,6 +11,7 @@ import WebStats from "./WebStats"
 import { usePathname } from 'next/navigation'
 import Switch from "./Switch"
 import AnimatedButton from "./AnimatedButton"
+import { useLoading } from "../context/LoadingContext"
 
 interface HeaderProps {
   noBackground?: boolean
@@ -21,6 +22,7 @@ export default function Header({ noBackground = false }: HeaderProps) {
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false)
   const pathname = usePathname()
   const isEllipticalCarouselPage = pathname === '/elliptical-carousel'
+  const { navigateWithLoading } = useLoading()
 
   useEffect(() => {
     setMounted(true)
@@ -29,6 +31,13 @@ export default function Header({ noBackground = false }: HeaderProps) {
   const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault()
     setIsSideMenuOpen(!isSideMenuOpen)
+  }
+
+  // 处理导航点击，关闭侧边栏并显示加载动画
+  const handleNavClick = (path: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsSideMenuOpen(false)
+    navigateWithLoading(path)
   }
 
   return (
@@ -91,22 +100,22 @@ export default function Header({ noBackground = false }: HeaderProps) {
                     <h3 className="px-2 text-xs font-semibold text-black uppercase tracking-wider">站内导航</h3>
                     <ul className="mt-3 space-y-1">
                       <li>
-                        <Link 
+                        <a 
                           href="/"
                           className="group relative flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors overflow-hidden bg-gray-50 hover:bg-blue-600"
-                          onClick={() => setIsSideMenuOpen(false)}
+                          onClick={handleNavClick("/")}
                         >
                           <svg className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                           </svg>
                           <span className="text-black group-hover:text-white transition-colors duration-300">首页</span>
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link 
+                        <a 
                           href="/explore"
                           className="group relative flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors overflow-hidden bg-gray-50 hover:bg-blue-600"
-                          onClick={() => setIsSideMenuOpen(false)}
+                          onClick={handleNavClick("/explore")}
                         >
                           <svg className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <ellipse cx="12" cy="5" rx="8" ry="3" strokeWidth="2" />
@@ -114,37 +123,41 @@ export default function Header({ noBackground = false }: HeaderProps) {
                             <path d="M4 12C4 13.66 7.58 15 12 15C16.42 15 20 13.66 20 12" strokeWidth="2" />
                           </svg>
                           <span className="text-black group-hover:text-white transition-colors duration-300">Database</span>
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link 
+                        <a 
                           href="/contact"
                           className="group relative flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors overflow-hidden bg-gray-50 hover:bg-blue-600"
-                          onClick={() => setIsSideMenuOpen(false)}
+                          onClick={handleNavClick("/contact")}
                         >
                           <svg className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                           </svg>
                           <span className="text-black group-hover:text-white transition-colors duration-300">联系</span>
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link 
+                        <a 
                           href="/shiny-button"
                           className="group relative flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors overflow-hidden bg-gray-50 hover:bg-blue-600"
-                          onClick={() => setIsSideMenuOpen(false)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            window.open('/shiny-button', '_blank');
+                            setIsSideMenuOpen(false);
+                          }}
                         >
                           <svg className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <span className="text-black group-hover:text-white transition-colors duration-300">铭牌</span>
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link 
+                        <a 
                           href="/elliptical-carousel"
                           className="group relative flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors overflow-hidden bg-gray-50 hover:bg-blue-600"
-                          onClick={() => setIsSideMenuOpen(false)}
+                          onClick={handleNavClick("/elliptical-carousel")}
                         >
                           <svg className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <rect x="2" y="3" width="20" height="18" rx="2" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
@@ -155,7 +168,7 @@ export default function Header({ noBackground = false }: HeaderProps) {
                             <circle cx="16" cy="15" r="2" strokeWidth={2} />
                           </svg>
                           <span className="text-black group-hover:text-white transition-colors duration-300">视频轮播</span>
-                        </Link>
+                        </a>
                       </li>
                     </ul>
                   </div>
