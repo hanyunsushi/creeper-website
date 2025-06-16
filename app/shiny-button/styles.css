@@ -102,7 +102,7 @@ body {
   transition: transform var(--transition), box-shadow var(--transition);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(145deg, #f8f9fa 0%, #e9ecef 25%, #dee2e6 50%, #ced4da 75%, #adb5bd 100%);
+  background: linear-gradient(145deg, #e8e9ea 0%, #d1d3d6 25%, #b8bbbe 50%, #a7aaad 75%, #8c9093 100%);
   position: relative;
 }
 .button.pressed {
@@ -189,12 +189,12 @@ body {
   left: 0; top: 0;
   width: 100%; height: 100%;
   border-radius: var(--border-radius);
-  opacity: 0.4;
+  opacity: 0.6;
   background: linear-gradient(90deg, 
     transparent 0%, 
-    rgba(255,255,255,0.8) 45%, 
+    rgba(255,255,255,0.9) 45%, 
     rgba(255,255,255,1) 50%, 
-    rgba(255,255,255,0.8) 55%, 
+    rgba(255,255,255,0.9) 55%, 
     transparent 100%);
   mix-blend-mode: overlay;
 }
@@ -204,17 +204,16 @@ body {
   left: 0; top: 0;
   width: 100%; height: 100%;
   border-radius: var(--border-radius);
-  opacity: 0.3;
+  opacity: 0.4;
   background: repeating-linear-gradient(
-    90deg,
-    rgba(255,255,255,0.4) 0px,
-    rgba(255,255,255,0.6) 0.5px,
-    rgba(255,255,255,0.2) 1px,
-    rgba(255,255,255,0.4) 1.5px,
-    transparent 2px,
-    transparent 3px
+    45deg,
+    rgba(200,200,200,0.1) 0px,
+    rgba(220,220,220,0.2) 1px,
+    rgba(200,200,200,0.1) 2px,
+    rgba(220,220,220,0.2) 3px,
+    rgba(200,200,200,0.1) 4px
   );
-  mix-blend-mode: screen;
+  mix-blend-mode: soft-light;
 }
 .surface-reflection {
   height: 150px;

@@ -204,7 +204,7 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
       {isWorkTime ? (
         <div className="relative h-10 bg-[#2563eb] rounded-[100px] overflow-hidden">
           <motion.div
-            className="absolute top-0 right-0 h-full bg-[#ffffff]"
+            className="absolute top-0 right-0 h-full bg-[#000000]"
             initial={{ width: '0%' }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.5 }}
@@ -215,8 +215,7 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
               <span 
                 className="text-base font-medium text-white relative z-10" 
                 style={{ 
-                  fontFamily: "'PingFang SC', sans-serif",
-                  textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+                  fontFamily: "'PingFang SC', sans-serif"
                 }}
               >
                 剩余工时：{timeLeft}
@@ -238,8 +237,7 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
           <span 
             className="text-white text-base font-medium" 
             style={{ 
-              fontFamily: "'PingFang SC', sans-serif",
-              textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+              fontFamily: "'PingFang SC', sans-serif"
             }}
           >
             工作结束，请立刻打卡
@@ -250,8 +248,7 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
           <span 
             className="text-white text-base font-medium" 
             style={{ 
-              fontFamily: "'PingFang SC', sans-serif",
-              textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+              fontFamily: "'PingFang SC', sans-serif"
             }}
           >
             {timeLeft === '非工作日' ? '今日休息' : `剩余工时：${timeLeft}`}

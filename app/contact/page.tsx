@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -12,6 +12,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { toast } from "@/components/ui/use-toast"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLoading } from "@/app/context/LoadingContext"
+import styled from 'styled-components'
+
+// 基准设计尺寸
+const BASE_WIDTH = 1920; // 设计稿的宽度是1920px
+const SCALE_BOOST = 1.1; // 额外增加10%的大小
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "姓名至少应有两个字符" }),
@@ -21,9 +26,33 @@ const formSchema = z.object({
   message: z.string().min(10, { message: "内容至少应有10个字符" }),
 })
 
+// 创建一个固定尺寸的容器组件
+const FixedSizeContainer = styled.div`
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  background: #f8f9fa;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+`;
+
+// 创建一个缩放容器
+const ScaleContainer = styled.div<{ scale: number }>`
+  transform: scale(${props => props.scale});
+  transform-origin: center center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  transition: transform 0.2s ease-out;
+`;
+
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { stopLoading } = useLoading()
+  const [scale, setScale] = useState(SCALE_BOOST) // 默认放大10%
 
   // 页面加载完成后停止加载动画
   useEffect(() => {
@@ -49,6 +78,49 @@ export default function ContactPage() {
     
     return () => clearTimeout(timeoutId);
   }, [stopLoading]);
+
+  // 屏幕分辨率缩放适配
+  useEffect(() => {
+    const updateScale = () => {
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      
+      // 计算基于宽度的缩放比例
+      const widthScale = windowWidth / BASE_WIDTH;
+      
+      // 计算适合当前视口的最佳缩放比例，并增加10%的大小
+      let newScale = widthScale * SCALE_BOOST;
+      
+      // 如果屏幕非常小，限制最小缩放比例
+      if (windowWidth < 768) {
+        newScale = Math.max(newScale, 0.6);
+      }
+      
+      // 如果屏幕很大，限制最大缩放比例
+      if (windowWidth > 2560) {
+        newScale = Math.min(newScale, 1.5);
+      }
+      
+      setScale(newScale);
+      
+      // 防止页面出现滚动条
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    };
+
+    // 初始计算
+    updateScale();
+    
+    // 添加窗口大小变化的事件监听器
+    window.addEventListener('resize', updateScale);
+    
+    // 清理函数
+    return () => {
+      window.removeEventListener('resize', updateScale);
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -97,8 +169,8 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white" style={{ backgroundColor: "#f8f9fa" }}>
-      <div className="container mx-auto px-4 py-16">
+    <FixedSizeContainer>
+      <ScaleContainer scale={scale}>
         <motion.div
           className="max-w-2xl mx-auto"
           initial={{ opacity: 0, y: 20 }}
@@ -209,7 +281,7 @@ export default function ContactPage() {
             </Form>
           </motion.div>
         </motion.div>
-      </div>
-    </div>
+      </ScaleContainer>
+    </FixedSizeContainer>
   )
 } 

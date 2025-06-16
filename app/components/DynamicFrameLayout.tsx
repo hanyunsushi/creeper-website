@@ -204,7 +204,7 @@ export default function DynamicFrameLayout() {
   }
 
   return (
-    <section className="bg-background py-16 min-h-screen flex items-center justify-center relative overflow-hidden">
+    <section className="bg-transparent py-16 min-h-screen flex items-center justify-center relative overflow-hidden">
       <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-row justify-center items-stretch gap-8">
         {/* 左侧文字栏 */}
         <div className="flex flex-col justify-center w-1/3 space-y-8">

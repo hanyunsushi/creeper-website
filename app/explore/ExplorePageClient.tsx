@@ -305,7 +305,7 @@ export default function ExplorePageClient() {
               <div className="flex justify-between items-center">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-black text-white rounded-lg font-semibold hover:bg-gray-900 transition-all duration-200 active:transform active:scale-95 active:bg-gray-800"
+                  className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 active:transform active:scale-95 active:bg-blue-800 hover:shadow-lg"
                 >
                   {isLogin ? '登录' : '注册'}
                 </button>
@@ -355,7 +355,7 @@ export default function ExplorePageClient() {
                 {resetError && <p className="text-blue-500 text-sm mb-2">{resetError}</p>}
                 {resetSuccess && <p className="text-blue-500 text-sm mb-2">{resetSuccess}</p>}
                 <div className="flex gap-2 mt-2">
-                  <button className="flex-1 py-2 bg-black text-white rounded hover:bg-gray-900" onClick={handleResetPassword} disabled={resetLoading}>{resetLoading ? '发送中...' : '发送邮件'}</button>
+                  <button className="flex-1 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-all duration-200 hover:shadow-lg" onClick={handleResetPassword} disabled={resetLoading}>{resetLoading ? '发送中...' : '发送邮件'}</button>
                   <button className="flex-1 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300" onClick={() => setShowResetDialog(false)}>取消</button>
                 </div>
               </div>

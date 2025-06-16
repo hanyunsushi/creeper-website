@@ -44,12 +44,28 @@ const directoryItems: DirectoryItem[] = [
     subtitle: '霓虹纯原装进口高级咖啡服务从业者',
     date: '筹备中',
     link: '#'
+  },
+  {
+    id: '5',
+    number: '05',
+    title: '洛圣都租车行',
+    subtitle: 'gogogo出发咯',
+    date: '筹备中',
+    link: '#'
+  },
+  {
+    id: '6',
+    number: '06',
+    title: '经验app',
+    subtitle: '万恶之源说是',
+    date: '筹备中',
+    link: '#'
   }
 ]
 
 export default function DirectoryList() {
   return (
-    <div className="w-full bg-black text-white py-12">
+    <div className="w-full bg-transparent text-white py-12">
       <div className="px-8">
         <h2 className="text-3xl font-bold mb-8">项目目录</h2>
         
@@ -58,7 +74,7 @@ export default function DirectoryList() {
             <React.Fragment key={item.id}>
               <Link 
                 href={item.link}
-                className="group relative flex items-center justify-between py-6 px-4 overflow-hidden"
+                className="group relative flex items-center justify-between py-6 px-4 overflow-hidden bg-black"
               >
                 {/* 悬浮动画背景 */}
                 <div className="absolute inset-0 bg-blue-600 scale-y-0 group-hover:scale-y-100 transition-transform duration-300 origin-center"></div>
