@@ -11,14 +11,18 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
   const isResetPage = pathname === '/auth/reset'
   const isEllipticalCarouselPage = pathname === '/elliptical-carousel'
   const isHomePage = pathname === '/'
+  const isAuthPage = pathname?.startsWith('/auth')
+  
+  // 需要使用背景图片的页面
+  const useBackgroundImage = isHomePage || isContactPage || isAuthPage
   
   return (
     <>
       {/* 背景层 - 根据路径改变 */}
       <div 
-        className={`fixed inset-0 z-[-1] ${isContactPage || isExplorePage || isResetPage ? 'bg-[#f8f9fa]' : 'bg-black'}`}
+        className={`fixed inset-0 z-[-1] ${isExplorePage ? 'bg-[#f8f9fa]' : 'bg-black'}`}
       >
-        {isHomePage && (
+        {useBackgroundImage && (
           <Image
             src="/images/background.jpg"
             alt="Background"
