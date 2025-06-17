@@ -1,16 +1,18 @@
+"use client"
+
 import Hero from "./components/Hero"
 import DynamicFrameLayout from "./components/DynamicFrameLayout"
 import PokerCarousel from "./components/PokerCarousel"
 import DirectoryList from "./components/DirectoryList"
+import ScrollManager from "./components/ScrollManager"
 
 export default function Home() {
   return (
     <>
-      <div className="mx-auto max-w-[2000px] px-4 sm:px-6 lg:px-8">
+      <ScrollManager />
+      <div className="w-full overflow-x-hidden snap-y snap-mandatory">
         <Hero />
-        <div className="w-full">
-          <DynamicFrameLayout />
-        </div>
+        <DynamicFrameLayout />
         <PokerCarousel />
       </div>
       <DirectoryList />

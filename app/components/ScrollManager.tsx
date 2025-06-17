@@ -1,0 +1,333 @@
+"use client"
+
+import { useEffect } from "react"
+
+export default function ScrollManager() {
+  // 添加滚动逻辑，使组件在滚动时能够独占视窗
+  useEffect(() => {
+    // 获取所有section组件
+    const sections = document.querySelectorAll('section');
+    if (sections.length < 3) return;
+    
+    // 获取poker组件（最后一个section）
+    const pokerSection = sections[sections.length - 1];
+    
+    // 当前视图索引
+    let currentIndex = 0;
+    // 是否正在滚动中
+    let isScrolling = false;
+    // 是否已经滚动到了poker组件
+    let isAtPoker = false;
+    // 是否poker组件完全居中在视窗中
+    let isPokerCentered = false;
+    // 是否已经滚动过了poker组件
+    let isPastPoker = false;
+    // 是否在poker组件附近（滚动过poker但仍在触发范围内）
+    let isNearPoker = false;
+    // 滚动冷却时间(毫秒)
+    const scrollCooldown = 800;
+    // 滚动灵敏度 - 较大的值需要更大的滚动距离才会触发
+    const scrollSensitivity = 50;
+    // 累积的滚动距离
+    let scrollAccumulator = 0;
+    // poker附近的范围（以像素为单位）
+    const nearPokerThreshold = 500;
+    
+    // 检查当前滚动位置，更新状态
+    const checkScrollPosition = () => {
+      // 获取poker组件的位置
+      const pokerRect = pokerSection.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      
+      // 判断当前是否在poker组件
+      isAtPoker = pokerRect.top <= windowHeight && pokerRect.bottom >= 0;
+      
+      // 判断poker组件是否居中在视窗中（中心点在视窗中心的30%范围内）
+      const pokerCenter = pokerRect.top + pokerRect.height / 2;
+      const windowCenter = windowHeight / 2;
+      const centerThreshold = windowHeight * 0.3; // 视窗高度的30%
+      
+      isPokerCentered = Math.abs(pokerCenter - windowCenter) < centerThreshold;
+      
+      // 判断当前是否已经滚动过了poker组件
+      isPastPoker = pokerRect.bottom <= 0;
+      
+      // 判断是否在poker组件附近（滚动过poker但仍在触发范围内）
+      isNearPoker = isPastPoker && Math.abs(pokerRect.bottom) < nearPokerThreshold;
+      
+      // 更新当前索引
+      if (isPastPoker) {
+        // 如果已经滚动过了poker组件，设置索引为sections.length（超出范围的值）
+        currentIndex = sections.length;
+      } else {
+        // 否则，查找当前在视口中的section
+        for (let i = 0; i < sections.length; i++) {
+          const rect = sections[i].getBoundingClientRect();
+          // 如果section在视口中央附近，则认为当前在这个section
+          if (rect.top <= windowHeight / 2 && rect.bottom >= windowHeight / 2) {
+            currentIndex = i;
+            break;
+          }
+        }
+      }
+      
+      // 打印调试信息
+      console.log(`Current index: ${currentIndex}, At Poker: ${isAtPoker}, Centered: ${isPokerCentered}, Past: ${isPastPoker}, Near: ${isNearPoker}`);
+    };
+    
+    // 滚动到指定组件
+    const scrollToSection = (index: number) => {
+      if (index < 0 || index >= sections.length || isScrolling) return;
+      
+      isScrolling = true;
+      currentIndex = index;
+      scrollAccumulator = 0; // 重置累积滚动
+      
+      // 使用平滑滚动效果
+      sections[index].scrollIntoView({ behavior: 'smooth' });
+      
+      // 滚动完成后重置标志
+      setTimeout(() => {
+        isScrolling = false;
+        checkScrollPosition(); // 更新状态
+      }, scrollCooldown);
+    };
+    
+    // 滚动到poker组件居中位置
+    const scrollToPokerCenter = () => {
+      if (isScrolling) return;
+      
+      isScrolling = true;
+      
+      // 计算需要滚动的距离，使poker组件居中
+      const pokerRect = pokerSection.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      const pokerHeight = pokerRect.height;
+      const scrollY = window.scrollY;
+      
+      // 计算poker组件顶部应该在的位置，使其居中
+      const targetScrollY = scrollY + pokerRect.top - (windowHeight - pokerHeight) / 2;
+      
+      // 平滑滚动到目标位置
+      window.scrollTo({
+        top: targetScrollY,
+        behavior: 'smooth'
+      });
+      
+      // 滚动完成后重置标志
+      setTimeout(() => {
+        isScrolling = false;
+        checkScrollPosition(); // 更新状态
+      }, scrollCooldown);
+    };
+    
+    // 处理滚轮事件
+    const handleWheel = (event: WheelEvent) => {
+      // 更新滚动位置状态
+      checkScrollPosition();
+      
+      // 如果在poker组件附近，并且是向上滚动，滚动到poker居中位置
+      if (isNearPoker && event.deltaY < 0) {
+        event.preventDefault();
+        if (!isScrolling) {
+          scrollToPokerCenter();
+        }
+        return;
+      }
+      
+      // 如果已经滚动过了poker组件，且不在附近，不干预滚动行为
+      if (isPastPoker && !isNearPoker) {
+        return; // 允许自然滚动
+      }
+      
+      // 如果当前在poker组件，并且是向下滚动，不干预滚动行为
+      if (isAtPoker && event.deltaY > 0) {
+        return; // 允许自然滚动到poker组件后面
+      }
+      
+      // 如果当前在poker组件，并且是向上滚动，只有在poker组件居中时才捕捉到前一个组件
+      if (isAtPoker && event.deltaY < 0) {
+        if (isPokerCentered) {
+          event.preventDefault();
+          if (!isScrolling) {
+            scrollToSection(currentIndex - 1);
+          }
+        }
+        return;
+      }
+      
+      // 对于前面的组件（非poker组件），阻止默认滚动行为，实现平滑滚动
+      event.preventDefault();
+      
+      if (isScrolling) return;
+      
+      // 累积滚动距离
+      scrollAccumulator += event.deltaY;
+      
+      // 只有当累积滚动超过阈值时才触发滚动
+      if (Math.abs(scrollAccumulator) > scrollSensitivity) {
+        // 根据滚动方向确定下一个索引
+        const nextIndex = scrollAccumulator > 0 ? 
+          Math.min(currentIndex + 1, sections.length - 1) : 
+          Math.max(currentIndex - 1, 0);
+        
+        if (nextIndex !== currentIndex) {
+          scrollToSection(nextIndex);
+        } else {
+          // 如果没有更多的部分可滚动，重置累积器
+          scrollAccumulator = 0;
+        }
+      }
+    };
+    
+    // 处理键盘事件
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // 更新滚动位置状态
+      checkScrollPosition();
+      
+      // 如果在poker组件附近，并且是向上箭头，滚动到poker居中位置
+      if (isNearPoker && event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!isScrolling) {
+          scrollToPokerCenter();
+        }
+        return;
+      }
+      
+      // 如果已经滚动过了poker组件，且不在附近，不干预滚动行为
+      if (isPastPoker && !isNearPoker) {
+        return; // 允许自然滚动
+      }
+      
+      // 如果当前在poker组件，并且是向下箭头，不干预滚动行为
+      if (isAtPoker && event.key === 'ArrowDown') {
+        return; // 允许自然滚动到poker组件后面
+      }
+      
+      // 如果当前在poker组件，并且是向上箭头，只有在poker组件居中时才捕捉到前一个组件
+      if (isAtPoker && event.key === 'ArrowUp') {
+        if (isPokerCentered) {
+          event.preventDefault();
+          if (!isScrolling) {
+            scrollToSection(currentIndex - 1);
+          }
+        }
+        return;
+      }
+      
+      // 对于前面的组件（非poker组件），处理键盘导航
+      if (isScrolling) return;
+      
+      // 上下箭头键导航
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const nextIndex = Math.min(currentIndex + 1, sections.length - 1);
+        if (nextIndex !== currentIndex) {
+          scrollToSection(nextIndex);
+        }
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const nextIndex = Math.max(currentIndex - 1, 0);
+        if (nextIndex !== currentIndex) {
+          scrollToSection(nextIndex);
+        }
+      }
+    };
+    
+    // 添加触摸事件支持
+    let touchStartY = 0;
+    
+    const handleTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0].clientY;
+    };
+    
+    const handleTouchMove = (event: TouchEvent) => {
+      // 更新滚动位置状态
+      checkScrollPosition();
+      
+      const touchY = event.touches[0].clientY;
+      const diff = touchStartY - touchY;
+      
+      // 如果在poker组件附近，并且是向上滑动，滚动到poker居中位置
+      if (isNearPoker && diff < 0) {
+        event.preventDefault();
+        if (!isScrolling && Math.abs(diff) > 50) {
+          scrollToPokerCenter();
+          touchStartY = touchY;
+        }
+        return;
+      }
+      
+      // 如果已经滚动过了poker组件，且不在附近，不干预滚动行为
+      if (isPastPoker && !isNearPoker) {
+        return; // 允许自然滚动
+      }
+      
+      // 如果当前在poker组件，并且是向下滑动，不干预滚动行为
+      if (isAtPoker && diff > 0) {
+        return; // 允许自然滚动到poker组件后面
+      }
+      
+      // 如果当前在poker组件，并且是向上滑动，只有在poker组件居中时才捕捉到前一个组件
+      if (isAtPoker && diff < 0) {
+        if (isPokerCentered) {
+          event.preventDefault();
+          if (!isScrolling && Math.abs(diff) > 50) {
+            scrollToSection(currentIndex - 1);
+            touchStartY = touchY;
+          }
+        }
+        return;
+      }
+      
+      // 对于前面的组件（非poker组件），阻止默认滚动行为，实现平滑滚动
+      event.preventDefault();
+      
+      if (isScrolling) return;
+      
+      // 只有当触摸移动距离超过阈值时才触发滚动
+      if (Math.abs(diff) > 50) {
+        const nextIndex = diff > 0 ? 
+          Math.min(currentIndex + 1, sections.length - 1) : 
+          Math.max(currentIndex - 1, 0);
+        
+        if (nextIndex !== currentIndex) {
+          scrollToSection(nextIndex);
+        }
+        
+        // 重置触摸起始位置
+        touchStartY = touchY;
+      }
+    };
+    
+    // 监听滚动事件，用于更新状态
+    const handleScroll = () => {
+      checkScrollPosition();
+    };
+    
+    // 添加事件监听器
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('touchstart', handleTouchStart);
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('scroll', handleScroll);
+    
+    // 初始检查
+    checkScrollPosition();
+    
+    // 初始滚动到顶部
+    window.scrollTo(0, 0);
+    
+    // 清理函数
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+  
+  // 这个组件不渲染任何内容，只处理滚动逻辑
+  return null;
+} 

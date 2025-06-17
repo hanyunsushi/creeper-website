@@ -4,6 +4,7 @@ import './Home.css';
 const Home: React.FC = () => {
   const welcomeRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLDivElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -23,36 +24,59 @@ const Home: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  // 确保hero组件在任何设备上都占满整个视窗
+  // 确保hero组件在任何设备上都占满整个视窗并居中
   useEffect(() => {
     const setViewHeight = () => {
-      // 获取视窗高度
+      // 获取视窗高度和宽度
       const vh = window.innerHeight * 0.01;
+      const vw = window.innerWidth * 0.01;
       // 设置CSS变量，以便在CSS中使用
       document.documentElement.style.setProperty('--vh', `${vh}px`);
+      document.documentElement.style.setProperty('--vw', `${vw}px`);
       
-      // 直接设置welcome元素的高度
+      // 处理顶级容器的样式
+      if (homeRef.current) {
+        homeRef.current.style.paddingTop = '0';
+        homeRef.current.style.paddingBottom = '0';
+      }
+
+      // 直接设置welcome元素的高度和居中定位
       if (welcomeRef.current) {
+        // 完全占满视窗高度
         welcomeRef.current.style.height = `${window.innerHeight}px`;
         welcomeRef.current.style.minHeight = `${window.innerHeight}px`;
         
-        // 移除底部间距，确保滚动后才显示下一个组件
+        // 确保垂直居中
+        welcomeRef.current.style.display = 'flex';
+        welcomeRef.current.style.alignItems = 'center';
+        welcomeRef.current.style.justifyContent = 'center';
+        
+        // 移除所有可能影响定位的margin
+        welcomeRef.current.style.marginTop = '0';
         welcomeRef.current.style.marginBottom = '0';
       }
 
-      // 对于长条型窗口（横向宽扁或纵向窄高）特殊处理
+      // 对于各种窗口比例的特殊处理
       const aspectRatio = window.innerWidth / window.innerHeight;
+      
       if (aspectRatio < 0.5 || aspectRatio > 2.5 || window.innerHeight < 600) {
-        // 对于极端窗口比例，强制保证hero的视觉效果
+        // 对于极端窗口比例，强制保证hero的视觉效果和位置
         if (welcomeRef.current) {
           welcomeRef.current.style.height = `${window.innerHeight}px`;
           welcomeRef.current.style.minHeight = `${window.innerHeight}px`;
+          
+          // 额外添加transform以确保精确居中
+          welcomeRef.current.style.position = 'relative';
+          welcomeRef.current.style.top = '0';
         }
       }
     };
     
     // 初始设置
     setViewHeight();
+    
+    // 延迟再次设置，确保所有元素加载完成后样式正确应用
+    const timeoutId = setTimeout(setViewHeight, 100);
     
     // 添加窗口大小变化事件监听器
     window.addEventListener('resize', setViewHeight);
@@ -62,11 +86,12 @@ const Home: React.FC = () => {
     return () => {
       window.removeEventListener('resize', setViewHeight);
       window.removeEventListener('orientationchange', setViewHeight);
+      clearTimeout(timeoutId);
     };
   }, []);
 
   return (
-    <div id="home">
+    <div id="home" ref={homeRef}>
       {/* Welcome Section */}
       <div className="home_welcome" ref={welcomeRef}>
         <div className="home_welcome_background">

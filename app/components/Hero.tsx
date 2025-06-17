@@ -9,6 +9,7 @@ import typingAnimation from '../../public/敲键盘.json'
 
 // 基准设计尺寸
 const BASE_WIDTH = 1920; // 设计稿的宽度是1920px
+const BASE_HEIGHT = 1080; // 设计稿的高度是1080px
 const SCALE_BOOST = 1.1; // 额外增加10%的大小
 
 // 旋转按钮组件
@@ -124,10 +125,10 @@ const ButtonWrapper = styled.div`
 // 创建一个固定尺寸的容器组件
 const FixedSizeContainer = styled.div`
   width: 1920px; /* 固定宽度，与设计稿相同 */
-  height: 1080px; /* 假设设计稿高度为1080px */
+  height: 1080px; /* 固定高度，与设计稿相同 */
   position: relative;
   background: transparent;
-  overflow: hidden;
+  overflow: visible; /* 改为visible以确保内容不被裁剪 */
   
   /* 禁用所有响应式类名的效果，确保布局固定 */
   * {
@@ -149,32 +150,71 @@ const FixedSizeContainer = styled.div`
 
 // 创建一个缩放容器
 const ScaleContainer = styled.div<{ scale: number }>`
-  transform: scale(${props => props.scale});
-  transform-origin: top center;
+  transform: translate(-50%, -50%) scale(${props => props.scale});
+  transform-origin: center center; /* 保持中心原点 */
   width: 1920px; /* 与FixedSizeContainer相同 */
   height: 1080px; /* 与FixedSizeContainer相同 */
   position: absolute;
-  top: 0;
+  top: 50%;
   left: 50%;
-  margin-left: -960px; /* 水平居中 */
+`;
+
+// 创建一个外层容器来控制整体尺寸
+const OuterContainer = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 2000px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  
+  @media (min-width: 640px) {
+    padding: 0 1.5rem;
+  }
+  
+  @media (min-width: 1024px) {
+    padding: 0 2rem;
+  }
 `;
 
 export default function Hero() {
   const imageRef = useRef(null)
   const isImageInView = useInView(imageRef, { once: false, amount: 0.3 })
   const [scale, setScale] = useState(SCALE_BOOST)
-  const [containerHeight, setContainerHeight] = useState('100vh')
+  const heroRef = useRef<HTMLDivElement>(null)
   
   // 屏幕分辨率缩放适配
   useEffect(() => {
     const updateScale = () => {
       const windowWidth = window.innerWidth;
-      // 计算缩放比例
-      const newScale = windowWidth / BASE_WIDTH * SCALE_BOOST;
+      const windowHeight = window.innerHeight;
+      
+      // 计算宽度和高度的缩放比例，选择较小的那个以保持比例
+      const widthScale = windowWidth / BASE_WIDTH;
+      const heightScale = windowHeight / BASE_HEIGHT;
+      
+      // 选择较小的缩放比例，确保内容完全显示
+      let newScale = Math.min(widthScale, heightScale) * SCALE_BOOST;
+      
+      // 确保最小和最大缩放限制
+      newScale = Math.max(Math.min(newScale, 1.5), 0.3);
+      
       setScale(newScale);
       
-      // 设置容器高度，确保缩放后的内容能够完全显示
-      setContainerHeight(`${1080 * newScale}px`);
+      // 确保hero容器正确设置
+      if (heroRef.current) {
+        heroRef.current.style.display = 'flex';
+        heroRef.current.style.alignItems = 'center';
+        heroRef.current.style.justifyContent = 'center';
+        heroRef.current.style.width = '100%';
+        heroRef.current.style.height = '100vh';
+        heroRef.current.style.overflow = 'hidden';
+      }
     };
 
     // 初始计算
@@ -182,56 +222,100 @@ export default function Hero() {
     
     // 添加窗口大小变化的事件监听器
     window.addEventListener('resize', updateScale);
+    window.addEventListener('orientationchange', updateScale);
+    
+    // 延迟执行以确保在DOM渲染后应用
+    const timeoutId = setTimeout(updateScale, 100);
     
     // 清理函数
-    return () => window.removeEventListener('resize', updateScale);
+    return () => {
+      window.removeEventListener('resize', updateScale);
+      window.removeEventListener('orientationchange', updateScale);
+      clearTimeout(timeoutId);
+    };
   }, []);
   
   return (
-    <div style={{ 
-      position: 'relative', 
-      height: containerHeight, 
-      width: '100%',
-      overflow: 'hidden',
-      background: 'transparent'
-    }}>
-      <ScaleContainer scale={scale}>
-        <FixedSizeContainer>
-          {/* 顶部大标题区域，位置更高 */}
-          <div className="relative isolate flex items-start justify-center pt-48">
-            <div className="w-full max-w-7xl mx-auto px-4">
-              {/* 居中的文字布局 */}
-              <div className="flex items-center justify-center relative">
-                <motion.div
-                  className="text-center relative"
-                  ref={imageRef}
-                >
-                  {/* HINAW + PARTNERS 标题 - 从左侧滑入 */}
-                  <div className="space-y-2">
-                    {/* HINAW行包含lottie动画和文字 */}
-                    <div className="flex items-center justify-end relative">
-                      {/* lottie动画保持在hero范围内 */}
-                      <motion.div
-                        className="absolute"
+    <section className="bg-transparent w-full relative overflow-hidden" style={{ height: '100vh', margin: 0, padding: 0 }}>
+      <OuterContainer ref={heroRef}>
+        <ScaleContainer scale={scale}>
+          <FixedSizeContainer>
+            {/* 顶部大标题区域 */}
+            <div className="relative isolate flex items-center justify-center h-full">
+              <div className="w-full max-w-7xl mx-auto px-4">
+                {/* 居中的文字布局 */}
+                <div className="flex items-center justify-center relative">
+                  <motion.div
+                    className="text-center relative"
+                    ref={imageRef}
+                  >
+                    {/* HINAW + PARTNERS 标题 - 从左侧滑入 */}
+                    <div className="space-y-2">
+                      {/* HINAW行包含lottie动画和文字 */}
+                      <div className="flex items-center justify-end relative">
+                        {/* lottie动画保持在hero范围内 */}
+                        <motion.div
+                          className="absolute"
+                          style={{ 
+                            width: '850px', /* 原来650px的110% */
+                            height: '850px', /* 原来650px的110% */
+                            left: '-350px',
+                            top: '-200px', /* 调整位置，使其位于PARTNERS上方 */
+                            transform: 'scale(1.5)', /* 放大20% */
+                            zIndex: 5
+                          }}
+                          initial={{ opacity: 0, x: -400 }}
+                          animate={{ 
+                            opacity: isImageInView ? 1 : 0, 
+                            x: isImageInView ? 0 : -400 
+                          }}
+                          transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+                        >
+                          <Lottie animationData={typingAnimation} />
+                        </motion.div>
+                        
+                        <motion.h1 
+                          style={{
+                            fontSize: '10rem', // 固定字体大小
+                            fontWeight: 900,
+                            color: 'white',
+                            lineHeight: 'none',
+                            letterSpacing: 'tight',
+                            textAlign: 'right'
+                          }}
+                          initial={{ opacity: 0, x: -300 }}
+                          animate={{ 
+                            opacity: isImageInView ? 1 : 0, 
+                            x: isImageInView ? 0 : -300 
+                          }}
+                          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+                        >
+                          HINAW
+                        </motion.h1>
+                      </div>
+                      
+                      {/* 旋钮往左移一个身位 */}
+                      <motion.div 
                         style={{ 
-                          width: '850px', /* 原来650px的110% */
-                          height: '850px', /* 原来650px的110% */
-                          left: '-350px',
-                          top: '-200px', /* 调整位置，使其位于PARTNERS上方 */
-                          transform: 'scale(1.5)', /* 放大20% */
-                          zIndex: 5
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          paddingTop: '1rem',
+                          paddingBottom: '1rem',
+                          paddingRight: '130px'
                         }}
-                        initial={{ opacity: 0, x: -400 }}
+                        initial={{ opacity: 0, x: -300 }}
                         animate={{ 
                           opacity: isImageInView ? 1 : 0, 
-                          x: isImageInView ? 0 : -400 
+                          x: isImageInView ? 0 : -300 
                         }}
-                        transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+                        transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
                       >
-                        <Lottie animationData={typingAnimation} />
+                        <div style={{ transform: 'scale(1.2)' }}>
+                          <AwesomeButton />
+                        </div>
                       </motion.div>
                       
-                      <motion.h1 
+                      <motion.h2 
                         style={{
                           fontSize: '10rem', // 固定字体大小
                           fontWeight: 900,
@@ -245,58 +329,18 @@ export default function Hero() {
                           opacity: isImageInView ? 1 : 0, 
                           x: isImageInView ? 0 : -300 
                         }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+                        transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
                       >
-                        HINAW
-                      </motion.h1>
+                        PARTNERS
+                      </motion.h2>
                     </div>
-                    
-                    {/* 旋钮往左移一个身位 */}
-                    <motion.div 
-                      style={{ 
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                        paddingTop: '1rem',
-                        paddingBottom: '1rem',
-                        paddingRight: '130px'
-                      }}
-                      initial={{ opacity: 0, x: -300 }}
-                      animate={{ 
-                        opacity: isImageInView ? 1 : 0, 
-                        x: isImageInView ? 0 : -300 
-                      }}
-                      transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-                    >
-                      <div style={{ transform: 'scale(1.2)' }}>
-                        <AwesomeButton />
-                      </div>
-                    </motion.div>
-                    
-                    <motion.h2 
-                      style={{
-                        fontSize: '10rem', // 固定字体大小
-                        fontWeight: 900,
-                        color: 'white',
-                        lineHeight: 'none',
-                        letterSpacing: 'tight',
-                        textAlign: 'right'
-                      }}
-                      initial={{ opacity: 0, x: -300 }}
-                      animate={{ 
-                        opacity: isImageInView ? 1 : 0, 
-                        x: isImageInView ? 0 : -300 
-                      }}
-                      transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-                    >
-                      PARTNERS
-                    </motion.h2>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </div>
               </div>
             </div>
-          </div>
-        </FixedSizeContainer>
-      </ScaleContainer>
-    </div>
+          </FixedSizeContainer>
+        </ScaleContainer>
+      </OuterContainer>
+    </section>
   )
 }
