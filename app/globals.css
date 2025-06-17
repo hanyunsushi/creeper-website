@@ -97,12 +97,42 @@
 /* Fixed background with gradient */
 html {
   height: 100%;
+  overflow-x: hidden; /* 防止横向滚动条 */
 }
 
 body {
   min-height: 100%;
   background: black;
   color: white;
+  overflow-x: hidden; /* 防止横向滚动条 */
+  width: 100vw; /* 确保不超出视口宽度 */
+  max-width: 100%; /* 确保不超出视口宽度 */
+}
+
+/* 确保主页hero组件在任何窗口大小下的展示 */
+#home .home_welcome {
+  min-height: 100vh; /* 确保hero至少占满整个视口 */
+  height: 100vh; /* 固定hero高度为视口高度 */
+  height: calc(var(--vh, 1vh) * 100); /* 使用CSS变量更精确地设置高度 */
+  margin-bottom: 0; /* 移除底部间距，确保滚动后才会看到下一个内容 */
+}
+
+/* 针对所有设备和窗口比例的hero组件样式 */
+@media screen and (max-width: 768px), screen and (max-aspect-ratio: 3/4), screen and (max-height: 600px) {
+  #home .home_welcome {
+    min-height: 100vh !important;
+    height: 100vh !important;
+    height: calc(var(--vh, 1vh) * 100) !important; /* 使用CSS变量更精确地设置高度 */
+    margin-bottom: 0 !important;
+  }
+  
+  /* iOS Safari特有的100vh问题修复 */
+  @supports (-webkit-touch-callout: none) {
+    #home .home_welcome {
+      height: -webkit-fill-available !important;
+      min-height: -webkit-fill-available !important;
+    }
+  }
 }
 
 /* Ensure text is readable on black background */

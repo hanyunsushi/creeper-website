@@ -23,6 +23,48 @@ const Home: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  // 确保hero组件在任何设备上都占满整个视窗
+  useEffect(() => {
+    const setViewHeight = () => {
+      // 获取视窗高度
+      const vh = window.innerHeight * 0.01;
+      // 设置CSS变量，以便在CSS中使用
+      document.documentElement.style.setProperty('--vh', `${vh}px`);
+      
+      // 直接设置welcome元素的高度
+      if (welcomeRef.current) {
+        welcomeRef.current.style.height = `${window.innerHeight}px`;
+        welcomeRef.current.style.minHeight = `${window.innerHeight}px`;
+        
+        // 移除底部间距，确保滚动后才显示下一个组件
+        welcomeRef.current.style.marginBottom = '0';
+      }
+
+      // 对于长条型窗口（横向宽扁或纵向窄高）特殊处理
+      const aspectRatio = window.innerWidth / window.innerHeight;
+      if (aspectRatio < 0.5 || aspectRatio > 2.5 || window.innerHeight < 600) {
+        // 对于极端窗口比例，强制保证hero的视觉效果
+        if (welcomeRef.current) {
+          welcomeRef.current.style.height = `${window.innerHeight}px`;
+          welcomeRef.current.style.minHeight = `${window.innerHeight}px`;
+        }
+      }
+    };
+    
+    // 初始设置
+    setViewHeight();
+    
+    // 添加窗口大小变化事件监听器
+    window.addEventListener('resize', setViewHeight);
+    window.addEventListener('orientationchange', setViewHeight);
+    
+    // 清理函数
+    return () => {
+      window.removeEventListener('resize', setViewHeight);
+      window.removeEventListener('orientationchange', setViewHeight);
+    };
+  }, []);
+
   return (
     <div id="home">
       {/* Welcome Section */}

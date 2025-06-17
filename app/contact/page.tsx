@@ -31,7 +31,6 @@ const FixedSizeContainer = styled.div`
   width: 100%;
   height: 100vh;
   position: relative;
-  background: #f8f9fa;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -181,13 +180,13 @@ export default function ContactPage() {
             stopLoading();
           }}
         >
-          <h1 className="text-4xl font-bold mb-8 text-center text-black">Get in Touch</h1>
-          <p className="text-gray-700 text-center mb-12">
+          <h1 className="text-4xl font-bold mb-8 text-center text-white">Get in Touch</h1>
+          <p className="text-white text-center mb-12">
           "L'amour volé"
           </p>
 
           <motion.div
-            className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100"
+            className="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-xl border border-gray-100"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}

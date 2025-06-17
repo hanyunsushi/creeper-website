@@ -263,18 +263,18 @@ export default function ExplorePageClient() {
 
   if (isLoading || !mounted) {
     return (
-      <div className="fixed inset-0 overflow-hidden" style={{ backgroundColor: "#f8f9fa" }}>
+      <div className="fixed inset-0 overflow-hidden">
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-          <div className="text-gray-700">加载中...</div>
+          <div className="text-white">加载中...</div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="fixed inset-0 overflow-hidden" style={{ backgroundColor: "#f8f9fa" }}>
+    <div className="fixed inset-0 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl px-4">
-        <div className="bg-white rounded-2xl shadow-lg flex overflow-hidden">
+        <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg flex overflow-hidden">
           {/* 左侧表单 */}
           <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
             <h1 className="text-3xl font-bold mb-2 text-gray-900">Hinaw + Partners</h1>

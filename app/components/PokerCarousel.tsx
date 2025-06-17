@@ -23,6 +23,19 @@ const ScaleContainer = styled.div<{ scale: number }>`
   align-items: center;
 `;
 
+// 创建能随比例缩放的容器
+const ResponsiveSpacingContainer = styled.div<{ scale: number }>`
+  width: 100%;
+  padding-top: calc(13rem * ${props => props.scale});
+  padding-bottom: calc(4rem * ${props => props.scale});
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 600px;
+  background: transparent;
+`;
+
 export default function PokerCarousel() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [imgIndex, setImgIndex] = useState(5) // 对应原代码的img_index
@@ -98,7 +111,7 @@ export default function PokerCarousel() {
   }
 
   return (
-    <div className="w-full pt-52 pb-16 flex flex-col justify-center items-center min-h-[600px] bg-transparent">
+    <ResponsiveSpacingContainer scale={scale} className="flex flex-col justify-center items-center">
       <ScaleContainer scale={scale}>
         <div 
           ref={containerRef}
@@ -209,6 +222,6 @@ export default function PokerCarousel() {
           </p>
         </div>
       </ScaleContainer>
-    </div>
+    </ResponsiveSpacingContainer>
   )
 } 
