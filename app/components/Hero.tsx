@@ -262,7 +262,7 @@ export default function Hero() {
                             left: '-350px',
                             top: '-200px', /* 调整位置，使其位于PARTNERS上方 */
                             transform: 'scale(1.5)', /* 放大20% */
-                            zIndex: 5
+                            zIndex: -1 /* 修改为负值，确保它在文本z轴下方 */
                           }}
                           initial={{ opacity: 0, x: -400 }}
                           animate={{ 
@@ -281,7 +281,9 @@ export default function Hero() {
                             color: 'white',
                             lineHeight: 'none',
                             letterSpacing: 'tight',
-                            textAlign: 'right'
+                            textAlign: 'right',
+                            position: 'relative',
+                            zIndex: 2
                           }}
                           initial={{ opacity: 0, x: -300 }}
                           animate={{ 
@@ -301,7 +303,9 @@ export default function Hero() {
                           justifyContent: 'flex-end',
                           paddingTop: '1rem',
                           paddingBottom: '1rem',
-                          paddingRight: '130px'
+                          paddingRight: '130px',
+                          position: 'relative',
+                          zIndex: 2
                         }}
                         initial={{ opacity: 0, x: -300 }}
                         animate={{ 
@@ -322,7 +326,9 @@ export default function Hero() {
                           color: 'white',
                           lineHeight: 'none',
                           letterSpacing: 'tight',
-                          textAlign: 'right'
+                          textAlign: 'right',
+                          position: 'relative',
+                          zIndex: 2
                         }}
                         initial={{ opacity: 0, x: -300 }}
                         animate={{ 

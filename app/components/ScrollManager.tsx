@@ -33,6 +33,11 @@ export default function ScrollManager() {
     // poker附近的范围（以像素为单位）
     const nearPokerThreshold = 500;
     
+    // 是否已经到达页面底部
+    let isAtPageBottom = false;
+    // 是否是小窗口
+    let isSmallWindow = false;
+    
     // 检查当前滚动位置，更新状态
     const checkScrollPosition = () => {
       // 获取poker组件的位置
@@ -52,8 +57,23 @@ export default function ScrollManager() {
       // 判断当前是否已经滚动过了poker组件
       isPastPoker = pokerRect.bottom <= 0;
       
-      // 判断是否在poker组件附近（滚动过poker但仍在触发范围内）
-      isNearPoker = isPastPoker && Math.abs(pokerRect.bottom) < nearPokerThreshold;
+      // 检查是否是小窗口 (比如宽度小于768px或特定高度比)
+      isSmallWindow = window.innerWidth < 768 || (window.innerHeight / window.innerWidth < 0.75);
+      
+      // 检查是否已到达页面底部
+      const documentHeight = document.documentElement.scrollHeight;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const windowHeightWithBuffer = window.innerHeight + 50; // 添加50px缓冲
+      
+      isAtPageBottom = scrollTop + windowHeightWithBuffer >= documentHeight;
+      
+      // 修改isNearPoker逻辑，如果在小窗口且已经滚到底部，则不算在poker附近
+      if (isSmallWindow && isAtPageBottom) {
+        isNearPoker = false; // 让小窗口在底部时不再触发反弹
+      } else {
+        // 判断是否在poker组件附近（滚动过poker但仍在触发范围内）
+        isNearPoker = isPastPoker && Math.abs(pokerRect.bottom) < nearPokerThreshold;
+      }
       
       // 更新当前索引
       if (isPastPoker) {
@@ -72,7 +92,7 @@ export default function ScrollManager() {
       }
       
       // 打印调试信息
-      console.log(`Current index: ${currentIndex}, At Poker: ${isAtPoker}, Centered: ${isPokerCentered}, Past: ${isPastPoker}, Near: ${isNearPoker}`);
+      console.log(`Current index: ${currentIndex}, At Poker: ${isAtPoker}, Centered: ${isPokerCentered}, Past: ${isPastPoker}, Near: ${isNearPoker}, AtBottom: ${isAtPageBottom}, SmallWindow: ${isSmallWindow}`);
     };
     
     // 滚动到指定组件
@@ -96,6 +116,9 @@ export default function ScrollManager() {
     // 滚动到poker组件居中位置
     const scrollToPokerCenter = () => {
       if (isScrolling) return;
+      
+      // 如果在小窗口模式且已经接近底部，不执行回弹
+      if (isSmallWindow && isAtPageBottom) return;
       
       isScrolling = true;
       
@@ -126,8 +149,16 @@ export default function ScrollManager() {
       // 更新滚动位置状态
       checkScrollPosition();
       
+      // 如果在小窗口且已到达页面底部，则不干预向下滚动
+      if (isSmallWindow && isAtPageBottom && event.deltaY > 0) {
+        return; // 允许自然滚动，不反弹
+      }
+      
       // 如果在poker组件附近，并且是向上滚动，滚动到poker居中位置
       if (isNearPoker && event.deltaY < 0) {
+        // 在小窗口模式下不执行此反弹
+        if (isSmallWindow) return;
+        
         event.preventDefault();
         if (!isScrolling) {
           scrollToPokerCenter();
@@ -185,8 +216,16 @@ export default function ScrollManager() {
       // 更新滚动位置状态
       checkScrollPosition();
       
+      // 如果在小窗口且已到达页面底部，则不干预向下箭头
+      if (isSmallWindow && isAtPageBottom && event.key === 'ArrowDown') {
+        return; // 允许自然滚动，不反弹
+      }
+      
       // 如果在poker组件附近，并且是向上箭头，滚动到poker居中位置
       if (isNearPoker && event.key === 'ArrowUp') {
+        // 在小窗口模式下不执行此反弹
+        if (isSmallWindow) return;
+        
         event.preventDefault();
         if (!isScrolling) {
           scrollToPokerCenter();
@@ -248,8 +287,16 @@ export default function ScrollManager() {
       const touchY = event.touches[0].clientY;
       const diff = touchStartY - touchY;
       
+      // 如果在小窗口且已到达页面底部，则不干预向下滑动
+      if (isSmallWindow && isAtPageBottom && diff > 0) {
+        return; // 允许自然滑动，不反弹
+      }
+      
       // 如果在poker组件附近，并且是向上滑动，滚动到poker居中位置
       if (isNearPoker && diff < 0) {
+        // 在小窗口模式下不执行此反弹
+        if (isSmallWindow) return;
+        
         event.preventDefault();
         if (!isScrolling && Math.abs(diff) > 50) {
           scrollToPokerCenter();
