@@ -46,26 +46,25 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
     const dynamicRect = dynamicSection.getBoundingClientRect()
     const windowHeight = window.innerHeight
     
-    // 检查hero组件是否在视口中
-    const isHeroInView = heroRect.bottom > 0
+    // 检查是否已经开始离开hero组件（hero顶部开始向上移出视口）
+    const isLeavingHero = heroRect.top < 0
     
-    // 如果hero完全在视口中，不添加模糊
-    if (isHeroInView && heroRect.bottom >= windowHeight) {
+    // 检查是否正在进入dynamic组件（dynamic顶部进入视口底部）
+    const isEnteringDynamic = dynamicRect.top < windowHeight
+    
+    // 如果hero顶部还没有离开视口顶部，保持清晰
+    if (!isLeavingHero) {
       setBlurAmount(0)
       return
     }
     
-    // 计算从hero到dynamic的过渡区域
-    const transitionStart = 0 // 相对hero底部的位置
-    const transitionEnd = windowHeight * 0.5 // 相对hero底部的位置，调整为视口高度的50%
+    // 快速模糊过渡：一旦开始离开hero，快速应用模糊
+    // 使用heroRect.top的负值来计算，因为它离开视口时会变为负数
+    // 当hero顶部离开视口10%时就达到完全模糊
+    const heroLeavingProgress = Math.min(Math.abs(heroRect.top) / (windowHeight * 0.1), 1)
     
-    // 计算当前位置在过渡区域中的比例
-    const progress = isHeroInView 
-      ? 1 - (heroRect.bottom / windowHeight)
-      : 1
-    
-    // 根据滚动位置计算模糊量，范围在0到MAX_BLUR之间
-    const calculatedBlur = Math.min(MAX_BLUR * progress, MAX_BLUR)
+    // 使用指数函数加速模糊效果，让模糊更早更快地应用
+    const calculatedBlur = MAX_BLUR * Math.pow(heroLeavingProgress, 0.5)
     
     // 应用模糊效果
     setBlurAmount(calculatedBlur)
