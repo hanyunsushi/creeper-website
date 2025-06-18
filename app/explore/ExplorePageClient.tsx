@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { Dialog } from '@headlessui/react'
+import Image from 'next/image'
 
 // 初始化Supabase客户端
 const supabaseUrl = "https://vpdhzusyvcopvgphuzib.supabase.co"
@@ -330,18 +331,18 @@ export default function ExplorePageClient() {
             </div>
             {/* 这里可以放第三方登录按钮 */}
           </div>
-          {/* 右侧视频 */}
+          {/* 右侧背景图片 */}
           <div className="hidden md:flex w-1/2 bg-gray-100 items-center justify-center relative overflow-hidden">
-            <video 
-              className="w-full h-full object-cover"
-              autoPlay 
-              muted 
-              loop 
-              playsInline
-            >
-              <source src="https://permalink.dogevideo.com/player/get.m3u8?vcode=d491cbd3c9ce7141&userId=13149&flsign=4e7a4c503c890f95f34a99cf996e2ec8&ext=.m3u8" type="application/x-mpegURL" />
-              您的浏览器不支持视频播放。
-            </video>
+            <div className="w-full h-full relative">
+              <Image 
+                src="/images/background.jpg"
+                alt="Background"
+                fill
+                priority
+                quality={100}
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
         {showResetDialog && (

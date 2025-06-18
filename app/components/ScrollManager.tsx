@@ -24,8 +24,8 @@ export default function ScrollManager() {
     let isPastPoker = false;
     // 是否在poker组件附近（滚动过poker但仍在触发范围内）
     let isNearPoker = false;
-    // 滚动冷却时间(毫秒)
-    const scrollCooldown = 800;
+    // 滚动冷却时间(毫秒) - 增加到1000ms以确保平滑滚动完成
+    const scrollCooldown = 1000;
     // 滚动灵敏度 - 较大的值需要更大的滚动距离才会触发
     const scrollSensitivity = 50;
     // 累积的滚动距离
@@ -37,6 +37,14 @@ export default function ScrollManager() {
     let isAtPageBottom = false;
     // 是否是小窗口
     let isSmallWindow = false;
+    
+    // 上次滚动时间戳
+    let lastScrollTime = 0;
+    // 最小滚动间隔(ms)
+    const minScrollInterval = 50;
+    
+    // 是否正在进行平滑滚动动画（由系统执行）
+    let isSmoothScrolling = false;
     
     // 检查当前滚动位置，更新状态
     const checkScrollPosition = () => {
@@ -90,16 +98,37 @@ export default function ScrollManager() {
           }
         }
       }
-      
-      // 打印调试信息
-      console.log(`Current index: ${currentIndex}, At Poker: ${isAtPoker}, Centered: ${isPokerCentered}, Past: ${isPastPoker}, Near: ${isNearPoker}, AtBottom: ${isAtPageBottom}, SmallWindow: ${isSmallWindow}`);
     };
     
+    // 检测是否允许新的滚动事件
+    const canProcessScrollEvent = () => {
+      const now = Date.now();
+      // 如果正在滚动中或者间隔时间太短，不处理新的滚动
+      if (isScrolling || isSmoothScrolling || now - lastScrollTime < minScrollInterval) {
+        return false;
+      }
+      lastScrollTime = now;
+      return true;
+    };
+    
+    // 防抖函数
+    const debounce = (func: Function, delay: number) => {
+      let timeout: ReturnType<typeof setTimeout> | null = null;
+      return function(...args: any[]) {
+        if (timeout) clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          func(...args);
+        }, delay);
+      };
+    };
+
     // 滚动到指定组件
     const scrollToSection = (index: number) => {
-      if (index < 0 || index >= sections.length || isScrolling) return;
+      if (index < 0 || index >= sections.length || isScrolling || isSmoothScrolling) return;
       
+      // 设置滚动状态
       isScrolling = true;
+      isSmoothScrolling = true;
       currentIndex = index;
       scrollAccumulator = 0; // 重置累积滚动
       
@@ -109,18 +138,23 @@ export default function ScrollManager() {
       // 滚动完成后重置标志
       setTimeout(() => {
         isScrolling = false;
-        checkScrollPosition(); // 更新状态
+        // 给浏览器额外的时间完成平滑滚动动画
+        setTimeout(() => {
+          isSmoothScrolling = false;
+          checkScrollPosition(); // 更新状态
+        }, 200);
       }, scrollCooldown);
     };
     
     // 滚动到poker组件居中位置
     const scrollToPokerCenter = () => {
-      if (isScrolling) return;
+      if (isScrolling || isSmoothScrolling) return;
       
       // 如果在小窗口模式且已经接近底部，不执行回弹
       if (isSmallWindow && isAtPageBottom) return;
       
       isScrolling = true;
+      isSmoothScrolling = true;
       
       // 计算需要滚动的距离，使poker组件居中
       const pokerRect = pokerSection.getBoundingClientRect();
@@ -140,12 +174,22 @@ export default function ScrollManager() {
       // 滚动完成后重置标志
       setTimeout(() => {
         isScrolling = false;
-        checkScrollPosition(); // 更新状态
+        // 给浏览器额外的时间完成平滑滚动动画
+        setTimeout(() => {
+          isSmoothScrolling = false;
+          checkScrollPosition(); // 更新状态
+        }, 200);
       }, scrollCooldown);
     };
     
     // 处理滚轮事件
     const handleWheel = (event: WheelEvent) => {
+      // 如果不能处理滚动事件，直接返回
+      if (!canProcessScrollEvent()) {
+        event.preventDefault();
+        return;
+      }
+      
       // 更新滚动位置状态
       checkScrollPosition();
       
@@ -160,9 +204,7 @@ export default function ScrollManager() {
         if (isSmallWindow) return;
         
         event.preventDefault();
-        if (!isScrolling) {
-          scrollToPokerCenter();
-        }
+        scrollToPokerCenter();
         return;
       }
       
@@ -180,17 +222,13 @@ export default function ScrollManager() {
       if (isAtPoker && event.deltaY < 0) {
         if (isPokerCentered) {
           event.preventDefault();
-          if (!isScrolling) {
-            scrollToSection(currentIndex - 1);
-          }
+          scrollToSection(currentIndex - 1);
         }
         return;
       }
       
       // 对于前面的组件（非poker组件），阻止默认滚动行为，实现平滑滚动
       event.preventDefault();
-      
-      if (isScrolling) return;
       
       // 累积滚动距离
       scrollAccumulator += event.deltaY;
@@ -213,6 +251,11 @@ export default function ScrollManager() {
     
     // 处理键盘事件
     const handleKeyDown = (event: KeyboardEvent) => {
+      // 如果不能处理滚动事件，直接返回
+      if (!canProcessScrollEvent()) {
+        return;
+      }
+      
       // 更新滚动位置状态
       checkScrollPosition();
       
@@ -227,9 +270,7 @@ export default function ScrollManager() {
         if (isSmallWindow) return;
         
         event.preventDefault();
-        if (!isScrolling) {
-          scrollToPokerCenter();
-        }
+        scrollToPokerCenter();
         return;
       }
       
@@ -247,15 +288,12 @@ export default function ScrollManager() {
       if (isAtPoker && event.key === 'ArrowUp') {
         if (isPokerCentered) {
           event.preventDefault();
-          if (!isScrolling) {
-            scrollToSection(currentIndex - 1);
-          }
+          scrollToSection(currentIndex - 1);
         }
         return;
       }
       
       // 对于前面的组件（非poker组件），处理键盘导航
-      if (isScrolling) return;
       
       // 上下箭头键导航
       if (event.key === 'ArrowDown') {
@@ -281,6 +319,12 @@ export default function ScrollManager() {
     };
     
     const handleTouchMove = (event: TouchEvent) => {
+      // 如果不能处理滚动事件，直接返回
+      if (!canProcessScrollEvent()) {
+        event.preventDefault();
+        return;
+      }
+      
       // 更新滚动位置状态
       checkScrollPosition();
       
@@ -298,7 +342,7 @@ export default function ScrollManager() {
         if (isSmallWindow) return;
         
         event.preventDefault();
-        if (!isScrolling && Math.abs(diff) > 50) {
+        if (Math.abs(diff) > 50) {
           scrollToPokerCenter();
           touchStartY = touchY;
         }
@@ -319,7 +363,7 @@ export default function ScrollManager() {
       if (isAtPoker && diff < 0) {
         if (isPokerCentered) {
           event.preventDefault();
-          if (!isScrolling && Math.abs(diff) > 50) {
+          if (Math.abs(diff) > 50) {
             scrollToSection(currentIndex - 1);
             touchStartY = touchY;
           }
@@ -329,8 +373,6 @@ export default function ScrollManager() {
       
       // 对于前面的组件（非poker组件），阻止默认滚动行为，实现平滑滚动
       event.preventDefault();
-      
-      if (isScrolling) return;
       
       // 只有当触摸移动距离超过阈值时才触发滚动
       if (Math.abs(diff) > 50) {
@@ -347,12 +389,50 @@ export default function ScrollManager() {
       }
     };
     
-    // 监听滚动事件，用于更新状态
-    const handleScroll = () => {
-      checkScrollPosition();
+    // 监听滚动事件，用于更新状态 - 应用防抖
+    const debouncedHandleScroll = debounce(() => {
+      // 只有在非滚动状态时才更新状态
+      if (!isScrolling) {
+        checkScrollPosition();
+      }
+    }, 100);
+    
+    // 检测平滑滚动是否开始
+    const detectSmoothScrolling = () => {
+      let lastScrollTop = window.scrollY;
+      let scrollCount = 0;
+      let consecutiveScrolls = 0;
+      
+      return function() {
+        const currentScrollTop = window.scrollY;
+        
+        // 如果滚动位置变化，增加计数器
+        if (currentScrollTop !== lastScrollTop) {
+          scrollCount++;
+          consecutiveScrolls++;
+          
+          // 如果短时间内连续滚动超过3次，认为是平滑滚动中
+          if (consecutiveScrolls > 3) {
+            isSmoothScrolling = true;
+            // 在滚动似乎停止后重置状态
+            clearTimeout(window.scrollEndTimeout);
+            window.scrollEndTimeout = setTimeout(() => {
+              isSmoothScrolling = false;
+              consecutiveScrolls = 0;
+            }, 100);
+          }
+        } else {
+          // 重置连续滚动计数
+          consecutiveScrolls = 0;
+        }
+        
+        lastScrollTop = currentScrollTop;
+      };
     };
     
-    // 添加事件监听器
+    const handleScroll = detectSmoothScrolling();
+    
+    // 添加事件监听器，减少wheel事件的捕获频率
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('touchstart', handleTouchStart);
@@ -372,6 +452,7 @@ export default function ScrollManager() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('scroll', handleScroll);
+      clearTimeout(window.scrollEndTimeout);
     };
   }, []);
   
