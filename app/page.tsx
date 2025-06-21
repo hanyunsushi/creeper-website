@@ -1,21 +1,9 @@
 "use client"
 
-import Hero from "./components/Hero"
-import DynamicFrameLayout from "./components/DynamicFrameLayout"
-import PokerCarousel from "./components/PokerCarousel"
-import DirectoryList from "./components/DirectoryList"
-import ScrollManager from "./components/ScrollManager"
+import LoginPage from "@/app/components/LoginPage";
 
-export default function Home() {
+export default function Page() {
   return (
-    <>
-      <ScrollManager />
-      <div className="w-full overflow-x-hidden snap-y snap-mandatory">
-        <Hero />
-        <DynamicFrameLayout />
-        <PokerCarousel />
-      </div>
-      <DirectoryList />
-    </>
-  )
+    <LoginPage />
+  );
 }

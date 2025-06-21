@@ -9,6 +9,7 @@ import BackgroundWrapper from "./components/BackgroundWrapper"
 import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
 import StagewiseToolbarWrapper from "./components/StagewiseToolbarWrapper"
+import { HeaderVisibilityProvider } from "./context/HeaderVisibilityContext"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -34,10 +35,12 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
       <LoadingManager />
       <AudioProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <BackgroundWrapper>
+          <HeaderVisibilityProvider>
             <HeaderWrapper />
-            <main>{children}</main>
-          </BackgroundWrapper>
+            <BackgroundWrapper>
+              <main>{children}</main>
+            </BackgroundWrapper>
+          </HeaderVisibilityProvider>
         </ThemeProvider>
       </AudioProvider>
     </LoadingProvider>
@@ -51,7 +54,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen text-white`} suppressHydrationWarning>
+      <body className={`${inter.className} min-h-screen`} suppressHydrationWarning>
         <RootLayoutContent>{children}</RootLayoutContent>
         
         {/* Stagewise Toolbar - Only in development */}

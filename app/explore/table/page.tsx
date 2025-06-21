@@ -1155,6 +1155,35 @@ export default function TablePage() {
     return diffDays <= 5 && diffDays >= 0;
   };
 
+  // 添加页面滚动控制
+  useEffect(() => {
+    // 禁用页面滚动
+    document.body.style.overflow = 'hidden'
+    document.body.style.height = '100vh'
+    document.body.style.margin = '0'
+    document.body.style.padding = '0'
+    document.documentElement.style.overflow = 'hidden'
+    document.documentElement.style.height = '100vh'
+    document.documentElement.style.margin = '0'
+    document.documentElement.style.padding = '0'
+    
+    return () => {
+      document.body.style.overflow = 'unset'
+      document.body.style.height = 'auto'
+      document.documentElement.style.overflow = 'unset'
+      document.documentElement.style.height = 'auto'
+    }
+  }, [])
+
+  // 如果正在加载或未挂载，显示加载状态
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen w-screen bg-black">
+        <div className="text-white text-2xl">加载中...</div>
+      </div>
+    )
+  }
+
   // 删除"加载中..."文本，使用全局加载动画
   if (!isConnected && connectionError) {
     return <div className="min-h-screen flex items-center justify-center text-red-500">连接错误: {connectionError}</div>
@@ -1345,127 +1374,18 @@ export default function TablePage() {
                 </button>
               </div>
             </div>
-            </div>
           </div>
           
-        {/* 可滚动的表格内容区域 */}
-        <div className="flex-1 p-8 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-            {currentTable === 'items' ? (
-            <div className="resizable-table">
-              <table className="w-full table-fixed">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
-                      类别
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-40">
-                      名称
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
-                      价格
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
-                      寿命(天)
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
-                      开始日期
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
-                      结束日期
-                      <div className="resize-handle"></div>
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">操作</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {getSortedItems().map(item => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <input
-                          type="text"
-                          value={getDisplayValue(item.id, 'category', item.category)}
-                          onChange={(e) => handleInputChange(item.id, 'category', e.target.value)}
-                          className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                        />
-                      </td>
-                      <td className="px-6 py-4">
-                        <input
-                          type="text"
-                          value={getDisplayValue(item.id, 'name', item.name)}
-                          onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
-                          className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.endDate) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
-                        />
-                      </td>
-                      <td className="px-6 py-4">
-                        <input
-                          type="number"
-                          value={getDisplayValue(item.id, 'price', item.price)}
-                          onChange={(e) => handleInputChange(item.id, 'price', e.target.value)}
-                          step="0.01"
-                          min="0"
-                          placeholder="输入价格"
-                          className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                        />
-                      </td>
-                      <td className="px-6 py-4">
-                        <input
-                          type="number"
-                          value={getDisplayValue(item.id, 'lifespan', item.lifespan)}
-                          onChange={(e) => handleInputChange(item.id, 'lifespan', e.target.value)}
-                          step="0.1"
-                          min="0"
-                          placeholder="输入天数"
-                          className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                        />
-                      </td>
-                      <td className="px-6 py-4">
-                        <input
-                          type="date"
-                          value={getDisplayValue(item.id, 'startDate', item.startDate)}
-                          onChange={(e) => handleInputChange(item.id, 'startDate', e.target.value)}
-                          className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                        />
-                      </td>
-                      <td className="px-6 py-4 text-gray-700">
-                        {item.endDate}
-                      </td>
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => setItemToDelete({id: item.id, isItem: true})}
-                          className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300"
-                        >
-                          删除
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {items.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="px-6 py-8 text-center text-gray-700">
-                        暂无数据，点击"添加新项"开始使用
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            ) : (
+          {/* 表格内容 */}
+          <div className="flex-1 p-8 overflow-y-auto">
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+              {currentTable === 'items' ? (
               <div className="resizable-table">
                 <table className="w-full table-fixed">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
-                      <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-20">
-                        冻结
-                        <div className="resize-handle"></div>
-                      </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
-                        类型
+                        类别
                         <div className="resize-handle"></div>
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-40">
@@ -1473,23 +1393,15 @@ export default function TablePage() {
                         <div className="resize-handle"></div>
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
-                        金额
+                        价格
                         <div className="resize-handle"></div>
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-20">
-                        货币
-                        <div className="resize-handle"></div>
-                      </th>
-                      <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
-                        年消费
+                      <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
+                        寿命(天)
                         <div className="resize-handle"></div>
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
                         开始日期
-                        <div className="resize-handle"></div>
-                      </th>
-                      <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
-                        持续(天)
                         <div className="resize-handle"></div>
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
@@ -1498,59 +1410,16 @@ export default function TablePage() {
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">操作</th>
                     </tr>
-                    <tr className="bg-gray-100">
-                      <td colSpan={10} className="px-6 py-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <span className="text-sm font-medium text-gray-700">总价(人民币):</span>
-                            <span className="text-lg font-bold text-gray-900">¥{calculateTotalAmount().toFixed(2)}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-gray-600">美元汇率:</span>
-                            <input
-                              type="number"
-                              value={exchangeRate}
-                              onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 7.2)}
-                              step="0.01"
-                              min="0"
-                              className="w-20 bg-white text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            />
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {getSortedFixedExpenses().map(item => (
-                      <tr key={item.id} className={`hover:bg-gray-50 ${item.is_frozen ? 'bg-gray-100 opacity-60' : ''}`}>
-                        <td className="px-6 py-4">
-                          <button
-                            onClick={() => handleInputChange(item.id, 'is_frozen', !item.is_frozen, false)}
-                            className={`p-2 rounded-lg transition-colors duration-300 ${
-                              item.is_frozen 
-                                ? 'bg-blue-500 text-white hover:bg-blue-600' 
-                                : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
-                            }`}
-                            title={item.is_frozen ? '点击取消冻结' : '点击冻结'}
-                          >
-                            {item.is_frozen ? (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
-                                <path d="M8 16a.5.5 0 0 1-.5-.5v-1.293l-.646.647a.5.5 0 0 1-.707-.708L7.5 12.793V8.866l-3.4 1.963-.496 1.85a.5.5 0 1 1-.966-.26l.237-.882-1.12.646a.5.5 0 0 1-.5-.866l1.12-.646-.883-.237a.5.5 0 1 1 .258-.966l1.85.495L7 8 3.6 6.037l-1.85.495a.5.5 0 0 1-.258-.966l.883-.237-1.12-.646a.5.5 0 0 1 .5-.866l1.12.646-.237-.883a.5.5 0 1 1 .966-.258l.495 1.85L7.5 7.134V3.207L6.147 1.854a.5.5 0 1 1 .707-.708l.646.647V.5a.5.5 0 1 1 1 0v1.293l.647-.647a.5.5 0 1 1 .707.708L8.5 3.207v3.927l3.4-1.963.496-1.85a.5.5 0 1 1 .966.26l-.236.882 1.12-.646a.5.5 0 0 1 .5.866l-1.12.646.883.237a.5.5 0 1 1-.26.966l-1.85-.495L9 8l3.4 1.963 1.85-.495a.5.5 0 0 1 .26.966l-.883.237 1.12.646a.5.5 0 0 1-.5.866l-1.12-.646.236.883a.5.5 0 1 1-.966.258l-.495-1.85-3.4-1.963v3.927l1.353 1.353a.5.5 0 0 1-.707.708l-.647-.647V15.5a.5.5 0 0 1-.5.5z"/>
-                              </svg>
-                            ) : (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
-                                <path d="M2.5 9a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-11zm5-5a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6zm0 10a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6z"/>
-                              </svg>
-                            )}
-                          </button>
-                        </td>
+                    {getSortedItems().map(item => (
+                      <tr key={item.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4">
                           <input
                             type="text"
-                            value={getDisplayValue(item.id, 'type', item.type)}
-                            onChange={(e) => handleInputChange(item.id, 'type', e.target.value, false)}
+                            value={getDisplayValue(item.id, 'category', item.category)}
+                            onChange={(e) => handleInputChange(item.id, 'category', e.target.value)}
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            disabled={item.is_frozen}
                           />
                         </td>
                         <td className="px-6 py-4">
@@ -1558,74 +1427,55 @@ export default function TablePage() {
                             type="text"
                             value={getDisplayValue(item.id, 'name', item.name)}
                             onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
-                            className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.end_date) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
-                            disabled={item.is_frozen}
+                            className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.endDate) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
                           />
                         </td>
                         <td className="px-6 py-4">
                           <input
                             type="number"
-                            value={getDisplayValue(item.id, 'amount', item.amount)}
-                            onChange={(e) => handleInputChange(item.id, 'amount', e.target.value, false)}
+                            value={getDisplayValue(item.id, 'price', item.price)}
+                            onChange={(e) => handleInputChange(item.id, 'price', e.target.value)}
                             step="0.01"
                             min="0"
-                            placeholder="输入金额"
+                            placeholder="输入价格"
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            disabled={item.is_frozen}
-                          />
-                        </td>
-                        <td className="px-6 py-4">
-                          <select
-                            value={getDisplayValue(item.id, 'currency', item.currency)}
-                            onChange={(e) => handleInputChange(item.id, 'currency', e.target.value as 'CNY' | 'USD', false)}
-                            className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            disabled={item.is_frozen}
-                          >
-                            <option value="CNY">人民币</option>
-                            <option value="USD">美元</option>
-                          </select>
-                        </td>
-                        <td className="px-6 py-4 text-gray-700 font-medium">
-                          ¥{calculateAnnualAmount(item).toFixed(2)}
-                        </td>
-                        <td className="px-6 py-4">
-                          <input
-                            type="date"
-                            value={getDisplayValue(item.id, 'start_date', item.start_date)}
-                            onChange={(e) => handleInputChange(item.id, 'start_date', e.target.value, false)}
-                            className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            disabled={item.is_frozen}
                           />
                         </td>
                         <td className="px-6 py-4">
                           <input
                             type="number"
-                            value={getDisplayValue(item.id, 'duration_days', item.duration_days)}
-                            onChange={(e) => handleInputChange(item.id, 'duration_days', e.target.value, false)}
+                            value={getDisplayValue(item.id, 'lifespan', item.lifespan)}
+                            onChange={(e) => handleInputChange(item.id, 'lifespan', e.target.value)}
                             step="0.1"
                             min="0"
                             placeholder="输入天数"
                             className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
-                            disabled={item.is_frozen}
+                          />
+                        </td>
+                        <td className="px-6 py-4">
+                          <input
+                            type="date"
+                            value={getDisplayValue(item.id, 'startDate', item.startDate)}
+                            onChange={(e) => handleInputChange(item.id, 'startDate', e.target.value)}
+                            className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
                           />
                         </td>
                         <td className="px-6 py-4 text-gray-700">
-                          {item.end_date}
+                          {item.endDate}
                         </td>
                         <td className="px-6 py-4">
                           <button
-                            onClick={() => setItemToDelete({id: item.id, isItem: false})}
-                            className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300 disabled:opacity-50"
-                            disabled={item.is_frozen}
+                            onClick={() => setItemToDelete({id: item.id, isItem: true})}
+                            className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300"
                           >
                             删除
                           </button>
                         </td>
                       </tr>
                     ))}
-                    {fixedExpenses.length === 0 && (
+                    {items.length === 0 && (
                       <tr>
-                        <td colSpan={10} className="px-6 py-8 text-center text-gray-700">
+                        <td colSpan={7} className="px-6 py-8 text-center text-gray-700">
                           暂无数据，点击"添加新项"开始使用
                         </td>
                       </tr>
@@ -1633,7 +1483,186 @@ export default function TablePage() {
                   </tbody>
                 </table>
               </div>
-            )}
+              ) : (
+                <div className="resizable-table">
+                  <table className="w-full table-fixed">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-20">
+                          冻结
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
+                          类型
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-40">
+                          名称
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
+                          金额
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-20">
+                          货币
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
+                          年消费
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
+                          开始日期
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-24">
+                          持续(天)
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider resize-col w-32">
+                          结束日期
+                          <div className="resize-handle"></div>
+                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">操作</th>
+                      </tr>
+                      <tr className="bg-gray-100">
+                        <td colSpan={10} className="px-6 py-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <span className="text-sm font-medium text-gray-700">总价(人民币):</span>
+                              <span className="text-lg font-bold text-gray-900">¥{calculateTotalAmount().toFixed(2)}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm text-gray-600">美元汇率:</span>
+                              <input
+                                type="number"
+                                value={exchangeRate}
+                                onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 7.2)}
+                                step="0.01"
+                                min="0"
+                                className="w-20 bg-white text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {getSortedFixedExpenses().map(item => (
+                        <tr key={item.id} className={`hover:bg-gray-50 ${item.is_frozen ? 'bg-gray-100 opacity-60' : ''}`}>
+                          <td className="px-6 py-4">
+                            <button
+                              onClick={() => handleInputChange(item.id, 'is_frozen', !item.is_frozen, false)}
+                              className={`p-2 rounded-lg transition-colors duration-300 ${
+                                item.is_frozen 
+                                  ? 'bg-blue-500 text-white hover:bg-blue-600' 
+                                  : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                              }`}
+                              title={item.is_frozen ? '点击取消冻结' : '点击冻结'}
+                            >
+                              {item.is_frozen ? (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
+                                  <path d="M8 16a.5.5 0 0 1-.5-.5v-1.293l-.646.647a.5.5 0 0 1-.707-.708L7.5 12.793V8.866l-3.4 1.963-.496 1.85a.5.5 0 1 1-.966-.26l.237-.882-1.12.646a.5.5 0 0 1-.5-.866l1.12-.646-.883-.237a.5.5 0 1 1 .258-.966l1.85.495L7 8 3.6 6.037l-1.85.495a.5.5 0 0 1-.258-.966l.883-.237-1.12-.646a.5.5 0 0 1 .5-.866l1.12.646-.237-.883a.5.5 0 1 1 .966-.258l.495 1.85L7.5 7.134V3.207L6.147 1.854a.5.5 0 1 1 .707-.708l.646.647V.5a.5.5 0 1 1 1 0v1.293l.647-.647a.5.5 0 1 1 .707.708L8.5 3.207v3.927l3.4-1.963.496-1.85a.5.5 0 1 1 .966.26l-.236.882 1.12-.646a.5.5 0 0 1 .5.866l-1.12.646.883.237a.5.5 0 1 1-.26.966l-1.85-.495L9 8l3.4 1.963 1.85-.495a.5.5 0 0 1 .26.966l-.883.237 1.12.646a.5.5 0 0 1-.5.866l-1.12-.646.236.883a.5.5 0 1 1-.966.258l-.495-1.85-3.4-1.963v3.927l1.353 1.353a.5.5 0 0 1-.707.708l-.647-.647V15.5a.5.5 0 0 1-.5.5z"/>
+                                </svg>
+                              ) : (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
+                                  <path d="M2.5 9a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-11zm5-5a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6zm0 10a.5.5 0 0 1 0-1h6a.5.5 0 0 1 0 1h-6z"/>
+                                </svg>
+                              )}
+                            </button>
+                          </td>
+                          <td className="px-6 py-4">
+                            <input
+                              type="text"
+                              value={getDisplayValue(item.id, 'type', item.type)}
+                              onChange={(e) => handleInputChange(item.id, 'type', e.target.value, false)}
+                              className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              disabled={item.is_frozen}
+                            />
+                          </td>
+                          <td className="px-6 py-4">
+                            <input
+                              type="text"
+                              value={getDisplayValue(item.id, 'name', item.name)}
+                              onChange={(e) => handleInputChange(item.id, 'name', e.target.value)}
+                              className={`w-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1 ${isCloseToEndDate(item.end_date) ? 'text-red-600 font-semibold' : 'text-gray-700'}`}
+                              disabled={item.is_frozen}
+                            />
+                          </td>
+                          <td className="px-6 py-4">
+                            <input
+                              type="number"
+                              value={getDisplayValue(item.id, 'amount', item.amount)}
+                              onChange={(e) => handleInputChange(item.id, 'amount', e.target.value, false)}
+                              step="0.01"
+                              min="0"
+                              placeholder="输入金额"
+                              className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              disabled={item.is_frozen}
+                            />
+                          </td>
+                          <td className="px-6 py-4">
+                            <select
+                              value={getDisplayValue(item.id, 'currency', item.currency)}
+                              onChange={(e) => handleInputChange(item.id, 'currency', e.target.value as 'CNY' | 'USD', false)}
+                              className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              disabled={item.is_frozen}
+                            >
+                              <option value="CNY">人民币</option>
+                              <option value="USD">美元</option>
+                            </select>
+                          </td>
+                          <td className="px-6 py-4 text-gray-700 font-medium">
+                            ¥{calculateAnnualAmount(item).toFixed(2)}
+                          </td>
+                          <td className="px-6 py-4">
+                            <input
+                              type="date"
+                              value={getDisplayValue(item.id, 'start_date', item.start_date)}
+                              onChange={(e) => handleInputChange(item.id, 'start_date', e.target.value, false)}
+                              className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              disabled={item.is_frozen}
+                            />
+                          </td>
+                          <td className="px-6 py-4">
+                            <input
+                              type="number"
+                              value={getDisplayValue(item.id, 'duration_days', item.duration_days)}
+                              onChange={(e) => handleInputChange(item.id, 'duration_days', e.target.value, false)}
+                              step="0.1"
+                              min="0"
+                              placeholder="输入天数"
+                              className="w-full bg-gray-100 text-gray-700 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#2563eb] rounded px-2 py-1"
+                              disabled={item.is_frozen}
+                            />
+                          </td>
+                          <td className="px-6 py-4 text-gray-700">
+                            {item.end_date}
+                          </td>
+                          <td className="px-6 py-4">
+                            <button
+                              onClick={() => setItemToDelete({id: item.id, isItem: false})}
+                              className="px-3 py-1 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors duration-300 disabled:opacity-50"
+                              disabled={item.is_frozen}
+                            >
+                              删除
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                      {fixedExpenses.length === 0 && (
+                        <tr>
+                          <td colSpan={10} className="px-6 py-8 text-center text-gray-700">
+                            暂无数据，点击"添加新项"开始使用
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

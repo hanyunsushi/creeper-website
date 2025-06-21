@@ -1,0 +1,344 @@
+/* Scoped styles for the Login Page Component */
+.login-page-container * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.login-page-container {
+  font-family: "PP Neue Montreal", sans-serif;
+  background-color: #e3e3db;
+  /* 确保容器填满整个视口并防止滚动 */
+  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+}
+
+.login-page-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.login-page-container p {
+  text-transform: uppercase;
+  font-family: "Akkurat Mono", monospace;
+  font-size: 0.7rem;
+}
+
+.login-page-container a {
+  text-decoration: none;
+  text-transform: uppercase;
+  font-family: "Akkurat Mono", monospace;
+  font-size: 0.7rem;
+  color: #000;
+}
+
+.login-page-container .overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh; /* Use vh for viewport height */
+  padding: 2em;
+  background-color: #000;
+  color: #fff;
+  display: flex;
+  gap: 2em;
+  overflow: hidden;
+  z-index: 201; /* CORRECTED: High z-index to cover everything */
+}
+
+.login-page-container .projects,
+.login-page-container .loader,
+.login-page-container .locations {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1em;
+  z-index: 202; /* CORRECTED: Higher z-index to appear ON TOP of the overlay */
+}
+
+.login-page-container .loader {
+  align-items: center;
+  gap: 0;
+}
+
+.login-page-container .loader h1 {
+  text-align: center;
+  text-transform: uppercase;
+  font-family: "Druk", sans-serif;
+  font-size: 2.5rem;
+  font-style: italic;
+  line-height: 0.9;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-image: linear-gradient(0deg, #3a3a3a, #3a3a3a 50%, #fff 0);
+  background-size: 100% 200%;
+  background-position: 0% 100%;
+  color: #3a3a3a;
+  padding: 0.1em 0.2em;
+  overflow: visible;
+}
+
+.login-page-container .projects-header,
+.login-page-container .project-item,
+.login-page-container .locations-header,
+.login-page-container .location-item {
+  display: flex;
+  gap: 2em;
+  opacity: 0;
+}
+
+.login-page-container .projects-header > *,
+.login-page-container .project-item > * {
+  flex: 1;
+}
+
+.login-page-container .locations {
+  align-items: center;
+}
+
+.login-page-container .locations-header,
+.login-page-container .location-item {
+  width: 50%;
+}
+
+.login-page-container .project-item,
+.login-page-container .location-item {
+  color: #4f4f4f;
+}
+
+.login-page-container .image-grid {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  z-index: 202; /* CORRECTED: Higher z-index to appear ON TOP of the overlay */
+}
+
+.login-page-container .grid-row {
+  width: 100%;
+  display: flex;
+  gap: 1em;
+}
+
+.login-page-container .img {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 1;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+}
+
+/* This nav is part of the animation, not the main site nav */
+.login-page-container nav {
+  position: fixed;
+  width: 100vw;
+  padding: 1em;
+  display: flex;
+  gap: 2em;
+  z-index: 5; /* Ensure it's above the grid but below overlay */
+}
+
+.login-page-container nav > * {
+  flex: 1;
+}
+
+.login-page-container .links {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.login-page-container .nav-logo {
+  text-align: center;
+  display: flex;
+  justify-content: center;
+}
+
+.login-page-container .nav-logo a {
+  font-family: "Druk", sans-serif;
+  font-size: 1.75rem;
+  font-weight: bolder;
+  font-style: italic;
+  line-height: 0.9;
+}
+
+.login-page-container .banner-img {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 20%;
+  aspect-ratio: 4/5;
+  z-index: 3;
+}
+
+.login-page-container .intro-copy {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  width: 100%;
+  padding: 0 8em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 4;
+}
+
+.login-page-container .title {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.login-page-container .intro-copy h3,
+.login-page-container .title h1 {
+  position: relative;
+  text-transform: uppercase;
+  color: #000;
+  font-family: "Druk", sans-serif;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 0.9;
+  padding: 0.1em 0.2em;
+  overflow: visible;
+}
+
+.login-page-container .title h1 {
+  font-size: 3.5rem;
+}
+
+.login-page-container .intro-copy h3 {
+  font-size: 1.5rem;
+}
+
+.login-page-container .intro-copy h3,
+.login-page-container .title h1 {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  padding: 0.2em;
+  margin: -0.2em;
+}
+
+.login-page-container .intro-copy h3 .word,
+.login-page-container .title h1 .word {
+  display: inline-block;
+  position: relative;
+  will-change: transform;
+  margin-right: 0.25rem;
+  overflow: visible;
+}
+
+/* 添加自定义类样式，确保文本不被裁剪 */
+.word-no-clip {
+  overflow: visible !important;
+  padding: 0.05em !important;
+  margin: 0 0.1em !important;
+  display: inline-block !important;
+  transform-origin: center !important;
+}
+
+@media (max-width: 900px) {
+  .login-page-container .loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .login-page-container .projects,
+  .login-page-container .locations,
+  .login-page-container .intro-copy,
+  .login-page-container .banner-img {
+    display: none;
+  }
+
+  .login-page-container .title {
+    width: 100%;
+    bottom: 20%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .login-page-container .title h1 {
+    font-size: 2.5rem;
+  }
+
+  .login-page-container .image-grid {
+    width: 75%;
+    gap: 0.5em;
+  }
+
+  .login-page-container .grid-row {
+    gap: 0.5em;
+  }
+}
+
+/* 
+  NOTE: To achieve a 100% identical look, the custom fonts ('PP Neue Montreal', 'Akkurat Mono', 'Druk') 
+  need to be hosted and loaded by the project. The current implementation relies on browser/system fonts 
+  as fallbacks, which is the primary source of visual difference.
+*/
+
+.title h1 {
+  font-family: "TestFounders-Bold", sans-serif;
+  font-size: 8vw;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------- */
+/* Styles for the Static View (no animation) */
+/* ---------------------------------- */
+
+.static-view nav {
+  transform: translateY(0%);
+}
+
+.static-view .title h1 {
+  transform: translateY(0%);
+}
+
+.static-view .hero-img-final-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25vw;
+  height: 35vh;
+  transform: translate(-50%, -50%) scale(4);
+  clip-path: polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%);
+  z-index: 10;
+}
+
+.static-view .hero-img-final-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+}
+
+.static-view .banner-img-1 {
+  transform: rotate(-20deg);
+  left: 40%;
+  opacity: 1;
+  scale: 1;
+}
+
+.static-view .banner-img-2 {
+  transform: rotate(20deg);
+  left: 60%;
+  opacity: 1;
+  scale: 1;
+}

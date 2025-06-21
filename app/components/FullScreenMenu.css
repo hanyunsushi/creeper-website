@@ -1,0 +1,239 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Keep body styles for reference but they are likely overridden by globals.css */
+/* body {
+  font-family: "TWK Lausanne", "Inter", sans-serif;
+  overflow-x: hidden;
+} */
+
+.fullscreen-menu-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fullscreen-menu-h1 {
+  color: #fff;
+  font-size: 7rem;
+  font-weight: 400;
+  letter-spacing: -0.2rem;
+  line-height: 1;
+}
+
+.fullscreen-menu-a,
+.fullscreen-menu-p {
+  position: relative;
+  text-decoration: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 300;
+  user-select: none;
+}
+
+.fullscreen-menu-toggle {
+    position: fixed;
+    top: 1rem; /* Adjusted to match existing header */
+    right: 5rem; /* Adjusted to leave space for other buttons */
+    width: 3rem;
+    height: 1.5rem;
+    cursor: pointer;
+    z-index: 201; /* Must be above the menu overlay */
+}
+
+.fullscreen-menu-toggle p {
+  position: absolute;
+  transform-origin: top left;
+  will-change: transform, opacity;
+  color: #000; /* Change color to be visible on light background */
+}
+
+.fullscreen-menu-overlay {
+  position: fixed;
+  width: 100vw;
+  height: 100vh; /* Use vh instead of svh for better compatibility */
+  background-color: #0f0f0f;
+  z-index: 200; /* High z-index */
+  top: 0;
+  left: 0;
+  /* Centering is now handled by the content */
+}
+
+.fullscreen-menu-content {
+  position: relative;
+  width: 100%;
+  height: 100%; /* Restored to be a full-screen container */
+  display: flex; /* Restored to handle internal layout */
+  justify-content: center; /* Restored */
+  align-items: center; /* Restored */
+  transform-origin: left bottom;
+  will-change: opacity, transform;
+  flex-direction: column; /* This helps stack items and footer vertically */
+}
+
+.fullscreen-menu-items,
+.fullscreen-menu-footer {
+  width: 100%;
+  padding: 2.5em;
+  display: flex;
+  gap: 2.5em;
+}
+
+.fullscreen-menu-col-lg {
+  flex: 3;
+}
+
+.fullscreen-menu-col-sm {
+  flex: 2;
+}
+
+.fullscreen-menu-items .fullscreen-menu-col-lg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.fullscreen-menu-preview-img {
+  position: relative;
+  width: 45%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.fullscreen-menu-preview-img img {
+  position: absolute;
+  will-change: transform, opacity;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fullscreen-menu-items .fullscreen-menu-col-sm {
+  padding: 2.5em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5em;
+}
+
+.fullscreen-menu-links,
+.fullscreen-menu-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.fullscreen-menu-link,
+.fullscreen-menu-social {
+  padding-bottom: 6px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  overflow: hidden; /* Added to contain the inner 'a' tag */
+}
+
+.fullscreen-menu-link a,
+.fullscreen-menu-social a {
+  display: inline-block;
+  will-change: transform;
+  transition: color 0.5s;
+  color: #fff;
+  text-decoration: none;
+}
+
+.fullscreen-menu-link a {
+  font-size: 2.8rem;
+  letter-spacing: -0.02rem;
+}
+
+.fullscreen-menu-social a {
+  color: #8f8f8f;
+  font-size: 1.2rem;
+}
+
+.fullscreen-menu-social a:hover {
+  color: #fff;
+}
+
+.fullscreen-menu-footer {
+  position: absolute;
+  bottom: 0;
+}
+
+.fullscreen-menu-footer .fullscreen-menu-col-sm {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fullscreen-menu-link a::after,
+.fullscreen-menu-social a::after,
+.fullscreen-menu-footer a::after {
+  position: absolute;
+  content: "";
+  top: 102.5%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.6, 0, 0.4, 1);
+}
+
+.fullscreen-menu-link a:hover::after,
+.fullscreen-menu-social a:hover::after,
+.fullscreen-menu-footer a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+
+/* Initial States for Animation */
+
+.fullscreen-menu-toggle p#menu-close {
+  opacity: 0;
+  transform: translateX(-5px) translateY(10px) rotate(5deg);
+}
+
+.fullscreen-menu-link a,
+.fullscreen-menu-social a {
+  transform: translateY(120%);
+  opacity: 0; /* Changed from 0.25 to 0 for a cleaner start */
+}
+
+.fullscreen-menu-content {
+  transform: translateX(-100px) translateY(-100px) scale(1.5) rotate(-15deg);
+  opacity: 0; /* Changed from 0.25 to 0 */
+}
+
+.fullscreen-menu-overlay {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+}
+
+
+@media (max-width: 900px) {
+  .fullscreen-menu-h1 {
+    width: 100%;
+    font-size: 4rem;
+    letter-spacing: 0;
+  }
+
+  .fullscreen-menu-items .fullscreen-menu-col-lg {
+    display: none;
+  }
+
+  .fullscreen-menu-items {
+      justify-content: center;
+  }
+
+  .fullscreen-menu-col-sm {
+      flex: 1;
+      padding: 0 1em;
+  }
+
+  .fullscreen-menu-link a {
+    font-size: 2.2rem;
+  }
+}

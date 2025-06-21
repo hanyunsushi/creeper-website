@@ -68,6 +68,13 @@ export default function ExplorePageClient() {
     
     // 禁用页面滚动
     document.body.style.overflow = 'hidden'
+    document.body.style.height = '100vh'
+    document.body.style.margin = '0'
+    document.body.style.padding = '0'
+    document.documentElement.style.overflow = 'hidden'
+    document.documentElement.style.height = '100vh'
+    document.documentElement.style.margin = '0'
+    document.documentElement.style.padding = '0'
     
     const checkParams = async () => {
       try {
@@ -126,6 +133,9 @@ export default function ExplorePageClient() {
     // 清理函数：恢复滚动
     return () => {
       document.body.style.overflow = 'unset'
+      document.body.style.height = 'auto'
+      document.documentElement.style.overflow = 'unset'
+      document.documentElement.style.height = 'auto'
     }
   }, [searchParams, router, mounted])
 
