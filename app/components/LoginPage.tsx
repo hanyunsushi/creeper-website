@@ -31,8 +31,7 @@ const projectsData = [
 const LoginPage: React.FC = () => {
   const componentRef = useRef<HTMLDivElement>(null);
   const { setHeaderVisible } = useHeaderVisibility();
-  // 默认设置为true，除非确定是首次访问
-  const [isNavigatedFrom, setIsNavigatedFrom] = useState(true);
+  const [playAnimation, setPlayAnimation] = useState(false);
 
   // 添加滚动控制
   useEffect(() => {
@@ -54,117 +53,33 @@ const LoginPage: React.FC = () => {
     };
   }, []);
 
-  // 检测是否是首次访问
+  // Animation logic based on visit type
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      // 判断页面加载方式
-      const isPageRefresh = window.performance && 
-        ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type === 'reload');
+      const navigationType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type;
+      const isRefresh = navigationType === 'reload';
+      const hasPlayedIntro = sessionStorage.getItem('introPlayed') === 'true';
 
-      // 检查是否是从菜单导航过来的特殊情况
-      const isFromMenu = sessionStorage.getItem('fromMenu') === 'true';
-      
-      // 检查是否有来自其他页面的导航标记
-      const isNavigationFromOtherPage = 
-        sessionStorage.getItem('navigatedToHome') === 'true' || 
-        localStorage.getItem('hasVisitedOtherPages') === 'true';
+      console.log('Animation check:', { navigationType, isRefresh, hasPlayedIntro });
 
-      // 判断是否首次访问
-      const isFirstVisit = !localStorage.getItem('hasVisitedHomePage') && 
-        !document.cookie.split(';').some(c => c.trim().startsWith('visited='));
-
-      // 获取referrer信息，帮助判断导航来源
-      const hasReferrer = !!document.referrer && 
-        document.referrer.includes(window.location.host); // 只考虑来自同一域名的导航
-
-      console.log('页面加载状态:', { 
-        isPageRefresh, 
-        isFromMenu,
-        isNavigationFromOtherPage, 
-        isFirstVisit,
-        hasReferrer,
-        referrer: document.referrer
-      });
-
-      // 动画显示逻辑：
-      // - 从菜单导航来时，不显示动画
-      // - 从页面内其他地方导航来时，不显示动画
-      // - 刷新页面时，显示动画
-      // - 首次访问时，显示动画
-      // - 其他情况（直接输入URL），根据是否有访问记录决定是否显示动画
-
-      // 优先处理从菜单导航或内部导航的情况
-      if (isFromMenu || (isNavigationFromOtherPage && !isPageRefresh) || hasReferrer) {
-        // 从站内导航到主页或从菜单导航时都不显示动画
-        console.log('检测到站内导航到主页，不播放动画');
-        setIsNavigatedFrom(true);
-        // 清除标记
-        sessionStorage.removeItem('fromMenu');
-        // 无论如何，记录已经访问过主页
-        localStorage.setItem('hasVisitedHomePage', 'true');
-      } else if (isPageRefresh) {
-        // 刷新页面时显示动画
-        console.log('检测到页面刷新，将播放动画');
-        setIsNavigatedFrom(false);
-        // 更新访问记录
-        localStorage.setItem('hasVisitedHomePage', 'true');
-      } else if (isFirstVisit) {
-        // 首次访问时显示动画
-        console.log('确认是首次访问，将播放动画');
-        setIsNavigatedFrom(false);
-        // 设置访问记录
-        localStorage.setItem('hasVisitedHomePage', 'true');
-        document.cookie = 'visited=true; path=/; max-age=86400'; // 24小时过期
+      if (isRefresh || !hasPlayedIntro) {
+        console.log('Playing intro animation.');
+        setPlayAnimation(true);
+        sessionStorage.setItem('introPlayed', 'true');
       } else {
-        // 其他情况（如直接输入URL访问主页）
-        // 如果之前有过访问记录，不显示动画
-        if (localStorage.getItem('hasVisitedHomePage') === 'true') {
-          console.log('检测到已有访问记录，不播放动画');
-          setIsNavigatedFrom(true);
-        } else {
-          console.log('其他方式访问主页，将播放动画');
-          setIsNavigatedFrom(false);
-        }
+        console.log('Skipping intro animation.');
+        setPlayAnimation(false);
       }
     }
-  }, []);
-  
-  // 记录访问其他页面的痕迹
-  useEffect(() => {
-    // 监听页面离开事件
-    const handleBeforeUnload = () => {
-      localStorage.setItem('hasVisitedOtherPages', 'true');
-    };
-    
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
   }, []);
 
   useEffect(() => {
     gsap.registerPlugin(CustomEase);
     
     const context = gsap.context(() => {
-        // 检查是否应该播放动画
-        let hasIntroPlayed = false;
-        
-        // 如果是从其他页面导航过来的，视为已播放过动画
-        if (isNavigatedFrom) {
-          hasIntroPlayed = true;
-          console.log('不是首次访问，跳过动画');
-        } else if (typeof window !== 'undefined') {
-          // 否则检查 sessionStorage
-          const introPlayedTimestamp = sessionStorage.getItem('introPlayedTimestamp');
-          if (introPlayedTimestamp) {
-            if (Number(introPlayedTimestamp) > performance.timeOrigin) {
-                hasIntroPlayed = true;
-            }
-          }
-        }
-
-        if (hasIntroPlayed) {
+        // The check for animation play is now based on the `playAnimation` state
+        if (!playAnimation) {
+            console.log('GSAP: Skipping animation.');
             setHeaderVisible(true);
             gsap.set(".overlay", { display: "none" });
             gsap.set(".image-grid .img:not(.hero-img)", { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" });
@@ -186,6 +101,7 @@ const LoginPage: React.FC = () => {
             return;
         }
 
+        console.log('GSAP: Playing animation.');
         setHeaderVisible(false);
         CustomEase.create("hop", "0.9, 0, 0.1, 1");
 
@@ -304,11 +220,6 @@ const LoginPage: React.FC = () => {
                     gsap.to("nav", { y: "0%", duration: 1, ease: "hop", delay: 0.25 });
                 },
                 onComplete: () => {
-                  try {
-                    sessionStorage.setItem('introPlayedTimestamp', String(Date.now()));
-                  } catch (e) {
-                    console.error("Failed to set sessionStorage item.", e);
-                  }
                   setHeaderVisible(true);
                 }
             })
@@ -327,7 +238,7 @@ const LoginPage: React.FC = () => {
       context.revert();
       setHeaderVisible(true);
     };
-  }, [setHeaderVisible]);
+  }, [playAnimation, setHeaderVisible]);
 
   // JSX structure from index.html
   return (
