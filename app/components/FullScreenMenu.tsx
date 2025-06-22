@@ -208,21 +208,23 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
               ))}
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-              <div className="fullscreen-menu-socials">
-                  {externalLinks.map(link => (
-                      <div key={link.href} className="fullscreen-menu-social">
-                          <a 
-                              href={link.href}
-                              onClick={handleExternalClick(link.href)}
-                          >
-                              {link.label}
-                          </a>
-                      </div>
-                  ))}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-                <WebStats />
-                <WorkdayCountdown />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                <div className="fullscreen-menu-socials">
+                    {externalLinks.map(link => (
+                        <div key={link.href} className="fullscreen-menu-social">
+                            <a 
+                                href={link.href}
+                                onClick={handleExternalClick(link.href)}
+                            >
+                                {link.label}
+                            </a>
+                        </div>
+                    ))}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <WebStats />
+                  <WorkdayCountdown />
+                </div>
               </div>
             </div>
           </div>

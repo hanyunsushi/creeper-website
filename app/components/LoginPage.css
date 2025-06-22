@@ -8,11 +8,10 @@
 .login-page-container {
   font-family: "PP Neue Montreal", sans-serif;
   background-color: #e3e3db;
-  /* 确保容器填满整个视口并防止滚动 */
+  /* 允许内容滚动 */
   min-height: 100vh;
-  height: 100vh;
   width: 100vw;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
 }
 

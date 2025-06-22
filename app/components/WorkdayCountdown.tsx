@@ -251,7 +251,7 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
               fontFamily: "'PingFang SC', sans-serif"
             }}
           >
-            {timeLeft === '非工作日' ? '今日休息' : `剩余工时：${timeLeft}`}
+            {timeLeft === '非工作日' ? '今日休沐' : `剩余工时：${timeLeft}`}
           </span>
         </div>
       )}

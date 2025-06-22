@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -24,10 +26,8 @@ body:has([class*="explore"]) {
   padding: 0 !important;
 }
 
-/* 特别针对主页，禁止滚动和修复白条 */
+/* 特别针对主页，允许滚动 */
 body:has(.login-page-container) {
-  overflow: hidden !important;
-  height: 100vh !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -157,7 +157,7 @@ body:has(.cinema-page) {
 
 /* 优化滚动体验 */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto; /* 让Lenis接管滚动 */
   height: 100%;
   overflow-x: hidden;
 }
@@ -171,8 +171,34 @@ body {
   max-width: 100%;
   /* 禁用默认滚动 */
   overscroll-behavior: none;
-  /* 使滚动更平滑 */
-  scroll-behavior: smooth;
+  /* 让Lenis接管滚动 */
+  scroll-behavior: auto;
+}
+
+/* Lenis平滑滚动相关样式 */
+html.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* 滚动提示动画 */
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  40% {
+    transform: translateX(-50%) translateY(-10px);
+  }
+  60% {
+    transform: translateX(-50%) translateY(-5px);
+  }
 }
 
 /* 确保主页hero组件在任何窗口大小下的展示 */
