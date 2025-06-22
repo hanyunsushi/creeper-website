@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { Dialog } from '@headlessui/react'
 import Image from 'next/image'
+import { useLoading } from '@/app/context/LoadingContext'
 
 // 初始化Supabase客户端
 const supabaseUrl = "https://vpdhzusyvcopvgphuzib.supabase.co"
@@ -42,6 +43,7 @@ export default function ExplorePageClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
+  const { preloadAndNavigate } = useLoading()
 
   // 确保组件完全挂载
   useEffect(() => {
@@ -96,17 +98,18 @@ export default function ExplorePageClient() {
         }
         
         if (data?.user) {
+          // 如果用户已登录，自动填充邮箱和密码
           console.log("发现登录用户，用户ID:", data.user.id);
-          console.log("即将跳转到表格页面...");
-          
-          // 添加延迟以便观察控制台输出
-          setTimeout(() => {
-            console.log("执行页面跳转到 /explore/table");
-            router.push('/explore/table');
-          }, 100);
-          return // 已登录，立即返回，不处理其他逻辑
+          console.log("用户已登录，自动填充表单...");
+          setEmail(data.user.email || '');
+          // 设置一个常用密码或从localStorage获取
+          const savedPassword = localStorage.getItem('saved_password');
+          if (savedPassword) {
+            setPassword(savedPassword);
+          }
+          console.log("表单已自动填充，用户可手动登录");
         } else {
-          console.log("用户未登录，显示登录界面");
+          console.log("用户未登录，显示空白登录界面");
         }
         
         // 只有在用户未登录的情况下，才处理URL参数
@@ -125,6 +128,13 @@ export default function ExplorePageClient() {
         console.error('Error checking auth state:', err)
       } finally {
         setIsLoading(false)
+        
+        // 发出页面准备完成事件（LoadingContext会停止加载动画）
+        setTimeout(() => {
+          const pageReadyEvent = new Event('page-component-ready');
+          window.dispatchEvent(pageReadyEvent);
+          console.log('ExplorePageClient: 发出页面准备完成事件');
+        }, 100);
       }
     }
 
@@ -165,12 +175,14 @@ export default function ExplorePageClient() {
         // 确保会话被保存
         if (typeof window !== 'undefined') {
           localStorage.setItem("supabase-auth-token", JSON.stringify([data.session?.access_token, data.session?.refresh_token]))
+          // 保存密码以便下次自动填充
+          localStorage.setItem('saved_password', password)
         }
         
         // 添加小延迟确保会话保存完成
         setTimeout(() => {
           console.log("延迟后跳转到表格页面")
-          router.push('/explore/table')
+          router.replace('/explore/table')
         }, 500)
       } else {
         // 注册

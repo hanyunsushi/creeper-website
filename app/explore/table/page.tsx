@@ -312,7 +312,7 @@ interface FixedExpenseItem {
 export default function TablePage() {
   const router = useRouter()
   const { isConnected, connectionError } = useSupabaseConnection()
-  const { startLoading, stopLoading } = useLoading()
+  const { preloadAndNavigate } = useLoading()
   const [items, setItems] = useState<TableItem[]>([])
   const [fixedExpenses, setFixedExpenses] = useState<FixedExpenseItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -509,38 +509,7 @@ export default function TablePage() {
     return originalValue === null || originalValue === undefined ? '' : originalValue;
   }
 
-  // 添加页面加载完成后自动停止加载动画的逻辑
-  useEffect(() => {
-    // 确保只执行一次
-    if (pageLoadedRef.current) {
-      return;
-    }
 
-    // 确保页面已加载完成
-    if (document.readyState === 'complete') {
-      console.log('Table page loaded - stopping loader');
-      stopLoading();
-      pageLoadedRef.current = true;
-    } else {
-      // 如果页面尚未加载完成，监听load事件
-      const handleLoad = () => {
-        console.log('Table page loaded (event) - stopping loader');
-        stopLoading();
-        pageLoadedRef.current = true;
-      };
-      window.addEventListener('load', handleLoad, { once: true });
-      return () => window.removeEventListener('load', handleLoad);
-    }
-    
-    // 无论如何，设置一个超时来确保最终会停止加载动画
-    const timeoutId = setTimeout(() => {
-      console.log('Table page timeout - stopping loader');
-      stopLoading();
-      pageLoadedRef.current = true;
-    }, 2000);
-    
-    return () => clearTimeout(timeoutId);
-  }, [stopLoading]);
 
   // 表格切换时重置历史记录索引
   useEffect(() => {
@@ -567,6 +536,13 @@ export default function TablePage() {
         
         // 恢复本地输入状态
         setLocalInputs(currentLocalInputs);
+        
+        // 数据加载完成后也发出页面准备完成事件
+        setTimeout(() => {
+          const pageReadyEvent = new Event('page-component-ready');
+          window.dispatchEvent(pageReadyEvent);
+          console.log('TablePage: 数据加载完成，发出页面准备完成事件');
+        }, 200);
       }
     }
     loadInitialData()
@@ -576,15 +552,13 @@ export default function TablePage() {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        startLoading() // 只在初始登录检查时显示加载动画
         
         const urlParams = new URLSearchParams(window.location.search)
         const forceLogout = urlParams.get('logout')
         
         if (forceLogout) {
           await supabase.auth.signOut()
-          stopLoading()
-          router.push('/explore')
+          preloadAndNavigate('/explore')
           return
         }
         
@@ -593,29 +567,39 @@ export default function TablePage() {
         if (error) {
           setError('获取用户信息失败')
           setLoading(false)
-          stopLoading()
           return
         }
         
         if (!data?.user) {
           setLoading(false)
           setError('')
-          stopLoading()
-          router.push('/explore')
+          preloadAndNavigate('/explore')
           return
         }
         
         setUser(data.user)
-        stopLoading() // 用户验证完成后停止加载动画
+        
+        // 通知页面组件已经准备完成（LoadingContext会停止加载动画）
+        setTimeout(() => {
+          const pageReadyEvent = new Event('page-component-ready');
+          window.dispatchEvent(pageReadyEvent);
+          console.log('TablePage: 发出页面准备完成事件');
+        }, 100);
       } catch (err) {
         setError('检查用户状态出错')
         setLoading(false)
-        stopLoading()
+        
+        // 即使出错也要通知页面准备完成（LoadingContext会停止加载动画）
+        setTimeout(() => {
+          const pageReadyEvent = new Event('page-component-ready');
+          window.dispatchEvent(pageReadyEvent);
+          console.log('TablePage: 发出页面准备完成事件（错误情况）');
+        }, 100);
       }
     }
     
     checkUser()
-  }, [router, startLoading, stopLoading]) // 移除currentTable依赖
+  }, [router]) // 移除currentTable依赖
 
   // 加载年固定支出数据
   const fetchFixedExpenses = async () => {
@@ -659,7 +643,7 @@ export default function TablePage() {
   const saveFixedExpense = async (item: FixedExpenseItem) => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
 
@@ -682,7 +666,7 @@ export default function TablePage() {
   const deleteFixedExpense = async (id: string) => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
       
@@ -745,7 +729,7 @@ export default function TablePage() {
   const saveItem = async (item: TableItem) => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
       
@@ -768,7 +752,7 @@ export default function TablePage() {
   const deleteItem = async (id: string) => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
       
@@ -956,7 +940,7 @@ export default function TablePage() {
   const addNewItem = async () => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
 
@@ -991,7 +975,7 @@ export default function TablePage() {
   const addNewFixedExpense = async () => {
     try {
       if (!user) {
-        router.push('/explore')
+        preloadAndNavigate('/explore')
         return
       }
 
@@ -1029,7 +1013,7 @@ export default function TablePage() {
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut()
-      router.push('/explore')
+      preloadAndNavigate('/explore')
     } catch (err) {
       setError('登出失败')
     }
@@ -1247,7 +1231,7 @@ export default function TablePage() {
               </span>
             </div>
             <button
-              onClick={() => router.push('/')}
+              onClick={() => preloadAndNavigate('/?noAnimation=true')}
               className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-300 text-sm mb-2"
             >
               返回主页

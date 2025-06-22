@@ -106,7 +106,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
 
                             if (cycle === totalCycles - 1 && img === heroImage) {
                                 imgElement.src = `/img5.jpeg`;
-                                gsap.set(".hero-img img", { scale: 2 });
+                                gsap.set(".hero-img img", { scale: 1 }); // 与StaticHomePage保持一致
                             } else {
                                 imgElement.src = randomImages[index];
                             }
@@ -161,8 +161,17 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
                 },
             })
             .to(images, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)", duration: 1, delay: 2.5, stagger: 0.05, ease: "hop" })
-            .to(".hero-img", { y: -50, duration: 1, ease: "hop" })
-            .to(".hero-img", { scale: 4, clipPath: "polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%)", duration: 1.5, ease: "hop",
+            .to(".hero-img", { 
+                y: window.innerWidth <= 900 ? -30 : -50, // 与StaticHomePage保持一致
+                duration: 1, 
+                ease: "hop" 
+            })
+            .to(".hero-img", { 
+                scale: window.innerWidth <= 900 ? 2.5 : 4, // 移动端使用更小的scale
+                clipPath: "polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%)",
+                transformOrigin: "center center", // 添加transformOrigin
+                duration: 1.5, 
+                ease: "hop",
                 onStart: () => {
                     gsap.to(".hero-img img", { scale: 1, duration: 1.5, ease: "hop" });
                     gsap.to(".banner-img", { scale: 1, delay: 0.5, duration: 0.5 });
@@ -197,7 +206,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
   }, [onComplete]);
 
   return (
-    <div ref={componentRef} className="intro-animation-container" style={{ 
+    <div ref={componentRef} className="login-page-container intro-animation-container" style={{ 
       position: 'fixed', 
       top: 0, 
       left: 0, 

@@ -50,33 +50,39 @@ const ScaleContainer = styled.div<{ scale: number }>`
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { stopLoading } = useLoading()
   const [scale, setScale] = useState(SCALE_BOOST) // 默认放大10%
 
-  // 页面加载完成后停止加载动画
+  // 页面加载完成后发出准备完成事件
   useEffect(() => {
     // 确保页面已加载完成
     if (document.readyState === 'complete') {
-      console.log('Contact page loaded - stopping loader');
-      stopLoading();
+      console.log('Contact page loaded - sending ready event');
+      setTimeout(() => {
+        const pageReadyEvent = new Event('page-component-ready');
+        window.dispatchEvent(pageReadyEvent);
+      }, 100);
     } else {
       // 如果页面尚未加载完成，监听load事件
       const handleLoad = () => {
-        console.log('Contact page loaded (event) - stopping loader');
-        stopLoading();
+        console.log('Contact page loaded (event) - sending ready event');
+        setTimeout(() => {
+          const pageReadyEvent = new Event('page-component-ready');
+          window.dispatchEvent(pageReadyEvent);
+        }, 100);
       };
       window.addEventListener('load', handleLoad, { once: true });
       return () => window.removeEventListener('load', handleLoad);
     }
     
-    // 无论如何，设置一个超时来确保最终会停止加载动画
+    // 无论如何，设置一个超时来确保最终会发出事件
     const timeoutId = setTimeout(() => {
-      console.log('Contact page timeout - stopping loader');
-      stopLoading();
+      console.log('Contact page timeout - sending ready event');
+      const pageReadyEvent = new Event('page-component-ready');
+      window.dispatchEvent(pageReadyEvent);
     }, 2000);
     
     return () => clearTimeout(timeoutId);
-  }, [stopLoading]);
+  }, []);
 
   // 屏幕分辨率缩放适配
   useEffect(() => {
@@ -176,8 +182,9 @@ export default function ContactPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           onAnimationComplete={() => {
-            // 动画完成后也停止加载动画
-            stopLoading();
+            // 动画完成后也发出准备完成事件
+            const pageReadyEvent = new Event('page-component-ready');
+            window.dispatchEvent(pageReadyEvent);
           }}
         >
           <h1 className="text-4xl font-bold mb-8 text-center text-white">Get in Touch</h1>

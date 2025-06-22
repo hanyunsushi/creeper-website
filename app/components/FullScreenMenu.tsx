@@ -102,6 +102,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
     { href: "/contact", label: "联系", img: "/fullscreen-sidebar/img-3.jpg" },
     { href: "/shiny-button", label: "铭牌", img: "/fullscreen-sidebar/img-4.jpg", newTab: true },
     { href: "/elliptical-carousel", label: "视频轮播", img: "/fullscreen-sidebar/img-1.jpg" },
+    { href: "/arc-vision", label: "弧面视野拖动", img: "/fullscreen-sidebar/img-5.jpg" },
   ];
 
   const externalLinks = [

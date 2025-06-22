@@ -13,7 +13,7 @@ const LoginPage: React.FC = () => {
 
   // 检测是否应该播放动画 - 只有在主页刷新时才播放
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined') {
       // 强制机制：检查URL中是否有noAnimation参数
       const searchParams = new URLSearchParams(window.location.search);
       const noAnimation = searchParams.has('noAnimation');
@@ -23,7 +23,7 @@ const LoginPage: React.FC = () => {
         console.log('检测到noAnimation参数，强制不播放动画');
         setShouldPlayAnimation(false);
         setAnimationCompleted(true); // 直接设置为动画已完成状态
-        setHeaderVisible(true);
+            setHeaderVisible(true);
         
         // 清除sessionStorage标记，确保下次刷新时能正确触发动画
         sessionStorage.removeItem('pageVisited');
@@ -37,9 +37,9 @@ const LoginPage: React.FC = () => {
           console.log('已清除URL中的noAnimation参数，恢复正常URL');
         }, 1000); // 延迟1秒执行，确保页面已经完全加载
         
-        return;
-      }
-      
+            return;
+        }
+
       // 检查是否是页面刷新 - 使用多种方法确保检测准确
       let isPageRefresh = false;
       
@@ -58,7 +58,7 @@ const LoginPage: React.FC = () => {
         isPageRefresh = true;
         // 设置标记，下次访问时可以检测到
         sessionStorage.setItem('pageVisited', 'true');
-      } else {
+                            } else {
         console.log('SessionStorage 检测: 非刷新访问');
       }
       
@@ -93,8 +93,8 @@ const LoginPage: React.FC = () => {
       console.log('菜单正在收缩，取消动画播放');
       setShouldPlayAnimation(false);
       setAnimationCompleted(true);
-      setHeaderVisible(true);
-    }
+                  setHeaderVisible(true);
+                }
   }, [isMenuClosing, shouldPlayAnimation, setHeaderVisible]);
 
   // 检测菜单收缩状态 - 保留基本的菜单收缩事件监听
@@ -116,7 +116,7 @@ const LoginPage: React.FC = () => {
     
     // 监听自定义事件
     window.addEventListener('menu-closing', handleMenuClosing);
-    
+
     return () => {
       window.removeEventListener('menu-closing', handleMenuClosing);
     };

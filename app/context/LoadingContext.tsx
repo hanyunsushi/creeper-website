@@ -230,25 +230,55 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
             sessionStorage.removeItem('forceSkipAnimation');
           }, 3000);
         }, 5000);
-        
-        // 如果是导航到主页，触发菜单收缩事件
-        const menuClosingEvent = new Event('menu-closing');
-        window.dispatchEvent(menuClosingEvent);
-        console.log('导航到主页，触发菜单收缩事件');
       }
-    }
-    
-    // 使用路由替换而不是导航，这样可以立即更改URL但不会触发完全重新渲染
-    setTimeout(() => {
-      router.replace(path);
       
-      // 如果提供了回调函数，在页面加载后执行
-      if (callback) {
-        // 如果是主页，延迟更长时间再执行回调，确保不会与动画冲突
-        const delay = path === '/' || path.startsWith('/?') ? 300 : 100;
-        setTimeout(callback, delay);
-      }
-    }, 100);
+      // 如果是导航到主页，直接导航不需要加载动画
+      setTimeout(() => {
+        router.replace(path);
+        
+        // 执行回调，通知菜单可以收缩
+        if (callback) {
+          setTimeout(callback, 300);
+        }
+      }, 100);
+    } else {
+      // 对于非主页（包括数据库页面），启动加载动画并监听完成事件
+      console.log('🚀 Starting loading animation for navigation to:', path);
+      
+      // 先设置事件监听器，然后再启动加载和导航
+      const handlePageReady = () => {
+        console.log('📄 Page component ready, stopping loader and executing callback');
+        setLoadingSafely(false);
+        if (callback) {
+          setTimeout(callback, 200);
+        }
+        // 移除监听器
+        window.removeEventListener('page-component-ready', handlePageReady);
+      };
+      
+      // 设置事件监听器
+      console.log('🔔 Setting up event listener for page-component-ready');
+      window.addEventListener('page-component-ready', handlePageReady);
+      
+      // 启动加载动画
+      setLoadingSafely(true);
+      
+      // 延迟导航，确保加载动画有时间显示
+      setTimeout(() => {
+        console.log('🌐 Navigating to:', path);
+        router.replace(path);
+        
+        // 设置一个最大等待时间，防止无限等待
+        setTimeout(() => {
+          console.log('⏰ Max wait time reached, forcing completion');
+          setLoadingSafely(false);
+          window.removeEventListener('page-component-ready', handlePageReady);
+          if (callback) {
+            callback();
+          }
+        }, 3000);
+      }, 100);
+    }
   };
 
   const value: LoadingContextType = {

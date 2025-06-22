@@ -38,15 +38,34 @@ const StaticHomePage: React.FC = () => {
     console.log('Lenis initialized for StaticHomePage');
 
     // 设置静态状态的样式
-    const context = gsap.context(() => {
-      // 设置为动画完成后的最终状态
+    const updateStyles = (animate = false) => {
+      const isMobile = window.innerWidth <= 900;
+      
       gsap.set(".overlay", { display: "none" });
       gsap.set(".image-grid .img:not(.hero-img)", { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" });
-      gsap.set(".hero-img", { 
-          y: -50, 
-          scale: 4, 
-          clipPath: "polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%)"
-      });
+      
+      // 根据是否需要动画来设置hero-img
+      const heroScale = isMobile ? 2.5 : 4;
+      const yOffset = isMobile ? -30 : -50; // 移动端调整Y偏移量
+      
+      if (animate) {
+        gsap.to(".hero-img", { 
+            y: yOffset, 
+            scale: heroScale,
+            clipPath: "polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%)",
+            transformOrigin: "center center", // 确保缩放从中心开始
+            duration: 0.3,
+            ease: "power2.out"
+        });
+      } else {
+        gsap.set(".hero-img", { 
+            y: yOffset, 
+            scale: heroScale,
+            clipPath: "polygon(20% 10%, 80% 10%, 80% 90%, 20% 90%)",
+            transformOrigin: "center center"
+        });
+      }
+      
       gsap.set(".hero-img img", { scale: 1 });
       gsap.set(".banner-img", { scale: 1, opacity: 1 });
       gsap.set(".banner-img-1", { left: "40%", rotate: -20 });
@@ -55,20 +74,27 @@ const StaticHomePage: React.FC = () => {
       
       // 确保标题可见
       gsap.set(".title h1", { y: "0%" });
-      
-      // 修复image-grid的定位，从fixed改为absolute，相对于hero-section定位
-      gsap.set(".image-grid", { 
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        width: "30%",
-        zIndex: 202
-      });
+    };
+
+    const context = gsap.context(() => {
+      updateStyles(false); // 初始设置不需要动画
     }, componentRef);
+
+    // 防抖函数
+    let resizeTimeout: NodeJS.Timeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        updateStyles(true); // resize时使用动画
+      }, 100); // 100ms防抖
+    };
+
+    window.addEventListener('resize', handleResize);
 
     return () => {
       context.revert();
+      clearTimeout(resizeTimeout); // 清理防抖timeout
+      window.removeEventListener('resize', handleResize);
       // 清理 Lenis
       if (lenisRef.current) {
         lenisRef.current.destroy();
@@ -78,7 +104,7 @@ const StaticHomePage: React.FC = () => {
   }, []);
 
   return (
-    <div ref={componentRef} className="static-homepage-container" style={{
+    <div ref={componentRef} className="login-page-container static-homepage-container" style={{
       minHeight: '100vh',
       width: '100%',
       position: 'relative',

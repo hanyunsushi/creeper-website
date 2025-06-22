@@ -341,3 +341,63 @@
   opacity: 1;
   scale: 1;
 }
+
+/* ---------------------------------- */
+/* Styles for the Static Homepage Container */
+/* ---------------------------------- */
+
+/* 重写基础样式确保静态页面正确显示 */
+.static-homepage-container .image-grid {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 30% !important;
+  aspect-ratio: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1em !important;
+  z-index: 202 !important;
+  transition: width 0.3s ease, gap 0.3s ease !important;
+}
+
+.static-homepage-container .grid-row {
+  width: 100% !important;
+  display: flex !important;
+  gap: 1em !important;
+  transition: gap 0.3s ease !important;
+}
+
+.static-homepage-container .img {
+  position: relative !important;
+  flex: 1 !important;
+  aspect-ratio: 1 !important;
+}
+
+/* 静态页面的移动端响应式样式 */
+@media (max-width: 900px) {
+  .static-homepage-container .image-grid {
+    width: 75% !important;
+    gap: 0.5em !important;
+  }
+  
+  .static-homepage-container .grid-row {
+    gap: 0.5em !important;
+  }
+  
+  .static-homepage-container .title {
+    width: 100% !important;
+    bottom: 20% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+  
+  .static-homepage-container .title h1 {
+    font-size: 2.5rem !important;
+  }
+  
+  /* 移动端hero-img的额外调整 */
+  .static-homepage-container .hero-img {
+    transform-origin: center center !important;
+  }
+}

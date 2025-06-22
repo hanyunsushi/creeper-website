@@ -240,7 +240,7 @@ const TeamSection: React.FC = () => {
 
       <div className="team-profile-names">
         <div className="team-name team-default">
-          <h1>团队成员</h1>
+          <h1>team</h1>
         </div>
         {teamMembers.map((name, index) => (
           <div key={name} className="team-name">
