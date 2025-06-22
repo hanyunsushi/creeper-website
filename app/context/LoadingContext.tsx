@@ -9,6 +9,7 @@ interface LoadingContextType {
   startLoading: () => void;
   stopLoading: () => void;
   navigateWithLoading: (path: string) => void;
+  preloadAndNavigate: (path: string, callback?: () => void) => void;
 }
 
 const LoadingContext = createContext<LoadingContextType | undefined>(undefined);
@@ -149,21 +150,9 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
   };
 
   const navigateWithLoading = (path: string) => {
-    // 检查是否是预加载的页面
-    const isPreloaded = typeof window !== 'undefined' && sessionStorage.getItem('preloaded') === path;
-    
-    // 如果是预加载的页面，直接导航，不显示加载动画
-    if (isPreloaded) {
-      console.log('🔄 检测到预加载页面，直接导航:', path);
-      sessionStorage.removeItem('preloaded'); // 清除标记
-      router.push(path);
-      return;
-    }
-    
     // 如果目标不是主页，启动加载动画
     if (path !== '/') {
       console.log('🚀 Starting loading animation for programmatic navigation:', path);
-      
       setLoadingSafely(true);
       
       // 延迟一下再导航，确保加载动画有时间显示
@@ -204,9 +193,59 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       // 如果是主页，直接导航，不显示加载动画
       console.log('🏠 Navigating to home page without loading animation');
       
+      // 设置一个标记到sessionStorage，表示这是从其他页面导航到主页的
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('navigatedToHome', 'true');
+        
+        // 这个标记会在一段时间后自动清除
+        setTimeout(() => {
+          sessionStorage.removeItem('navigatedToHome');
+        }, 5000);
+      }
+      
       // 直接导航到主页
       router.push(path);
     }
+  };
+
+  // 新增方法：预加载页面然后导航
+  const preloadAndNavigate = (path: string, callback?: () => void) => {
+    console.log('🔄 预加载页面:', path);
+    
+    // 如果是主页，设置标记
+    if (path === '/') {
+      if (typeof window !== 'undefined') {
+        // 设置一个更强的标记，确保在任何情况下都不会播放主页动画
+        sessionStorage.setItem('navigatedToHome', 'true');
+        sessionStorage.setItem('forceSkipAnimation', 'true');
+        
+        // 这个标记会在一段时间后自动清除
+        setTimeout(() => {
+          sessionStorage.removeItem('navigatedToHome');
+          // forceSkipAnimation 保留更长时间，确保动画不会意外播放
+          setTimeout(() => {
+            sessionStorage.removeItem('forceSkipAnimation');
+          }, 3000);
+        }, 5000);
+        
+        // 如果是导航到主页，触发菜单收缩事件
+        const menuClosingEvent = new Event('menu-closing');
+        window.dispatchEvent(menuClosingEvent);
+        console.log('导航到主页，触发菜单收缩事件');
+      }
+    }
+    
+    // 使用路由替换而不是导航，这样可以立即更改URL但不会触发完全重新渲染
+    setTimeout(() => {
+      router.replace(path);
+      
+      // 如果提供了回调函数，在页面加载后执行
+      if (callback) {
+        // 如果是主页，延迟更长时间再执行回调，确保不会与动画冲突
+        const delay = path === '/' ? 300 : 100;
+        setTimeout(callback, delay);
+      }
+    }, 100);
   };
 
   const value: LoadingContextType = {
@@ -215,6 +254,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
     startLoading,
     stopLoading,
     navigateWithLoading,
+    preloadAndNavigate,
   };
 
   return (

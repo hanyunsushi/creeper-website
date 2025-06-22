@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
-// import SplitType from "split-type"; // Removed for dynamic import
+import SplitType from "split-type";
 import './LoginPage.css';
 import { useHeaderVisibility } from '../context/HeaderVisibilityContext';
 
@@ -31,18 +31,12 @@ const projectsData = [
 const LoginPage: React.FC = () => {
   const componentRef = useRef<HTMLDivElement>(null);
   const { setHeaderVisible } = useHeaderVisibility();
-  const [playAnimation, setPlayAnimation] = useState(false);
-  const [SplitType, setSplitType] = useState<any>(null);
+  const [isNavigatedFrom, setIsNavigatedFrom] = useState(false);
+  const [isMenuClosing, setIsMenuClosing] = useState(false);
 
-  // Dynamically import SplitType on the client
+  // 添加滚动控制
   useEffect(() => {
-    import('split-type').then(module => {
-      setSplitType(() => module.default);
-    })
-  }, []);
-
-  // Add scroll control
-  useEffect(() => {
+    // 禁用页面滚动
     document.body.style.overflow = 'hidden';
     document.body.style.height = '100vh';
     document.body.style.margin = '0';
@@ -60,38 +54,92 @@ const LoginPage: React.FC = () => {
     };
   }, []);
 
-  // Animation logic based on visit type
+  // 检测菜单收缩状态
   useEffect(() => {
+    // 使用自定义事件来监听菜单状态
+    const handleMenuClosing = () => {
+      console.log('菜单正在收缩，暂时阻止主页动画');
+      setIsMenuClosing(true);
+      
+      // 菜单收缩动画大约需要1.3秒完成
+      setTimeout(() => {
+        setIsMenuClosing(false);
+        console.log('菜单收缩完成，允许主页动画');
+      }, 1500); // 设置稍长一点的时间，确保菜单完全收缩
+    };
+    
+    // 监听自定义事件
+    window.addEventListener('menu-closing', handleMenuClosing);
+    
+    return () => {
+      window.removeEventListener('menu-closing', handleMenuClosing);
+    };
+  }, []);
+
+  // 检测是否是从其他页面导航过来的
+  useEffect(() => {
+    // 使用 performance API 检查导航类型
     if (typeof window !== 'undefined') {
-      const navigationType = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type;
-      const isRefresh = navigationType === 'reload';
-      const hasPlayedIntro = sessionStorage.getItem('introPlayed') === 'true';
-
-      console.log('Animation check:', { navigationType, isRefresh, hasPlayedIntro });
-
-      if (isRefresh || !hasPlayedIntro) {
-        console.log('Playing intro animation.');
-        setPlayAnimation(true);
-        sessionStorage.setItem('introPlayed', 'true');
-      } else {
-        console.log('Skipping intro animation.');
-        setPlayAnimation(false);
+      // 首先检查sessionStorage中是否有标记
+      const navigatedToHome = sessionStorage.getItem('navigatedToHome');
+      if (navigatedToHome === 'true') {
+        setIsNavigatedFrom(true);
+        console.log('检测到从其他页面导航到主页的标记，不播放动画');
+        // 清除标记
+        sessionStorage.removeItem('navigatedToHome');
+        return;
+      }
+      
+      // 如果没有标记，使用performance API检查
+      if (window.performance) {
+        const navigationEntries = performance.getEntriesByType('navigation');
+        if (navigationEntries.length > 0) {
+          const navType = (navigationEntries[0] as PerformanceNavigationTiming).type;
+          // 如果是通过导航而来（而非刷新或直接访问）
+          if (navType === 'navigate') {
+            // 检查 referrer 是否来自同一域名
+            if (document.referrer && document.referrer.includes(window.location.hostname)) {
+              setIsNavigatedFrom(true);
+              console.log('从其他页面导航而来，不播放动画');
+            }
+          }
+        }
       }
     }
   }, []);
 
   useEffect(() => {
-    // Wait for SplitType to be loaded
-    if (!SplitType) {
-      return;
-    }
-
     gsap.registerPlugin(CustomEase);
     
     const context = gsap.context(() => {
-        // The check for animation play is now based on the `playAnimation` state
-        if (!playAnimation) {
-            console.log('GSAP: Skipping animation.');
+        // 检查是否应该播放动画
+        let hasIntroPlayed = false;
+        
+        // 检查是否有强制跳过动画的标记
+        if (typeof window !== 'undefined' && sessionStorage.getItem('forceSkipAnimation') === 'true') {
+          hasIntroPlayed = true;
+          console.log('检测到强制跳过动画标记，不播放动画');
+        }
+        // 如果菜单正在收缩，视为已播放过动画
+        else if (isMenuClosing) {
+          hasIntroPlayed = true;
+          console.log('菜单正在收缩，跳过主页动画');
+        }
+        // 如果是从其他页面导航过来的，视为已播放过动画
+        else if (isNavigatedFrom) {
+          hasIntroPlayed = true;
+          console.log('从其他页面导航而来，跳过动画');
+        } else if (typeof window !== 'undefined') {
+          // 否则检查 sessionStorage
+          const introPlayedTimestamp = sessionStorage.getItem('introPlayedTimestamp');
+          if (introPlayedTimestamp) {
+            if (Number(introPlayedTimestamp) > performance.timeOrigin) {
+                hasIntroPlayed = true;
+            }
+          }
+        }
+
+        if (hasIntroPlayed) {
             setHeaderVisible(true);
             gsap.set(".overlay", { display: "none" });
             gsap.set(".image-grid .img:not(.hero-img)", { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" });
@@ -113,7 +161,6 @@ const LoginPage: React.FC = () => {
             return;
         }
 
-        console.log('GSAP: Playing animation.');
         setHeaderVisible(false);
         CustomEase.create("hop", "0.9, 0, 0.1, 1");
 
@@ -232,6 +279,11 @@ const LoginPage: React.FC = () => {
                     gsap.to("nav", { y: "0%", duration: 1, ease: "hop", delay: 0.25 });
                 },
                 onComplete: () => {
+                  try {
+                    sessionStorage.setItem('introPlayedTimestamp', String(Date.now()));
+                  } catch (e) {
+                    console.error("Failed to set sessionStorage item.", e);
+                  }
                   setHeaderVisible(true);
                 }
             })
@@ -250,7 +302,7 @@ const LoginPage: React.FC = () => {
       context.revert();
       setHeaderVisible(true);
     };
-  }, [playAnimation, setHeaderVisible, SplitType]);
+  }, [setHeaderVisible]);
 
   // JSX structure from index.html
   return (

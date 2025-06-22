@@ -6,6 +6,7 @@ import './FullScreenMenu.css'
 import WebStats from "./WebStats"
 import WorkdayCountdown from "./WorkdayCountdown"
 import { useLoading } from "../context/LoadingContext"
+import { useRouter } from 'next/navigation'
 
 interface FullScreenMenuProps {
   isOpen: boolean
@@ -15,6 +16,7 @@ interface FullScreenMenuProps {
 const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const componentRootRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   // This state controls if the component is in the DOM
   const [isMounted, setIsMounted] = useState(false);
@@ -83,6 +85,11 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       // If it's already mounted, the reverse will be handled by the timeline's onReverseComplete
       // Otherwise, if timeline exists, reverse it.
       if (timeline.current) {
+        // 触发自定义事件，通知菜单正在收缩
+        const menuClosingEvent = new Event('menu-closing');
+        window.dispatchEvent(menuClosingEvent);
+        console.log('触发菜单收缩事件');
+        
         timeline.current.reverse();
       }
     }
@@ -103,62 +110,30 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
     { href: "https://www.halo.run/", label: "Halo" },
   ];
   
-  const { navigateWithLoading } = useLoading();
+  const { preloadAndNavigate } = useLoading();
 
   const handleNavClick = (path: string, newTab: boolean = false) => (e: React.MouseEvent) => {
     e.preventDefault();
     
     if (newTab) {
       window.open(path, '_blank');
-      onClose();
+      onClose(); // 关闭菜单
     } else {
-      // 先预加载目标页面，再执行收缩动画
-      // 创建一个隐藏的iframe来预加载页面
-      const preloadFrame = document.createElement('iframe');
-      preloadFrame.style.display = 'none';
-      preloadFrame.src = path;
-      document.body.appendChild(preloadFrame);
-      
-      // 设置加载超时，防止加载过久
-      const loadTimeout = setTimeout(() => {
-        // 如果超时，直接关闭菜单并导航
-        document.body.removeChild(preloadFrame);
+      // 使用预加载和导航方法
+      // 先加载新页面，然后在回调中关闭菜单
+      preloadAndNavigate(path, () => {
+        // 页面加载后关闭菜单，触发收缩动画
         onClose();
-        
-        // 增加延迟以确保收缩动画完全完成
-        setTimeout(() => {
-          navigateWithLoading(path);
-        }, 2000); // 增加延迟时间为2000毫秒
-      }, 2000);
-      
-      // 监听iframe加载完成事件
-      preloadFrame.onload = () => {
-        clearTimeout(loadTimeout);
-        document.body.removeChild(preloadFrame);
-        
-        // 页面已预加载，现在关闭菜单
-        onClose();
-        
-        // 等待收缩动画完成后再导航
-        setTimeout(() => {
-          // 使用特殊标记，告诉LoadingContext这是预加载过的页面
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('preloaded', path);
-          }
-          navigateWithLoading(path);
-        }, 2000); // 增加延迟时间为2000毫秒
-      };
+      });
     }
   };
 
   const handleExternalClick = (url: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    onClose();
     
-    // 添加延迟确保动画完成
-    setTimeout(() => {
-      window.open(url, '_blank', 'noopener noreferrer');
-    }, 1300);
+    // 对于外部链接，先打开新窗口，再关闭菜单
+    window.open(url, '_blank', 'noopener noreferrer');
+    onClose();
   };
 
   const handleLinkMouseOver = (imgSrc: string) => {
