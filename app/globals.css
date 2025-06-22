@@ -32,6 +32,29 @@ body:has(.login-page-container) {
   padding: 0 !important;
 }
 
+/* 特别针对电影院页面，禁止滚动和修复白条 */
+body:has(.cinema-page) {
+  overflow: hidden !important; /* 改回hidden，禁止滚动 */
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: black !important;
+}
+
+/* 电影院页面样式 */
+.cinema-page {
+  background: black !important;
+  min-height: 100vh !important;
+  position: relative !important;
+  z-index: 1 !important;
+  overflow: hidden !important; /* 改回hidden，禁止滚动 */
+}
+
+/* 电影院页面内的所有元素 */
+.cinema-page > * {
+  z-index: 2 !important;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

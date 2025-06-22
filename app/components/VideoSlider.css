@@ -1,0 +1,200 @@
+/* 视频轮播样式 */
+.container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0;
+  z-index: 5;
+  margin-top: -25vh;
+}
+
+.slider {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  perspective: 175px;
+  perspective-origin: 50% 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: 65%;
+  max-width: 900px;
+  height: 435px; /* 进一步减小高度，减少黑色挡板范围 */
+  background: #000;
+  border-right: 1px solid #303030;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 6;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  z-index: 2;
+}
+
+.card-info {
+  width: 100%;
+  padding: 0.5em 0.75em;
+  display: flex;
+  align-items: center;
+  background-color: #000;
+  z-index: 7;
+}
+
+.card-item {
+  flex: 1;
+}
+
+.card-item p {
+  font-size: 7px;
+  color: #6a6a6a;
+}
+
+.card-item:nth-child(2) {
+  text-align: center;
+}
+
+.card-item:nth-child(2) p {
+  font-size: 8px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.card-item:nth-child(3) {
+  text-align: right;
+}
+
+.video-player {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 6;
+}
+
+.video-player > div {
+  position: relative;
+  transform: scale(1.5);
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 auto;
+}
+
+/* 电影院导航样式 */
+.cinema-navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.5em; /* 减少上下padding */
+  display: flex;
+  align-items: center;
+  z-index: 10;
+  height: 60px; /* 固定高度 */
+}
+
+.cinema-navbar > div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.logo {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-top: 3px; /* 微调垂直位置 */
+}
+
+.logo p {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: 14px; /* 增大字体 */
+  letter-spacing: 0.5px; /* 增加字间距 */
+}
+
+.cinema-nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+  height: 100%;
+}
+
+.cinema-cta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.cinema-navbar p {
+  font-size: 14px; /* 增大字体 */
+  font-weight: 500;
+  color: #6a6a6a;
+  margin: 0;
+  padding: 0;
+}
+
+.cinema-navbar p span {
+  font-weight: bolder;
+  color: #fff;
+}
+
+/* 响应式调整 */
+@media (max-width: 900px) {
+  .cinema-nav-links {
+    display: none;
+  }
+
+  .card {
+    width: 85%;
+    height: 300px; /* 减小高度，避免底部被遮挡 */
+  }
+
+  .video-player > div {
+    transform: scale(1.8);
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    width: 95%;
+    height: 200px; /* 减小高度，避免底部被遮挡 */
+  }
+
+  .video-player > div {
+    transform: scale(2);
+  }
+} 

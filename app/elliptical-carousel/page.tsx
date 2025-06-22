@@ -1,14 +1,15 @@
 "use client"
 
-import EllipticalVideoCarousel from "../components/EllipticalVideoCarousel"
-import Link from "next/link"
+import VideoSlider from "../components/VideoSlider"
+import CinemaNavBar from "../components/CinemaNavBar"
 
-export default function EllipticalCarouselPage() {
+export default function CinemaPage() {
   return (
-    <div className="elliptical-carousel-page h-screen overflow-hidden" style={{ backgroundColor: "black" }}>
-
-      {/* 椭圆视频轮播组件 */}
-      <EllipticalVideoCarousel />
+    <div className="cinema-page h-screen w-screen overflow-hidden flex flex-col" style={{ backgroundColor: "black", position: "relative" }}>
+      <CinemaNavBar />
+      <div className="w-full h-full flex justify-center items-center" style={{ overflow: "hidden", position: "relative", zIndex: 4 }}>
+        <VideoSlider />
+      </div>
     </div>
   )
 } 
