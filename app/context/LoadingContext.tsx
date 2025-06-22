@@ -149,9 +149,26 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
   };
 
   const navigateWithLoading = (path: string) => {
+    // 检查是否是预加载的页面
+    const isPreloaded = typeof window !== 'undefined' && sessionStorage.getItem('preloaded') === path;
+    
+    // 如果是预加载的页面，直接导航，不显示加载动画
+    if (isPreloaded) {
+      console.log('🔄 检测到预加载页面，直接导航:', path);
+      sessionStorage.removeItem('preloaded'); // 清除标记
+      router.push(path);
+      return;
+    }
+    
     // 如果目标不是主页，启动加载动画
     if (path !== '/') {
       console.log('🚀 Starting loading animation for programmatic navigation:', path);
+      
+      // 记录用户访问了非主页，用于后续判断
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('hasVisitedOtherPages', 'true');
+      }
+      
       setLoadingSafely(true);
       
       // 延迟一下再导航，确保加载动画有时间显示
@@ -190,6 +207,24 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       }, 100);
     } else {
       // 如果是主页，直接导航，不显示加载动画
+      console.log('🏠 Navigating to home page without loading animation');
+      
+      // 设置明确的标记，表示从其他页面导航到主页
+      if (typeof window !== 'undefined') {
+        // 使用sessionStorage标记当前导航状态
+        sessionStorage.setItem('navigatedToHome', 'true');
+        
+        // 记录用户访问过其他页面的状态
+        localStorage.setItem('hasVisitedOtherPages', 'true');
+        
+        // 删除任何可能的首次访问标记
+        localStorage.removeItem('firstVisit');
+        
+        // 设置cookie，同样用于标记
+        document.cookie = 'visited=true; path=/; max-age=3600'; // 1小时过期
+      }
+      
+      // 直接导航到主页
       router.push(path);
     }
   };

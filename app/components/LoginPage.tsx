@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import SplitType from "split-type";
@@ -31,6 +31,8 @@ const projectsData = [
 const LoginPage: React.FC = () => {
   const componentRef = useRef<HTMLDivElement>(null);
   const { setHeaderVisible } = useHeaderVisibility();
+  // 默认设置为true，除非确定是首次访问
+  const [isNavigatedFrom, setIsNavigatedFrom] = useState(true);
 
   // 添加滚动控制
   useEffect(() => {
@@ -52,18 +54,88 @@ const LoginPage: React.FC = () => {
     };
   }, []);
 
+  // 检测是否是首次访问
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // 判断页面加载方式
+      const isPageRefresh = window.performance && 
+        ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type === 'reload');
+
+      // 检查是否有来自其他页面的导航标记
+      const isNavigationFromOtherPage = 
+        sessionStorage.getItem('navigatedToHome') === 'true' || 
+        localStorage.getItem('hasVisitedOtherPages') === 'true';
+
+      // 判断是否首次访问
+      const isFirstVisit = !localStorage.getItem('hasVisitedHomePage') && 
+        !document.cookie.split(';').some(c => c.trim().startsWith('visited='));
+
+      console.log('页面加载状态:', { 
+        isPageRefresh, 
+        isNavigationFromOtherPage, 
+        isFirstVisit 
+      });
+
+      if (isPageRefresh) {
+        // 刷新页面时总是显示动画
+        console.log('检测到页面刷新，将播放动画');
+        setIsNavigatedFrom(false);
+        // 更新访问记录
+        localStorage.setItem('hasVisitedHomePage', 'true');
+      } else if (isNavigationFromOtherPage) {
+        // 从其他页面导航回主页时不显示动画
+        console.log('检测到从其他页面导航回主页，不播放动画');
+        setIsNavigatedFrom(true);
+        // 清除导航标记
+        sessionStorage.removeItem('navigatedToHome');
+      } else if (isFirstVisit) {
+        // 首次访问时显示动画
+        console.log('确认是首次访问，将播放动画');
+        setIsNavigatedFrom(false);
+        // 设置访问记录
+        localStorage.setItem('hasVisitedHomePage', 'true');
+        document.cookie = 'visited=true; path=/; max-age=86400'; // 24小时过期
+      } else {
+        // 其他情况（如直接输入URL访问主页）显示动画
+        console.log('其他方式访问主页，将播放动画');
+        setIsNavigatedFrom(false);
+      }
+    }
+  }, []);
+  
+  // 记录访问其他页面的痕迹
+  useEffect(() => {
+    // 监听页面离开事件
+    const handleBeforeUnload = () => {
+      localStorage.setItem('hasVisitedOtherPages', 'true');
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
   useEffect(() => {
     gsap.registerPlugin(CustomEase);
     
     const context = gsap.context(() => {
+        // 检查是否应该播放动画
         let hasIntroPlayed = false;
-        if (typeof window !== 'undefined') {
-            const introPlayedTimestamp = sessionStorage.getItem('introPlayedTimestamp');
-            if (introPlayedTimestamp) {
-                if (Number(introPlayedTimestamp) > performance.timeOrigin) {
-                    hasIntroPlayed = true;
-                }
+        
+        // 如果是从其他页面导航过来的，视为已播放过动画
+        if (isNavigatedFrom) {
+          hasIntroPlayed = true;
+          console.log('不是首次访问，跳过动画');
+        } else if (typeof window !== 'undefined') {
+          // 否则检查 sessionStorage
+          const introPlayedTimestamp = sessionStorage.getItem('introPlayedTimestamp');
+          if (introPlayedTimestamp) {
+            if (Number(introPlayedTimestamp) > performance.timeOrigin) {
+                hasIntroPlayed = true;
             }
+          }
         }
 
         if (hasIntroPlayed) {

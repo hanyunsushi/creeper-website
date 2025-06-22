@@ -107,18 +107,69 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
 
   const handleNavClick = (path: string, newTab: boolean = false) => (e: React.MouseEvent) => {
     e.preventDefault();
-    onClose();
+    
     if (newTab) {
       window.open(path, '_blank');
+      onClose();
     } else {
-      navigateWithLoading(path);
+      // 先预加载目标页面，再执行收缩动画
+      // 创建一个隐藏的iframe来预加载页面
+      const preloadFrame = document.createElement('iframe');
+      preloadFrame.style.display = 'none';
+      preloadFrame.src = path;
+      document.body.appendChild(preloadFrame);
+      
+      // 设置加载超时，防止加载过久
+      const loadTimeout = setTimeout(() => {
+        // 如果超时，直接关闭菜单并导航
+        document.body.removeChild(preloadFrame);
+        onClose();
+        setTimeout(() => {
+          // 如果是导航到首页，设置相应的标记
+          if (path === '/') {
+            if (typeof window !== 'undefined') {
+              sessionStorage.setItem('navigatedToHome', 'true');
+            }
+          }
+          navigateWithLoading(path);
+        }, 1300);
+      }, 2000);
+      
+      // 监听iframe加载完成事件
+      preloadFrame.onload = () => {
+        clearTimeout(loadTimeout);
+        document.body.removeChild(preloadFrame);
+        
+        // 页面已预加载，现在关闭菜单
+        onClose();
+        
+        // 等待收缩动画完成后再导航
+        setTimeout(() => {
+          // 如果是导航到首页，设置相应的标记
+          if (path === '/') {
+            if (typeof window !== 'undefined') {
+              sessionStorage.setItem('navigatedToHome', 'true');
+            }
+          }
+          
+          // 使用特殊标记，告诉LoadingContext这是预加载过的页面
+          if (typeof window !== 'undefined') {
+            sessionStorage.setItem('preloaded', path);
+          }
+          navigateWithLoading(path);
+        }, 1300);
+      };
     }
   };
 
   const handleExternalClick = (url: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     onClose();
-    window.open(url, '_blank', 'noopener noreferrer');
+    
+    // 添加延迟确保动画完成
+    setTimeout(() => {
+      window.open(url, '_blank', 'noopener noreferrer');
+    }, 1300);
   };
 
   const handleLinkMouseOver = (imgSrc: string) => {
