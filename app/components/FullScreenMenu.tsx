@@ -124,15 +124,21 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
         // 如果超时，直接关闭菜单并导航
         document.body.removeChild(preloadFrame);
         onClose();
+        
+        // 增加延迟以确保收缩动画完全完成
         setTimeout(() => {
-          // 如果是导航到首页，设置相应的标记
+          // 如果是导航到首页，设置强制标记确保不显示动画
           if (path === '/') {
             if (typeof window !== 'undefined') {
+              // 设置多个标记确保一定会被识别为从其他页面导航
               sessionStorage.setItem('navigatedToHome', 'true');
+              localStorage.setItem('hasVisitedOtherPages', 'true');
+              // 设置一个强制标记，表示正在从菜单导航
+              sessionStorage.setItem('fromMenu', 'true');
             }
           }
           navigateWithLoading(path);
-        }, 1300);
+        }, 2000); // 增加延迟时间为2000毫秒
       }, 2000);
       
       // 监听iframe加载完成事件
@@ -145,10 +151,14 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
         
         // 等待收缩动画完成后再导航
         setTimeout(() => {
-          // 如果是导航到首页，设置相应的标记
+          // 如果是导航到首页，设置强制标记确保不显示动画
           if (path === '/') {
             if (typeof window !== 'undefined') {
+              // 设置多个标记确保一定会被识别为从其他页面导航
               sessionStorage.setItem('navigatedToHome', 'true');
+              localStorage.setItem('hasVisitedOtherPages', 'true');
+              // 设置一个强制标记，表示正在从菜单导航
+              sessionStorage.setItem('fromMenu', 'true');
             }
           }
           
@@ -157,7 +167,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
             sessionStorage.setItem('preloaded', path);
           }
           navigateWithLoading(path);
-        }, 1300);
+        }, 2000); // 增加延迟时间为2000毫秒
       };
     }
   };

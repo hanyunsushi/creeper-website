@@ -61,6 +61,9 @@ const LoginPage: React.FC = () => {
       const isPageRefresh = window.performance && 
         ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type === 'reload');
 
+      // 检查是否是从菜单导航过来的特殊情况
+      const isFromMenu = sessionStorage.getItem('fromMenu') === 'true';
+      
       // 检查是否有来自其他页面的导航标记
       const isNavigationFromOtherPage = 
         sessionStorage.getItem('navigatedToHome') === 'true' || 
@@ -72,11 +75,19 @@ const LoginPage: React.FC = () => {
 
       console.log('页面加载状态:', { 
         isPageRefresh, 
+        isFromMenu,
         isNavigationFromOtherPage, 
         isFirstVisit 
       });
 
-      if (isPageRefresh) {
+      // 优先处理从菜单导航的情况
+      if (isFromMenu) {
+        // 从菜单导航时强制不显示动画
+        console.log('检测到从菜单导航到主页，不播放动画');
+        setIsNavigatedFrom(true);
+        // 清除标记
+        sessionStorage.removeItem('fromMenu');
+      } else if (isPageRefresh) {
         // 刷新页面时总是显示动画
         console.log('检测到页面刷新，将播放动画');
         setIsNavigatedFrom(false);
