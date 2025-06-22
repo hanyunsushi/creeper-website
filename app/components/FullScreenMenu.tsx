@@ -119,9 +119,12 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       window.open(path, '_blank');
       onClose(); // 关闭菜单
     } else {
+      // 如果是导航到主页，添加noAnimation参数
+      const navigatePath = path === '/' ? '/?noAnimation=true' : path;
+      
       // 使用预加载和导航方法
       // 先加载新页面，然后在回调中关闭菜单
-      preloadAndNavigate(path, () => {
+      preloadAndNavigate(navigatePath, () => {
         // 页面加载后关闭菜单，触发收缩动画
         onClose();
       });

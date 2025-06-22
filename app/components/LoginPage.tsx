@@ -31,8 +31,87 @@ const projectsData = [
 const LoginPage: React.FC = () => {
   const componentRef = useRef<HTMLDivElement>(null);
   const { setHeaderVisible } = useHeaderVisibility();
-  const [isNavigatedFrom, setIsNavigatedFrom] = useState(false);
+  const [shouldPlayAnimation, setShouldPlayAnimation] = useState(false);
   const [isMenuClosing, setIsMenuClosing] = useState(false);
+
+  // 检测是否应该播放动画 - 只有在主页刷新时才播放
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // 强制机制：检查URL中是否有noAnimation参数
+      const searchParams = new URLSearchParams(window.location.search);
+      const noAnimation = searchParams.has('noAnimation');
+      
+      if (noAnimation) {
+        // 如果URL中有noAnimation参数，则强制不播放动画
+        console.log('检测到noAnimation参数，强制不播放动画');
+        setShouldPlayAnimation(false);
+        setHeaderVisible(true);
+        
+        // 清除sessionStorage标记，确保下次刷新时能正确触发动画
+        sessionStorage.removeItem('pageVisited');
+        
+        // 在页面加载完成后，延迟一段时间清除URL中的noAnimation参数
+        // 使用setTimeout确保页面已经完全加载
+        setTimeout(() => {
+          // 使用history API清除URL参数，但不触发页面刷新
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, document.title, newUrl);
+          console.log('已清除URL中的noAnimation参数，恢复正常URL');
+        }, 1000); // 延迟1秒执行，确保页面已经完全加载
+        
+        return;
+      }
+      
+      // 检查是否是页面刷新 - 使用多种方法确保检测准确
+      let isPageRefresh = false;
+      
+      // 方法1: 使用performance API
+      const navEntries = performance.getEntriesByType('navigation');
+      if (navEntries.length > 0) {
+        isPageRefresh = (navEntries[0] as PerformanceNavigationTiming).type === 'reload';
+        console.log('Performance API 检测刷新状态:', isPageRefresh);
+      }
+      
+      // 方法2: 使用sessionStorage标记
+      // 如果没有标记，说明是新会话或刷新
+      const hasSessionFlag = sessionStorage.getItem('pageVisited');
+      if (!hasSessionFlag) {
+        console.log('SessionStorage 检测: 首次访问或刷新');
+        isPageRefresh = true;
+        // 设置标记，下次访问时可以检测到
+        sessionStorage.setItem('pageVisited', 'true');
+      } else {
+        console.log('SessionStorage 检测: 非刷新访问');
+      }
+      
+      // 方法3: 检查referrer
+      // 如果referrer是同一页面，可能是刷新
+      const samePageReferrer = document.referrer.includes(window.location.pathname);
+      console.log('Referrer 检测:', document.referrer, samePageReferrer);
+      
+      // 综合判断
+      const finalDecision = isPageRefresh || (window.location.pathname === '/' && !document.referrer);
+      
+      console.log('最终刷新判断结果:', finalDecision);
+      
+      // 只有在主页刷新时才播放动画
+      if (finalDecision && window.location.pathname === '/') {
+        console.log('检测到主页刷新，播放动画');
+        setShouldPlayAnimation(true);
+      } else {
+        console.log('不是主页刷新，不播放动画');
+        setShouldPlayAnimation(false);
+      }
+    }
+  }, []); // 空依赖数组，确保只在组件加载时执行一次
+
+  // 监听菜单状态变化，如果菜单正在收缩，则不播放动画
+  useEffect(() => {
+    if (isMenuClosing && shouldPlayAnimation) {
+      console.log('菜单正在收缩，取消动画播放');
+      setShouldPlayAnimation(false);
+    }
+  }, [isMenuClosing, shouldPlayAnimation]);
 
   // 添加滚动控制
   useEffect(() => {
@@ -54,12 +133,13 @@ const LoginPage: React.FC = () => {
     };
   }, []);
 
-  // 检测菜单收缩状态
+  // 检测菜单收缩状态 - 保留基本的菜单收缩事件监听
   useEffect(() => {
     // 使用自定义事件来监听菜单状态
     const handleMenuClosing = () => {
       console.log('菜单正在收缩，暂时阻止主页动画');
       setIsMenuClosing(true);
+      setShouldPlayAnimation(false); // 立即阻止动画播放
       
       // 菜单收缩动画大约需要1.3秒完成
       setTimeout(() => {
@@ -76,70 +156,14 @@ const LoginPage: React.FC = () => {
     };
   }, []);
 
-  // 检测是否是从其他页面导航过来的
-  useEffect(() => {
-    // 使用 performance API 检查导航类型
-    if (typeof window !== 'undefined') {
-      // 首先检查sessionStorage中是否有标记
-      const navigatedToHome = sessionStorage.getItem('navigatedToHome');
-      if (navigatedToHome === 'true') {
-        setIsNavigatedFrom(true);
-        console.log('检测到从其他页面导航到主页的标记，不播放动画');
-        // 清除标记
-        sessionStorage.removeItem('navigatedToHome');
-        return;
-      }
-      
-      // 如果没有标记，使用performance API检查
-      if (window.performance) {
-        const navigationEntries = performance.getEntriesByType('navigation');
-        if (navigationEntries.length > 0) {
-          const navType = (navigationEntries[0] as PerformanceNavigationTiming).type;
-          // 如果是通过导航而来（而非刷新或直接访问）
-          if (navType === 'navigate') {
-            // 检查 referrer 是否来自同一域名
-            if (document.referrer && document.referrer.includes(window.location.hostname)) {
-              setIsNavigatedFrom(true);
-              console.log('从其他页面导航而来，不播放动画');
-            }
-          }
-        }
-      }
-    }
-  }, []);
-
+  // 动画逻辑
   useEffect(() => {
     gsap.registerPlugin(CustomEase);
     
     const context = gsap.context(() => {
-        // 检查是否应该播放动画
-        let hasIntroPlayed = false;
-        
-        // 检查是否有强制跳过动画的标记
-        if (typeof window !== 'undefined' && sessionStorage.getItem('forceSkipAnimation') === 'true') {
-          hasIntroPlayed = true;
-          console.log('检测到强制跳过动画标记，不播放动画');
-        }
-        // 如果菜单正在收缩，视为已播放过动画
-        else if (isMenuClosing) {
-          hasIntroPlayed = true;
-          console.log('菜单正在收缩，跳过主页动画');
-        }
-        // 如果是从其他页面导航过来的，视为已播放过动画
-        else if (isNavigatedFrom) {
-          hasIntroPlayed = true;
-          console.log('从其他页面导航而来，跳过动画');
-        } else if (typeof window !== 'undefined') {
-          // 否则检查 sessionStorage
-          const introPlayedTimestamp = sessionStorage.getItem('introPlayedTimestamp');
-          if (introPlayedTimestamp) {
-            if (Number(introPlayedTimestamp) > performance.timeOrigin) {
-                hasIntroPlayed = true;
-            }
-          }
-        }
-
-        if (hasIntroPlayed) {
+        // 根据shouldPlayAnimation状态决定是否播放动画
+        if (!shouldPlayAnimation) {
+            console.log('跳过动画');
             setHeaderVisible(true);
             gsap.set(".overlay", { display: "none" });
             gsap.set(".image-grid .img:not(.hero-img)", { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" });
@@ -160,6 +184,11 @@ const LoginPage: React.FC = () => {
             gsap.set(titleHeading.words, { y: "0%" });
             return;
         }
+
+        console.log('播放动画');
+        // 清除所有GSAP动画和设置
+        gsap.killTweensOf("*");
+        gsap.set("*", {clearProps: "all"});
 
         setHeaderVisible(false);
         CustomEase.create("hop", "0.9, 0, 0.1, 1");
@@ -279,11 +308,6 @@ const LoginPage: React.FC = () => {
                     gsap.to("nav", { y: "0%", duration: 1, ease: "hop", delay: 0.25 });
                 },
                 onComplete: () => {
-                  try {
-                    sessionStorage.setItem('introPlayedTimestamp', String(Date.now()));
-                  } catch (e) {
-                    console.error("Failed to set sessionStorage item.", e);
-                  }
                   setHeaderVisible(true);
                 }
             })
@@ -302,7 +326,7 @@ const LoginPage: React.FC = () => {
       context.revert();
       setHeaderVisible(true);
     };
-  }, [setHeaderVisible]);
+  }, [shouldPlayAnimation, setHeaderVisible]); // 添加shouldPlayAnimation作为依赖项
 
   // JSX structure from index.html
   return (
@@ -369,3 +393,4 @@ const LoginPage: React.FC = () => {
 };
 
 export default LoginPage;
+

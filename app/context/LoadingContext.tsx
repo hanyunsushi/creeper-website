@@ -212,8 +212,11 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
   const preloadAndNavigate = (path: string, callback?: () => void) => {
     console.log('🔄 预加载页面:', path);
     
-    // 如果是主页，设置标记
-    if (path === '/') {
+    // 检查路径是否包含noAnimation参数
+    const hasNoAnimationParam = path.includes('noAnimation=true');
+    
+    // 如果是主页，并且有noAnimation参数，设置标记
+    if ((path === '/' || path.startsWith('/?')) && hasNoAnimationParam) {
       if (typeof window !== 'undefined') {
         // 设置一个更强的标记，确保在任何情况下都不会播放主页动画
         sessionStorage.setItem('navigatedToHome', 'true');
@@ -242,7 +245,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       // 如果提供了回调函数，在页面加载后执行
       if (callback) {
         // 如果是主页，延迟更长时间再执行回调，确保不会与动画冲突
-        const delay = path === '/' ? 300 : 100;
+        const delay = path === '/' || path.startsWith('/?') ? 300 : 100;
         setTimeout(callback, delay);
       }
     }, 100);
