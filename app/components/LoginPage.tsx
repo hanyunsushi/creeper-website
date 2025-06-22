@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
-import SplitType from "split-type";
+// import SplitType from "split-type"; // Removed for dynamic import
 import './LoginPage.css';
 import { useHeaderVisibility } from '../context/HeaderVisibilityContext';
 
@@ -32,10 +32,17 @@ const LoginPage: React.FC = () => {
   const componentRef = useRef<HTMLDivElement>(null);
   const { setHeaderVisible } = useHeaderVisibility();
   const [playAnimation, setPlayAnimation] = useState(false);
+  const [SplitType, setSplitType] = useState<any>(null);
 
-  // 添加滚动控制
+  // Dynamically import SplitType on the client
   useEffect(() => {
-    // 禁用页面滚动
+    import('split-type').then(module => {
+      setSplitType(() => module.default);
+    })
+  }, []);
+
+  // Add scroll control
+  useEffect(() => {
     document.body.style.overflow = 'hidden';
     document.body.style.height = '100vh';
     document.body.style.margin = '0';
@@ -74,6 +81,11 @@ const LoginPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Wait for SplitType to be loaded
+    if (!SplitType) {
+      return;
+    }
+
     gsap.registerPlugin(CustomEase);
     
     const context = gsap.context(() => {
@@ -238,7 +250,7 @@ const LoginPage: React.FC = () => {
       context.revert();
       setHeaderVisible(true);
     };
-  }, [playAnimation, setHeaderVisible]);
+  }, [playAnimation, setHeaderVisible, SplitType]);
 
   // JSX structure from index.html
   return (
