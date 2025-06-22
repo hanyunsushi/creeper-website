@@ -73,32 +73,41 @@ const LoginPage: React.FC = () => {
       const isFirstVisit = !localStorage.getItem('hasVisitedHomePage') && 
         !document.cookie.split(';').some(c => c.trim().startsWith('visited='));
 
+      // 获取referrer信息，帮助判断导航来源
+      const hasReferrer = !!document.referrer && 
+        document.referrer.includes(window.location.host); // 只考虑来自同一域名的导航
+
       console.log('页面加载状态:', { 
         isPageRefresh, 
         isFromMenu,
         isNavigationFromOtherPage, 
-        isFirstVisit 
+        isFirstVisit,
+        hasReferrer,
+        referrer: document.referrer
       });
 
-      // 优先处理从菜单导航的情况
-      if (isFromMenu) {
-        // 从菜单导航时强制不显示动画
-        console.log('检测到从菜单导航到主页，不播放动画');
+      // 动画显示逻辑：
+      // - 从菜单导航来时，不显示动画
+      // - 从页面内其他地方导航来时，不显示动画
+      // - 刷新页面时，显示动画
+      // - 首次访问时，显示动画
+      // - 其他情况（直接输入URL），根据是否有访问记录决定是否显示动画
+
+      // 优先处理从菜单导航或内部导航的情况
+      if (isFromMenu || (isNavigationFromOtherPage && !isPageRefresh) || hasReferrer) {
+        // 从站内导航到主页或从菜单导航时都不显示动画
+        console.log('检测到站内导航到主页，不播放动画');
         setIsNavigatedFrom(true);
         // 清除标记
         sessionStorage.removeItem('fromMenu');
+        // 无论如何，记录已经访问过主页
+        localStorage.setItem('hasVisitedHomePage', 'true');
       } else if (isPageRefresh) {
-        // 刷新页面时总是显示动画
+        // 刷新页面时显示动画
         console.log('检测到页面刷新，将播放动画');
         setIsNavigatedFrom(false);
         // 更新访问记录
         localStorage.setItem('hasVisitedHomePage', 'true');
-      } else if (isNavigationFromOtherPage) {
-        // 从其他页面导航回主页时不显示动画
-        console.log('检测到从其他页面导航回主页，不播放动画');
-        setIsNavigatedFrom(true);
-        // 清除导航标记
-        sessionStorage.removeItem('navigatedToHome');
       } else if (isFirstVisit) {
         // 首次访问时显示动画
         console.log('确认是首次访问，将播放动画');
@@ -107,9 +116,15 @@ const LoginPage: React.FC = () => {
         localStorage.setItem('hasVisitedHomePage', 'true');
         document.cookie = 'visited=true; path=/; max-age=86400'; // 24小时过期
       } else {
-        // 其他情况（如直接输入URL访问主页）显示动画
-        console.log('其他方式访问主页，将播放动画');
-        setIsNavigatedFrom(false);
+        // 其他情况（如直接输入URL访问主页）
+        // 如果之前有过访问记录，不显示动画
+        if (localStorage.getItem('hasVisitedHomePage') === 'true') {
+          console.log('检测到已有访问记录，不播放动画');
+          setIsNavigatedFrom(true);
+        } else {
+          console.log('其他方式访问主页，将播放动画');
+          setIsNavigatedFrom(false);
+        }
       }
     }
   }, []);

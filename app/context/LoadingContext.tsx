@@ -156,6 +156,13 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
     if (isPreloaded) {
       console.log('🔄 检测到预加载页面，直接导航:', path);
       sessionStorage.removeItem('preloaded'); // 清除标记
+      
+      // 如果是主页，添加标记确保不显示动画
+      if (path === '/') {
+        sessionStorage.setItem('navigatedToHome', 'true');
+        localStorage.setItem('hasVisitedOtherPages', 'true');
+      }
+      
       router.push(path);
       return;
     }
@@ -211,17 +218,17 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       
       // 设置明确的标记，表示从其他页面导航到主页
       if (typeof window !== 'undefined') {
-        // 使用sessionStorage标记当前导航状态
+        // 设置多重标记，确保100%能被检测到
         sessionStorage.setItem('navigatedToHome', 'true');
-        
-        // 记录用户访问过其他页面的状态
         localStorage.setItem('hasVisitedOtherPages', 'true');
         
-        // 删除任何可能的首次访问标记
-        localStorage.removeItem('firstVisit');
+        // 强制记录用户已经访问过主页
+        localStorage.setItem('hasVisitedHomePage', 'true');
         
         // 设置cookie，同样用于标记
         document.cookie = 'visited=true; path=/; max-age=3600'; // 1小时过期
+        
+        console.log('✅ 已设置所有导航标记，确保主页不显示动画');
       }
       
       // 直接导航到主页
