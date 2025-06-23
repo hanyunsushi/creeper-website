@@ -33,19 +33,19 @@ export const metadata: Metadata = {
 function RootLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransitions>
-      <LoadingProvider>
-        <LoadingManager />
-        <AudioProvider>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-            <HeaderVisibilityProvider>
-              <HeaderWrapper />
-              <BackgroundWrapper>
-                <main>{children}</main>
-              </BackgroundWrapper>
-            </HeaderVisibilityProvider>
-          </ThemeProvider>
-        </AudioProvider>
-      </LoadingProvider>
+    <LoadingProvider>
+      <LoadingManager />
+      <AudioProvider>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <HeaderVisibilityProvider>
+            <HeaderWrapper />
+            <BackgroundWrapper>
+              <main>{children}</main>
+            </BackgroundWrapper>
+          </HeaderVisibilityProvider>
+        </ThemeProvider>
+      </AudioProvider>
+    </LoadingProvider>
     </ViewTransitions>
   )
 }

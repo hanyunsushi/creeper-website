@@ -11,7 +11,7 @@ const LoginPage: React.FC = () => {
 
   // 检测是否应该播放动画 - 在主页时播放动画
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined') {
       // 检查导航类型
       const navEntries = performance.getEntriesByType('navigation');
       let navigationType = 'navigate';
@@ -38,8 +38,8 @@ const LoginPage: React.FC = () => {
     if (isMenuClosing && shouldPlayAnimation) {
       console.log('菜单正在收缩，取消动画播放');
       setShouldPlayAnimation(false);
-      setHeaderVisible(true);
-    }
+                  setHeaderVisible(true);
+                }
   }, [isMenuClosing, shouldPlayAnimation, setHeaderVisible]);
 
   // 检测菜单收缩状态 - 保留基本的菜单收缩事件监听

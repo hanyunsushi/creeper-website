@@ -390,12 +390,12 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
 
       <div className="title">
         <h1>Hinaw + Partners</h1>
-            </div>
+      </div>
 
 
       
-      </div>
-    );
-  };
+    </div>
+  );
+};
 
 export default IntroAnimation; 

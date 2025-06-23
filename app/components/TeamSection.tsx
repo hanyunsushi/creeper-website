@@ -36,17 +36,24 @@ const TeamSection: React.FC = () => {
 
       const defaultLetters = nameElements[0]?.querySelectorAll(".team-letter");
       if (defaultLetters && defaultLetters.length > 0) {
-        gsap.set(defaultLetters, { y: "100%" });
+        gsap.set(defaultLetters, { y: "150%" });
       }
 
       if (window.innerWidth >= 900) {
+        console.log(`Found ${profileImages.length} profile images and ${nameElements.length} name elements`);
+        
         profileImages.forEach((img, index) => {
           const correspondingName = nameElements[index + 1];
-          if (!correspondingName) return;
+          if (!correspondingName) {
+            console.warn(`No corresponding name element found for image at index ${index}`);
+            return;
+          }
           
+          console.log(`Setting up events for image ${index} with name element ${index + 1}`);
           const letters = correspondingName.querySelectorAll(".team-letter");
 
           img.addEventListener("mouseenter", () => {
+            console.log(`Mouse enter on image ${index}`);
             gsap.to(img, {
               width: 140,
               height: 140,
@@ -68,6 +75,7 @@ const TeamSection: React.FC = () => {
           });
 
           img.addEventListener("mouseleave", () => {
+            console.log(`Mouse leave on image ${index}`);
             gsap.to(img, {
               width: 70,
               height: 70,
@@ -104,7 +112,7 @@ const TeamSection: React.FC = () => {
 
           profileImagesContainer.addEventListener("mouseleave", () => {
             gsap.to(defaultLetters, {
-              y: "100%",
+              y: "150%",
               ease: "power4.out",
               duration: 0.75,
               stagger: {
@@ -120,8 +128,12 @@ const TeamSection: React.FC = () => {
   );
 
   const teamMembers = [
-    "Colin", "Liam", "Tabitha", "Tyson", "Max", 
-    "Everest", "Simon", "Gideon", "Benton"
+    "奶妈", "蜘蛛", "轮子妈", "琪亚娜", "凯隐", "异画师", "卡莎", "大飞娥", "吸血鬼", 
+    "剑姬", "杰斯", "万豪", "niko", "宝石", "寡妇", "扇子妈", "ez", "奥巴马", 
+    "太阳妈", "野狗帮主", "沙弥拉", "瑞尔", "德莱文", "佛爷哥", "wei", "小蛋糕", 
+    "诺手狗", "乌鸦", "亏桑提", "蛇女", "塞拉斯", "洛", "寒冰", "洛伊", "光辉", 
+    "妖姬", "男枪", "风女", "发条", "莫甘娜", "塞纳", "奎因", "男刀", "邦邦", 
+    "卡特", "吴亦凡", "金克丝", "uzi", "许哥"
   ];
 
   return (
@@ -138,16 +150,19 @@ const TeamSection: React.FC = () => {
           justify-content: center;
           align-items: center;
           gap: 2.5rem;
-          overflow: hidden;
+          overflow: visible;
           margin: 4rem 0;
           padding: 2rem;
         }
 
         .team-profile-images {
-          width: max-content;
+          width: 100%;
+          max-width: 720px;
           display: flex;
           justify-content: center;
           align-items: center;
+          flex-wrap: wrap;
+          gap: 0;
         }
 
         .team-img {
@@ -157,6 +172,8 @@ const TeamSection: React.FC = () => {
           padding: 5px;
           cursor: pointer;
           will-change: width, height;
+          flex: 0 0 auto;
+          z-index: 1;
         }
 
         .team-img img {
@@ -168,10 +185,10 @@ const TeamSection: React.FC = () => {
 
         .team-profile-names {
           width: 100%;
-          height: 10rem;
-          clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+          height: 12rem;
           overflow: hidden;
           position: relative;
+          background: transparent;
         }
 
         .team-name h1 {
@@ -186,7 +203,7 @@ const TeamSection: React.FC = () => {
           line-height: 1;
           color: #000;
           user-select: none;
-          transform: translateY(100%);
+          transform: translateY(150%);
         }
 
         .team-name.team-default h1 {
@@ -210,6 +227,7 @@ const TeamSection: React.FC = () => {
             flex-wrap: wrap;
             max-width: 90%;
             justify-content: center;
+            gap: 0;
           }
 
           .team-img {
@@ -219,7 +237,7 @@ const TeamSection: React.FC = () => {
           }
 
           .team-profile-names {
-            height: 4rem;
+            height: 5rem;
           }
 
           .team-name h1 {
@@ -231,9 +249,9 @@ const TeamSection: React.FC = () => {
       `}</style>
 
       <div className="team-profile-images">
-        {teamMembers.map((_, index) => (
+        {teamMembers.map((name, index) => (
           <div key={index} className="team-img">
-            <img src={`/team/img${index + 1}.jpeg`} alt={`Team member ${index + 1}`} />
+            <img src={`/近亲联盟/${name}.png`} alt={name} />
           </div>
         ))}
       </div>

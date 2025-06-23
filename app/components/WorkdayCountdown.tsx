@@ -228,16 +228,16 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
           {/* 文字：使用mix-blend-mode实现颜色反转 */}
           <div 
             className="absolute inset-0 flex items-center justify-center"
-            style={{ 
+                style={{ 
               boxSizing: 'border-box',
               color: 'white',
-              fontFamily: "'PingFang SC', sans-serif",
+                  fontFamily: "'PingFang SC', sans-serif",
               fontSize: '16px',
               fontWeight: '500',
               mixBlendMode: 'difference',
               zIndex: 10
-            }}
-          >
+                }}
+              >
             <span style={{ whiteSpace: 'nowrap' }}>剩余工时：{timeLeft}</span>
           </div>
         </div>
