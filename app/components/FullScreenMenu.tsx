@@ -28,6 +28,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       const mainContent = document.querySelector('#main-content-wrapper');
       const menuContent = componentRootRef.current?.querySelector('.fullscreen-menu-content');
       const links = gsap.utils.toArray('.fullscreen-menu-link a, .fullscreen-menu-social a');
+      const statsElements = gsap.utils.toArray('.fullscreen-menu-stats');
 
       if (!mainContent || !menuContent || !links.length) return;
 
@@ -67,7 +68,14 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
           duration: 1,
           stagger: 0.1,
           ease: 'power3.out',
-        }, 0.5);
+        }, 0.5)
+        .to(statsElements, {
+          y: '0%',
+          opacity: 1,
+          duration: 1,
+          stagger: 0.1,
+          ease: 'power3.out',
+        }, 0.6);
       
       timeline.current.play();
     }
@@ -120,8 +128,8 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       window.open(path, '_blank');
       onClose(); // 关闭菜单
     } else {
-      // 如果是导航到主页，添加noAnimation参数
-      const navigatePath = path === '/' ? '/?noAnimation=true' : path;
+      // 如果是导航到主页，直接跳转到团队页面
+      const navigatePath = path === '/' ? '/team' : path;
       
       // 使用预加载和导航方法
       // 先加载新页面，然后在回调中关闭菜单
@@ -223,21 +231,14 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
                     ))}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <WebStats />
-                  <WorkdayCountdown />
+                  <div className="fullscreen-menu-stats"><WebStats /></div>
+                  <div className="fullscreen-menu-stats"><WorkdayCountdown /></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
         <div className="fullscreen-menu-footer">
-          <div className="fullscreen-menu-col-lg">
-            <a href="#">Hinaw + Partners</a>
-          </div>
-          <div className="fullscreen-menu-col-sm" style={{ display: 'flex', justifyContent: 'flex-end', gap: '2rem' }}>
-             <a href="#">Origin</a>
-             <a href="#">Join Signal</a>
-          </div>
         </div>
       </div>
     </div>

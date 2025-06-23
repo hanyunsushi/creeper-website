@@ -1231,7 +1231,7 @@ export default function TablePage() {
               </span>
             </div>
             <button
-              onClick={() => preloadAndNavigate('/?noAnimation=true')}
+                                  onClick={() => preloadAndNavigate('/team')}
               className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-300 text-sm mb-2"
             >
               返回主页

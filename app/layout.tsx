@@ -10,6 +10,7 @@ import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
 import StagewiseToolbarWrapper from "./components/StagewiseToolbarWrapper"
 import { HeaderVisibilityProvider } from "./context/HeaderVisibilityContext"
+import { ViewTransitions } from "next-view-transitions"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -31,19 +32,21 @@ export const metadata: Metadata = {
 
 function RootLayoutContent({ children }: { children: React.ReactNode }) {
   return (
-    <LoadingProvider>
-      <LoadingManager />
-      <AudioProvider>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <HeaderVisibilityProvider>
-            <HeaderWrapper />
-            <BackgroundWrapper>
-              <main>{children}</main>
-            </BackgroundWrapper>
-          </HeaderVisibilityProvider>
-        </ThemeProvider>
-      </AudioProvider>
-    </LoadingProvider>
+    <ViewTransitions>
+      <LoadingProvider>
+        <LoadingManager />
+        <AudioProvider>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+            <HeaderVisibilityProvider>
+              <HeaderWrapper />
+              <BackgroundWrapper>
+                <main>{children}</main>
+              </BackgroundWrapper>
+            </HeaderVisibilityProvider>
+          </ThemeProvider>
+        </AudioProvider>
+      </LoadingProvider>
+    </ViewTransitions>
   )
 }
 

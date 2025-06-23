@@ -202,53 +202,94 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
   return (
     <div className={`w-full space-y-4 ${className}`}>
       {isWorkTime ? (
-        <div className="relative h-10 bg-[#2563eb] rounded-[100px] overflow-hidden">
+        <div 
+          className="relative overflow-hidden"
+          style={{
+            height: '48px',
+            width: '320px',
+            borderRadius: '100px',
+            backgroundColor: 'white',
+            margin: '0 auto',
+            boxSizing: 'border-box'
+          }}
+        >
+          {/* 已完成部分：黑色背景，从右边增长，直线剪裁 */}
           <motion.div
-            className="absolute top-0 right-0 h-full bg-[#000000]"
+            className="absolute top-0 right-0 h-full"
+            style={{
+              backgroundColor: '#0f0f0f',
+              boxSizing: 'border-box'
+            }}
             initial={{ width: '0%' }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.5 }}
-            style={{ right: 0 }}
           />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative w-full h-full flex items-center justify-center">
-              <span 
-                className="text-base font-medium text-white relative z-10" 
-                style={{ 
-                  fontFamily: "'PingFang SC', sans-serif"
-                }}
-              >
-                剩余工时：{timeLeft}
-              </span>
-              <span 
-                className="text-base font-medium text-black absolute inset-0 flex items-center justify-center"
-                style={{ 
-                  fontFamily: "'PingFang SC', sans-serif",
-                  clipPath: `inset(0 0 0 ${100-progress}%)`
-                }}
-              >
-                剩余工时：{timeLeft}
-              </span>
-            </div>
+          
+          {/* 文字：使用mix-blend-mode实现颜色反转 */}
+          <div 
+            className="absolute inset-0 flex items-center justify-center"
+            style={{ 
+              boxSizing: 'border-box',
+              color: 'white',
+              fontFamily: "'PingFang SC', sans-serif",
+              fontSize: '16px',
+              fontWeight: '500',
+              mixBlendMode: 'difference',
+              zIndex: 10
+            }}
+          >
+            <span style={{ whiteSpace: 'nowrap' }}>剩余工时：{timeLeft}</span>
           </div>
         </div>
       ) : showAfterWorkMessage ? (
-        <div className="h-10 bg-red-600 rounded-[100px] flex items-center justify-center">
+        <div 
+          style={{
+            height: '48px',
+            width: '320px',
+            borderRadius: '100px',
+            backgroundColor: '#dc2626',
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxSizing: 'border-box'
+          }}
+        >
           <span 
-            className="text-white text-base font-medium" 
+            className="text-base font-medium" 
             style={{ 
-              fontFamily: "'PingFang SC', sans-serif"
+              fontFamily: "'PingFang SC', sans-serif",
+              color: 'white',
+              margin: 0,
+              padding: 0,
+              boxSizing: 'border-box'
             }}
           >
             工作结束，请立刻打卡
           </span>
         </div>
       ) : (
-        <div className="h-10 bg-[#2563eb] rounded-[100px] flex items-center justify-center">
+        <div 
+          style={{
+            height: '48px',
+            width: '320px',
+            borderRadius: '100px',
+            backgroundColor: '#2563eb',
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxSizing: 'border-box'
+          }}
+        >
           <span 
-            className="text-white text-base font-medium" 
+            className="text-base font-medium" 
             style={{ 
-              fontFamily: "'PingFang SC', sans-serif"
+              fontFamily: "'PingFang SC', sans-serif",
+              color: 'white',
+              margin: 0,
+              padding: 0,
+              boxSizing: 'border-box'
             }}
           >
             {timeLeft === '非工作日' ? '今日休沐' : `剩余工时：${timeLeft}`}

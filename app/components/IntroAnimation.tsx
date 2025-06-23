@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import SplitType from "split-type";
 import './LoginPage.css';
+import { useTransitionRouter } from "next-view-transitions";
+
 
 // Data from projects.js, integrated directly into the component
 const projectsData = [
@@ -28,10 +30,16 @@ const projectsData = [
 
 interface IntroAnimationProps {
   onComplete: () => void;
+  shouldPlayAnimation?: boolean;
 }
 
-const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
+const IntroAnimation: React.FC<IntroAnimationProps> = ({ 
+  onComplete, 
+  shouldPlayAnimation = true 
+}) => {
   const componentRef = useRef<HTMLDivElement>(null);
+  const router = useTransitionRouter();
+  const [showPageTransition, setShowPageTransition] = useState(false);
 
   useEffect(() => {
     // 禁用页面滚动，确保动画期间不能滚动
@@ -45,6 +53,66 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
     document.documentElement.style.padding = '0';
 
     gsap.registerPlugin(CustomEase);
+
+    // 如果不需要播放动画，直接设置为完成状态
+    if (!shouldPlayAnimation) {
+      // 直接调用onComplete并设置最终状态
+      setTimeout(() => {
+        onComplete();
+        // 添加点击事件到hero图片
+        const heroImg = document.querySelector('.hero-img') as HTMLElement;
+        if (heroImg) {
+          heroImg.style.cursor = 'pointer';
+          heroImg.addEventListener('click', () => {
+            // 使用View Transitions跳转到团队页面
+            const slideInOut = () => {
+              // 动画旧页面淡出和向上移动
+              document.documentElement.animate(
+                [
+                  {
+                    opacity: 1,
+                    transform: "translateY(0)",
+                  },
+                  {
+                    opacity: 0.2,
+                    transform: "translateY(-35%)",
+                  },
+                ],
+                {
+                  duration: 1500,
+                  easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                  fill: "forwards",
+                  pseudoElement: "::view-transition-old(root)",
+                }
+              );
+
+              // 动画新页面从底部滑入
+              document.documentElement.animate(
+                [
+                  {
+                    clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+                  },
+                  {
+                    clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+                  },
+                ],
+                {
+                  duration: 1500,
+                  easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                  fill: "forwards",
+                  pseudoElement: "::view-transition-new(root)",
+                }
+              );
+            };
+
+            router.push("/team", {
+              onTransitionReady: slideInOut,
+            });
+          });
+        }
+      }, 100);
+      return;
+    }
     
     const context = gsap.context(() => {
         console.log('播放动画');
@@ -178,9 +246,60 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
                     gsap.to("nav", { y: "0%", duration: 1, ease: "hop", delay: 0.25 });
                 },
                 onComplete: () => {
-                  // 动画完成，调用回调函数
+                  // 动画完成，调用回调函数但保持动画状态
                   setTimeout(() => {
                     onComplete();
+                    // 添加点击事件到hero图片，跳转到团队页面
+                    const heroImg = document.querySelector('.hero-img') as HTMLElement;
+                    if (heroImg) {
+                      heroImg.style.cursor = 'pointer';
+                      heroImg.addEventListener('click', () => {
+                        // 使用View Transitions跳转到团队页面
+                        const slideInOut = () => {
+                          // 动画旧页面淡出和向上移动
+                          document.documentElement.animate(
+                            [
+                              {
+                                opacity: 1,
+                                transform: "translateY(0)",
+                              },
+                              {
+                                opacity: 0.2,
+                                transform: "translateY(-35%)",
+                              },
+                            ],
+                            {
+                              duration: 1500,
+                              easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                              fill: "forwards",
+                              pseudoElement: "::view-transition-old(root)",
+                            }
+                          );
+
+                          // 动画新页面从底部滑入
+                          document.documentElement.animate(
+                            [
+                              {
+                                clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+                              },
+                              {
+                                clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+                              },
+                            ],
+                            {
+                              duration: 1500,
+                              easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                              fill: "forwards",
+                              pseudoElement: "::view-transition-new(root)",
+                            }
+                          );
+                        };
+
+                        router.push("/team", {
+                          onTransitionReady: slideInOut,
+                        });
+                      });
+                    }
                   }, 500); // 延迟一点时间，确保动画完全完成
                 }
             })
@@ -203,7 +322,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
       document.documentElement.style.overflow = 'auto';
       document.documentElement.style.height = 'auto';
     };
-  }, [onComplete]);
+  }, [onComplete, shouldPlayAnimation]);
 
   return (
     <div ref={componentRef} className="login-page-container intro-animation-container" style={{ 
@@ -271,9 +390,12 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) => {
 
       <div className="title">
         <h1>Hinaw + Partners</h1>
+            </div>
+
+
+      
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 export default IntroAnimation; 

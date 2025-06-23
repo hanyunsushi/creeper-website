@@ -197,6 +197,11 @@
   transform: translateX(-5px) translateY(10px) rotate(5deg);
 }
 
+.fullscreen-menu-stats {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
 .fullscreen-menu-link a,
 .fullscreen-menu-social a {
   transform: translateY(120%);

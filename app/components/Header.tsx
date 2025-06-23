@@ -23,6 +23,7 @@ export default function Header({ noBackground = false }: HeaderProps) {
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false)
   const pathname = usePathname()
   const isEllipticalCarouselPage = pathname === '/elliptical-carousel'
+  const isHomePage = pathname === '/'
   const { navigateWithLoading } = useLoading()
 
   useEffect(() => {
@@ -41,6 +42,11 @@ export default function Header({ noBackground = false }: HeaderProps) {
   //   setIsSideMenuOpen(false)
   //   navigateWithLoading(path)
   // }
+
+  // 在主页不显示菜单和联系按钮
+  if (isHomePage) {
+    return null
+  }
 
   return (
     <>

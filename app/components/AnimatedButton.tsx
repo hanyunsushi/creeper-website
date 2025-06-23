@@ -1,6 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { useLoading } from '../context/LoadingContext';
+import { useTransitionRouter } from "next-view-transitions";
 
 interface AnimatedButtonProps {
   onClick?: () => void;
@@ -8,13 +9,57 @@ interface AnimatedButtonProps {
 
 const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
   const { navigateWithLoading } = useLoading();
+  const router = useTransitionRouter();
+
+  const slideInOut = () => {
+    // 动画旧页面淡出和向上移动
+    document.documentElement.animate(
+      [
+        {
+          opacity: 1,
+          transform: "translateY(0)",
+        },
+        {
+          opacity: 0.2,
+          transform: "translateY(-35%)",
+        },
+      ],
+      {
+        duration: 1500,
+        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+        fill: "forwards",
+        pseudoElement: "::view-transition-old(root)",
+      }
+    );
+
+    // 动画新页面从底部滑入
+    document.documentElement.animate(
+      [
+        {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+        },
+        {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+        },
+      ],
+      {
+        duration: 1500,
+        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+        fill: "forwards",
+        pseudoElement: "::view-transition-new(root)",
+      }
+    );
+  };
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     // 执行传入的onClick回调（关闭侧边栏）
     if (onClick) onClick();
-    // 使用加载动画导航到联系页面
-    navigateWithLoading('/contact');
+    
+    // 使用转场效果导航到联系页面
+    router.push('/contact', {
+      onTransitionReady: slideInOut,
+    });
   };
 
   return (
