@@ -9,24 +9,24 @@ const LoginPage: React.FC = () => {
   const [shouldPlayAnimation, setShouldPlayAnimation] = useState(false);
   const [isMenuClosing, setIsMenuClosing] = useState(false);
 
-  // 检测是否应该播放动画 - 只有在主页刷新时才播放
+  // 检测是否应该播放动画 - 在主页时播放动画
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      // 简化逻辑：检查是否是页面刷新
+      // 检查导航类型
       const navEntries = performance.getEntriesByType('navigation');
-      let isPageRefresh = false;
+      let navigationType = 'navigate';
       
       if (navEntries.length > 0) {
-        isPageRefresh = (navEntries[0] as PerformanceNavigationTiming).type === 'reload';
+        navigationType = (navEntries[0] as PerformanceNavigationTiming).type;
       }
       
-      // 如果是刷新，播放动画；否则不播放动画
-      if (isPageRefresh && window.location.pathname === '/') {
-        console.log('检测到主页刷新，播放动画');
+      // 如果在主页，无论是刷新还是首次访问都播放动画
+      if (window.location.pathname === '/') {
+        console.log(`检测到主页访问（${navigationType}），播放动画`);
         setShouldPlayAnimation(true);
         setHeaderVisible(false);
       } else {
-        console.log('不是主页刷新，不播放动画');
+        console.log('不在主页，不播放动画');
         setShouldPlayAnimation(false);
         setHeaderVisible(true);
       }

@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { useLoading } from '@/app/context/LoadingContext'
+import { useTransitionRouter } from "next-view-transitions"
+import Lenis from 'lenis'
 
 // 添加防抖hook
 const useDebounce = (callback: Function, delay: number) => {
@@ -311,6 +313,7 @@ interface FixedExpenseItem {
 
 export default function TablePage() {
   const router = useRouter()
+  const transitionRouter = useTransitionRouter()
   const { isConnected, connectionError } = useSupabaseConnection()
   const { preloadAndNavigate } = useLoading()
   const [items, setItems] = useState<TableItem[]>([])
@@ -1159,6 +1162,85 @@ export default function TablePage() {
     }
   }, [])
 
+  // Lenis平滑滚动初始化
+  useEffect(() => {
+    // 找到可滚动的内容区域
+    const scrollableContainer = document.querySelector('.flex-1.overflow-hidden .h-full.overflow-y-auto') as HTMLElement;
+    
+    if (!scrollableContainer) return;
+
+    const lenis = new Lenis({
+      wrapper: scrollableContainer,
+      content: scrollableContainer.firstElementChild as HTMLElement,
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      touchMultiplier: 2,
+    })
+
+    function raf(time: number) {
+      lenis.raf(time)
+      requestAnimationFrame(raf)
+    }
+
+    requestAnimationFrame(raf)
+
+    // 清理函数
+    return () => {
+      lenis.destroy()
+    }
+  }, [])
+
+  // 联系按钮转场动画函数
+  const slideInOut = () => {
+    // 动画旧页面淡出和向上移动
+    document.documentElement.animate(
+      [
+        {
+          opacity: 1,
+          transform: "translateY(0)",
+        },
+        {
+          opacity: 0.2,
+          transform: "translateY(-35%)",
+        },
+      ],
+      {
+        duration: 1500,
+        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+        fill: "forwards",
+        pseudoElement: "::view-transition-old(root)",
+      }
+    );
+
+    // 动画新页面从底部滑入
+    document.documentElement.animate(
+      [
+        {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+        },
+        {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+        },
+      ],
+      {
+        duration: 1500,
+        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+        fill: "forwards",
+        pseudoElement: "::view-transition-new(root)",
+      }
+    );
+  };
+
+  // 处理返回主页的转场动画
+  const handleGoHome = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    // 使用转场效果导航到team页面
+    transitionRouter.push('/team', {
+      onTransitionReady: slideInOut,
+    });
+  };
+
   // 如果正在加载或未挂载，显示加载状态
   if (loading) {
     return (
@@ -1186,6 +1268,8 @@ export default function TablePage() {
     setCurrentTable(table)
     // 重置排序配置
     setSortConfig({ field: '', direction: 'asc' })
+    // 自动刷新数据
+    refreshData()
   }
 
   return (
@@ -1231,7 +1315,7 @@ export default function TablePage() {
               </span>
             </div>
             <button
-                                  onClick={() => preloadAndNavigate('/team')}
+              onClick={handleGoHome}
               className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-300 text-sm mb-2"
             >
               返回主页
@@ -1359,9 +1443,11 @@ export default function TablePage() {
               </div>
             </div>
           </div>
+        </div>
           
-          {/* 表格内容 */}
-          <div className="flex-1 p-8 overflow-y-auto">
+        {/* 可滚动的表格内容 */}
+        <div className="flex-1 overflow-hidden">
+          <div className="h-full p-8 overflow-y-auto">
             <div className="bg-white rounded-xl shadow-sm overflow-hidden">
               {currentTable === 'items' ? (
               <div className="resizable-table">
