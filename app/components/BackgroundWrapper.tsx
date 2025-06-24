@@ -70,9 +70,7 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
           minHeight: '100vh', 
           display: 'flex', 
           flexDirection: 'column',
-          position: 'relative',
-          transformOrigin: 'right top',
-          willChange: 'transform'
+          position: 'relative'
         }}
       >
         {children}
