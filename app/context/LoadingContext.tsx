@@ -233,14 +233,12 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       }
       
       // 如果是导航到主页，直接导航不需要加载动画
-      setTimeout(() => {
-        router.replace(path);
-        
-        // 执行回调，通知菜单可以收缩
-        if (callback) {
-          setTimeout(callback, 300);
-        }
-      }, 100);
+      router.replace(path);
+      
+      // 执行回调，通知菜单可以收缩
+      if (callback) {
+        setTimeout(callback, 100); // 减少从300ms到100ms
+      }
     } else {
       // 对于非主页（包括数据库页面），启动加载动画并监听完成事件
       console.log('🚀 Starting loading animation for navigation to:', path);
@@ -250,7 +248,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
         console.log('📄 Page component ready, stopping loader and executing callback');
         setLoadingSafely(false);
         if (callback) {
-          setTimeout(callback, 200);
+          callback(); // 立即执行回调，不再延迟
         }
         // 移除监听器
         window.removeEventListener('page-component-ready', handlePageReady);
@@ -263,21 +261,19 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       // 启动加载动画
       setLoadingSafely(true);
       
-      // 延迟导航，确保加载动画有时间显示
+      // 立即导航，不再延迟
+      console.log('🌐 Navigating to:', path);
+      router.replace(path);
+      
+      // 设置一个最大等待时间，防止无限等待
       setTimeout(() => {
-        console.log('🌐 Navigating to:', path);
-        router.replace(path);
-        
-        // 设置一个最大等待时间，防止无限等待
-        setTimeout(() => {
-          console.log('⏰ Max wait time reached, forcing completion');
-          setLoadingSafely(false);
-          window.removeEventListener('page-component-ready', handlePageReady);
-          if (callback) {
-            callback();
-          }
-        }, 3000);
-      }, 100);
+        console.log('⏰ Max wait time reached, forcing completion');
+        setLoadingSafely(false);
+        window.removeEventListener('page-component-ready', handlePageReady);
+        if (callback) {
+          callback();
+        }
+      }, 1500); // 从3000ms减少到1500ms
     }
   };
 

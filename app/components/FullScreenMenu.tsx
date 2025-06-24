@@ -13,6 +13,13 @@ interface FullScreenMenuProps {
   onClose: () => void
 }
 
+interface NavLink {
+  href: string;
+  label: string;
+  img: string;
+  newTab?: boolean;
+}
+
 const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const componentRootRef = useRef<HTMLDivElement>(null);
@@ -102,11 +109,11 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
   }, [isOpen]);
 
   // Define navigation data here
-  const internalLinks = [
+  const internalLinks: NavLink[] = [
     { href: "/", label: "首页", img: "/fullscreen-sidebar/img-1.jpg" },
     { href: "/explore", label: "Database", img: "/fullscreen-sidebar/img-2.jpg" },
     { href: "/contact", label: "联系", img: "/fullscreen-sidebar/img-3.jpg" },
-    { href: "/shiny-button", label: "铭牌", img: "/fullscreen-sidebar/img-4.jpg", newTab: true },
+    { href: "/ring", label: "Ring", img: "/fullscreen-sidebar/img-4.jpg" },
     { href: "/elliptical-carousel", label: "视频轮播", img: "/fullscreen-sidebar/img-1.jpg" },
     { href: "/arc-vision", label: "弧面视野拖动", img: "/fullscreen-sidebar/img-5.jpg" },
   ];

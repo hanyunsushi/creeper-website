@@ -37,6 +37,24 @@ const TeamPage: React.FC = () => {
     // 标记组件已挂载
     mountedRef.current = true;
 
+    // 触发页面组件准备完毕事件
+    const triggerPageReady = () => {
+      if (typeof window !== 'undefined') {
+        console.log('Team页面组件准备完毕，触发事件');
+        const pageReadyEvent = new Event('page-component-ready');
+        window.dispatchEvent(pageReadyEvent);
+      }
+    };
+
+    // 使用requestIdleCallback或setTimeout来确保组件已完全渲染
+    if (typeof window !== 'undefined') {
+      if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(triggerPageReady);
+      } else {
+        setTimeout(triggerPageReady, 100);
+      }
+    }
+
     // 清理函数
     return () => {
       // 标记组件已卸载

@@ -23,156 +23,152 @@ const HorizontalScrollSlider: React.FC = () => {
   useLayoutEffect(() => {
     // 创建一个GSAP上下文，以便在组件卸载时自动清理
     const ctx = gsap.context(() => {
-      let lenis: Lenis;
+      let lenis: Lenis | null = null;
       let scrollTriggerInstance: ScrollTrigger;
       let tickerFunction: (time: number) => void;
       
-      const timeoutId = setTimeout(() => {
-        // 确保先销毁任何可能存在的实例
-        if (lenis) lenis.destroy();
-        ScrollTrigger.getAll().forEach(st => st.kill());
-        
-        // 初始化新的Lenis实例
-        lenis = new Lenis({
-          duration: 1.2,
-          smoothWheel: true,
-          wheelMultiplier: 1,
-          touchMultiplier: 2,
-        });
-        
-        // 设置动画循环
-        const raf = (time: number) => { 
-          lenis.raf(time); 
-          requestAnimationFrame(raf); 
-        };
-        requestAnimationFrame(raf);
+      // 移除延迟初始化，立即执行
+      // 确保先销毁任何可能存在的实例
+      ScrollTrigger.getAll().forEach(st => st.kill());
+      
+      // 初始化新的Lenis实例
+      lenis = new Lenis({
+        duration: 1.2,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+      });
+      
+      // 设置动画循环
+      const raf = (time: number) => { 
+        lenis?.raf(time); 
+        requestAnimationFrame(raf); 
+      };
+      requestAnimationFrame(raf);
 
-        // 连接Lenis和ScrollTrigger
-        lenis.on('scroll', ScrollTrigger.update);
-        
-        // 创建ticker函数并保存引用以便清理
-        tickerFunction = (time: number) => { lenis.raf(time * 1000); };
-        gsap.ticker.add(tickerFunction);
-        gsap.ticker.lagSmoothing(0);
-        
-        // 获取DOM元素
-        const stickySection = componentRef.current?.querySelector('.sticky') as HTMLElement;
-        const slidesContainer = componentRef.current?.querySelector('.slides') as HTMLElement;
-        const slider = componentRef.current?.querySelector('.slider') as HTMLElement;
-        if (!stickySection || !slidesContainer || !slider) return;
-        
-        // 获取所有幻灯片元素
-        const slides = gsap.utils.toArray<HTMLElement>('.slide');
-        
-        const stickyHeight = window.innerWidth <= 768 ? window.innerHeight * 4 : window.innerHeight * 6;
-        const totalMove = slidesContainer.offsetWidth - slider.offsetWidth;
-        const slideWidth = slider.offsetWidth;
-        
-        // 初始化标题位置
-        slides.forEach((slide) => {
-          const title = slide.querySelector(".title h1");
-          gsap.set(title, { y: window.innerWidth <= 768 ? -100 : -200 });
-        });
-        
-        let currentVisibleIndex: number | null = null;
-        
-        // --- 标题动画观察者 ---
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const currentIndex = Array.from(slides).indexOf(entry.target as HTMLElement);
-              const titles = Array.from(slides).map((slide) =>
-                slide.querySelector(".title h1")
-              );
-              
-              const threshold = window.innerWidth <= 768 ? 0.15 : 0.25;
-              
-              if (entry.intersectionRatio >= threshold) {
-                currentVisibleIndex = currentIndex;
-                titles.forEach((title, index) => {
-                  gsap.to(title, {
-                    y: index === currentIndex ? 0 : (window.innerWidth <= 768 ? -100 : -200),
-                    duration: 0.5,
-                    ease: "power2.out",
-                    overwrite: true,
-                  });
+      // 连接Lenis和ScrollTrigger
+      lenis.on('scroll', ScrollTrigger.update);
+      
+      // 创建ticker函数并保存引用以便清理
+      tickerFunction = (time: number) => { lenis?.raf(time * 1000); };
+      gsap.ticker.add(tickerFunction);
+      gsap.ticker.lagSmoothing(0);
+      
+      // 获取DOM元素
+      const stickySection = componentRef.current?.querySelector('.sticky') as HTMLElement;
+      const slidesContainer = componentRef.current?.querySelector('.slides') as HTMLElement;
+      const slider = componentRef.current?.querySelector('.slider') as HTMLElement;
+      if (!stickySection || !slidesContainer || !slider) return;
+      
+      // 获取所有幻灯片元素
+      const slides = gsap.utils.toArray<HTMLElement>('.slide');
+      
+      const stickyHeight = window.innerWidth <= 768 ? window.innerHeight * 4 : window.innerHeight * 6;
+      const totalMove = slidesContainer.offsetWidth - slider.offsetWidth;
+      const slideWidth = slider.offsetWidth;
+      
+      // 初始化标题位置
+      slides.forEach((slide) => {
+        const title = slide.querySelector(".title h1");
+        gsap.set(title, { y: window.innerWidth <= 768 ? -100 : -200 });
+      });
+      
+      let currentVisibleIndex: number | null = null;
+      
+      // --- 标题动画观察者 ---
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const currentIndex = Array.from(slides).indexOf(entry.target as HTMLElement);
+            const titles = Array.from(slides).map((slide) =>
+              slide.querySelector(".title h1")
+            );
+            
+            const threshold = window.innerWidth <= 768 ? 0.15 : 0.25;
+            
+            if (entry.intersectionRatio >= threshold) {
+              currentVisibleIndex = currentIndex;
+              titles.forEach((title, index) => {
+                gsap.to(title, {
+                  y: index === currentIndex ? 0 : (window.innerWidth <= 768 ? -100 : -200),
+                  duration: 0.5,
+                  ease: "power2.out",
+                  overwrite: true,
                 });
-              } else if (
-                entry.intersectionRatio < threshold &&
-                currentVisibleIndex === currentIndex
-              ) {
-                const prevIndex = currentIndex - 1;
-                currentVisibleIndex = prevIndex >= 0 ? prevIndex : null;
-                
-                titles.forEach((title, index) => {
-                  gsap.to(title, {
-                    y: index === prevIndex ? 0 : (window.innerWidth <= 768 ? -100 : -200),
-                    duration: 0.5,
-                    ease: "power2.out",
-                    overwrite: true,
-                  });
+              });
+            } else if (
+              entry.intersectionRatio < threshold &&
+              currentVisibleIndex === currentIndex
+            ) {
+              const prevIndex = currentIndex - 1;
+              currentVisibleIndex = prevIndex >= 0 ? prevIndex : null;
+              
+              titles.forEach((title, index) => {
+                gsap.to(title, {
+                  y: index === prevIndex ? 0 : (window.innerWidth <= 768 ? -100 : -200),
+                  duration: 0.5,
+                  ease: "power2.out",
+                  overwrite: true,
+                });
+              });
+            }
+          });
+        },
+        {
+          root: slider,
+          threshold: [0, 0.15, 0.25],
+        }
+      );
+      
+      slides.forEach((slide) => observer.observe(slide));
+      
+      // --- 主水平滚动动画 ---
+      scrollTriggerInstance = ScrollTrigger.create({
+        trigger: stickySection,
+        start: "top top",
+        end: `+=${stickyHeight}px`,
+        scrub: 1,
+        pin: true,
+        pinSpacing: true,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          const mainMove = progress * totalMove;
+          
+          gsap.set(slidesContainer, {
+            x: -mainMove,
+          });
+          
+          const currentSlide = Math.floor(mainMove / slideWidth);
+          const slideProgress = (mainMove % slideWidth) / slideWidth;
+          
+          slides.forEach((slide, index) => {
+            const image = slide.querySelector("img");
+            if (image) {
+              if (index === currentSlide || index === currentSlide + 1) {
+                const relativeProgress =
+                  index === currentSlide ? slideProgress : slideProgress - 1;
+                const parallaxAmount = relativeProgress * slideWidth * 0.25;
+                gsap.set(image, {
+                  x: parallaxAmount,
+                  scale: 1.35,
+                });
+              } else {
+                gsap.set(image, {
+                  x: 0,
+                  scale: 1.35,
                 });
               }
-            });
-          },
-          {
-            root: slider,
-            threshold: [0, 0.15, 0.25],
-          }
-        );
-        
-        slides.forEach((slide) => observer.observe(slide));
-        
-        // --- 主水平滚动动画 ---
-        scrollTriggerInstance = ScrollTrigger.create({
-          trigger: stickySection,
-          start: "top top",
-          end: `+=${stickyHeight}px`,
-          scrub: 1,
-          pin: true,
-          pinSpacing: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-            const mainMove = progress * totalMove;
-            
-            gsap.set(slidesContainer, {
-              x: -mainMove,
-            });
-            
-            const currentSlide = Math.floor(mainMove / slideWidth);
-            const slideProgress = (mainMove % slideWidth) / slideWidth;
-            
-            slides.forEach((slide, index) => {
-              const image = slide.querySelector("img");
-              if (image) {
-                if (index === currentSlide || index === currentSlide + 1) {
-                  const relativeProgress =
-                    index === currentSlide ? slideProgress : slideProgress - 1;
-                  const parallaxAmount = relativeProgress * slideWidth * 0.25;
-                  gsap.set(image, {
-                    x: parallaxAmount,
-                    scale: 1.35,
-                  });
-                } else {
-                  gsap.set(image, {
-                    x: 0,
-                    scale: 1.35,
-                  });
-                }
-              }
-            });
-          },
-          invalidateOnRefresh: true,
-        });
+            }
+          });
+        },
+        invalidateOnRefresh: true,
+      });
 
-        // 强制刷新ScrollTrigger以确保正确计算尺寸
-        ScrollTrigger.refresh();
-
-      }, 100);
+      // 强制刷新ScrollTrigger以确保正确计算尺寸
+      ScrollTrigger.refresh();
 
       // 返回清理函数
       return () => {
-        clearTimeout(timeoutId);
         if (lenis) lenis.destroy();
         if (tickerFunction) gsap.ticker.remove(tickerFunction);
         if (scrollTriggerInstance) scrollTriggerInstance.kill();
