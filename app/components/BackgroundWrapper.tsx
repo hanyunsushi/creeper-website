@@ -42,7 +42,7 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
 
   return (
     <>
-      {/* 背景层 - 根据路径改变 */}
+      {/* 背景层 - 与主内容同级，互不干扰 */}
       <div 
         className={`fixed inset-0 z-[-1] ${useBackgroundImage ? 'bg-black' : 'bg-transparent'}`}
       >
@@ -57,20 +57,24 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
               objectFit: 'cover', 
               opacity: 0.9,
               filter: `blur(${blurAmount}px)`,
-              transition: 'filter 0.2s ease-out', // 平滑过渡效果
+              transition: 'filter 0.2s ease-out',
             }}
             onError={() => console.error('背景图片加载失败')}
             onLoad={() => console.log('背景图片加载成功')}
           />
         )}
       </div>
+      
+      {/* 主内容层 */}
       <div 
         id="main-content-wrapper" 
         style={{ 
           minHeight: '100vh', 
           display: 'flex', 
           flexDirection: 'column',
-          position: 'relative'
+          position: 'relative',
+          // 确保内容在背景之上，但本身不创建新的堆叠上下文干扰pin
+          zIndex: 1, 
         }}
       >
         {children}

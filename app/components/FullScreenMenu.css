@@ -209,7 +209,7 @@
 }
 
 .fullscreen-menu-content {
-  transform: translateX(-100px) translateY(-100px) scale(1.5) rotate(-15deg);
+  /* transform: translateX(-100px) translateY(-100px) scale(1.5) rotate(-15deg); */
   opacity: 0; /* Changed from 0.25 to 0 */
 }
 

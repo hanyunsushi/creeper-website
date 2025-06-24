@@ -553,56 +553,22 @@ export default function TablePage() {
 
   // 检查用户登录状态
   useEffect(() => {
-    const checkUser = async () => {
-      try {
-        
-        const urlParams = new URLSearchParams(window.location.search)
-        const forceLogout = urlParams.get('logout')
-        
-        if (forceLogout) {
-          await supabase.auth.signOut()
-          preloadAndNavigate('/explore')
-          return
-        }
-        
-        const { data, error } = await supabase.auth.getUser()
-        
-        if (error) {
-          setError('获取用户信息失败')
-          setLoading(false)
-          return
-        }
-        
-        if (!data?.user) {
-          setLoading(false)
-          setError('')
-          preloadAndNavigate('/explore')
-          return
-        }
-        
-        setUser(data.user)
-        
-        // 通知页面组件已经准备完成（LoadingContext会停止加载动画）
-        setTimeout(() => {
-          const pageReadyEvent = new Event('page-component-ready');
-          window.dispatchEvent(pageReadyEvent);
-          console.log('TablePage: 发出页面准备完成事件');
-        }, 100);
-      } catch (err) {
-        setError('检查用户状态出错')
-        setLoading(false)
-        
-        // 即使出错也要通知页面准备完成（LoadingContext会停止加载动画）
-        setTimeout(() => {
-          const pageReadyEvent = new Event('page-component-ready');
-          window.dispatchEvent(pageReadyEvent);
-          console.log('TablePage: 发出页面准备完成事件（错误情况）');
-        }, 100);
+    // onAuthStateChange 提供了一个更健壮的方式来处理用户会话的异步恢复
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      const currentUser = session?.user;
+      setUser(currentUser ?? null);
+
+      // 只有在明确知道会话不存在或已登出时才重定向，以避免竞态条件
+      if ((event === 'INITIAL_SESSION' && !currentUser) || event === 'SIGNED_OUT') {
+        preloadAndNavigate('/explore');
       }
-    }
-    
-    checkUser()
-  }, [router]) // 移除currentTable依赖
+    });
+
+    // 在组件卸载时，取消订阅以防止内存泄漏
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []); // 空依赖数组确保此 effect 仅在组件挂载时运行一次
 
   // 加载年固定支出数据
   const fetchFixedExpenses = async () => {
@@ -1147,29 +1113,30 @@ export default function TablePage() {
     // 禁用页面滚动
     document.body.style.overflow = 'hidden'
     document.body.style.height = '100vh'
-    document.body.style.margin = '0'
-    document.body.style.padding = '0'
-    document.documentElement.style.overflow = 'hidden'
-    document.documentElement.style.height = '100vh'
-    document.documentElement.style.margin = '0'
-    document.documentElement.style.padding = '0'
     
     return () => {
-      document.body.style.overflow = 'unset'
+      document.body.style.overflow = 'auto'
       document.body.style.height = 'auto'
-      document.documentElement.style.overflow = 'unset'
-      document.documentElement.style.height = 'auto'
     }
   }, [])
 
   // Lenis平滑滚动初始化
   useEffect(() => {
-    // 找到可滚动的内容区域
+    let lenis: Lenis | null = null;
+    let rafId: number;
+
+    // 强制清理任何可能存在的旧Lenis实例
+    if ((window as any).currentLenis) {
+      console.log('清理 table 页面中现有的Lenis实例');
+      (window as any).currentLenis.destroy();
+      delete (window as any).currentLenis;
+    }
+    
     const scrollableContainer = document.querySelector('.flex-1.overflow-hidden .h-full.overflow-y-auto') as HTMLElement;
     
     if (!scrollableContainer) return;
 
-    const lenis = new Lenis({
+    lenis = new Lenis({
       wrapper: scrollableContainer,
       content: scrollableContainer.firstElementChild as HTMLElement,
       duration: 1.2,
@@ -1177,16 +1144,29 @@ export default function TablePage() {
       touchMultiplier: 2,
     })
 
-    function raf(time: number) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
-    }
+    // 将新实例保存到全局
+    ;(window as any).currentLenis = lenis;
+    console.log('table 页面创建了新的Lenis实例');
 
-    requestAnimationFrame(raf)
+    const raf = (time: number) => {
+      if (lenis) {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      }
+    }
+    rafId = requestAnimationFrame(raf);
 
     // 清理函数
     return () => {
-      lenis.destroy()
+      console.log('开始清理 table 页面的Lenis');
+      cancelAnimationFrame(rafId);
+      if (lenis) {
+        lenis.destroy();
+      }
+      if ((window as any).currentLenis === lenis) {
+        delete (window as any).currentLenis;
+      }
+      console.log('table 页面的Lenis清理完成');
     }
   }, [])
 
@@ -1234,6 +1214,9 @@ export default function TablePage() {
   // 处理返回主页的转场动画
   const handleGoHome = (e: React.MouseEvent) => {
     e.preventDefault();
+    
+    // 设置导航标记，避免team页面误判为刷新
+    sessionStorage.setItem('team-navigation', 'true');
     
     // 使用转场效果导航到team页面
     transitionRouter.push('/team', {
@@ -1633,7 +1616,7 @@ export default function TablePage() {
                             >
                               {item.is_frozen ? (
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">
-                                  <path d="M8 16a.5.5 0 0 1-.5-.5v-1.293l-.646.647a.5.5 0 0 1-.707-.708L7.5 12.793V8.866l-3.4 1.963-.496 1.85a.5.5 0 1 1-.966-.26l.237-.882-1.12.646a.5.5 0 0 1-.5-.866l1.12-.646-.883-.237a.5.5 0 1 1 .258-.966l1.85.495L7 8 3.6 6.037l-1.85.495a.5.5 0 0 1-.258-.966l.883-.237-1.12-.646a.5.5 0 0 1 .5-.866l1.12.646-.237-.883a.5.5 0 1 1 .966-.258l.495 1.85L7.5 7.134V3.207L6.147 1.854a.5.5 0 1 1 .707-.708l.646.647V.5a.5.5 0 1 1 1 0v1.293l.647-.647a.5.5 0 1 1 .707.708L8.5 3.207v3.927l3.4-1.963.496-1.85a.5.5 0 1 1 .966.26l-.236.882 1.12-.646a.5.5 0 0 1 .5.866l-1.12.646.883.237a.5.5 0 1 1-.26.966l-1.85-.495L9 8l3.4 1.963 1.85-.495a.5.5 0 0 1 .26.966l-.883.237 1.12.646a.5.5 0 0 1-.5.866l-1.12-.646.236.883a.5.5 0 1 1-.966.258l-.495-1.85-3.4-1.963v3.927l1.353 1.353a.5.5 0 0 1-.707.708l-.647-.647V15.5a.5.5 0 0 1-.5.5z"/>
+                                  <path d="M8 16a.5.5 0 0 1-.5-.5v-1.293l-.646.647a.5.5 0 0 1-.707-.708L7.5 12.793V8.866l-3.4 1.963-.496 1.85a.5.5 0 1 1-.966-.26l.237-.882-1.12.646a.5.5 0 0 1-.5-.866l1.12-.646-.883-.237a.5.5 0 1 1 .258-.966l1.85.495L7 8l3.4 1.963l1.85-.495a.5.5 0 0 1 .26.966l-.883.237 1.12.646a.5.5 0 0 1-.5.866l-1.12-.646.237-.883a.5.5 0 1 1 .966-.258l.495 1.85L7.5 7.134V3.207L6.147 1.854a.5.5 0 1 1 .707-.708l.646.647V.5a.5.5 0 1 1 1 0v1.293l.647-.647a.5.5 0 1 1 .707.708L8.5 3.207v3.927l1.353 1.353a.5.5 0 0 1-.707.708l-.647-.647V15.5a.5.5 0 0 1-.5.5z"/>
                                 </svg>
                               ) : (
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="black" viewBox="0 0 16 16">

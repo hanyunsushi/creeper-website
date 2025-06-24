@@ -105,6 +105,9 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
               );
             };
 
+            // 设置导航标记，避免team页面误判为刷新
+            sessionStorage.setItem('team-navigation', 'true');
+            
             router.push("/team", {
               onTransitionReady: slideInOut,
             });
@@ -295,6 +298,9 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
                           );
                         };
 
+                        // 设置导航标记，避免team页面误判为刷新
+                        sessionStorage.setItem('team-navigation', 'true');
+                        
                         router.push("/team", {
                           onTransitionReady: slideInOut,
                         });

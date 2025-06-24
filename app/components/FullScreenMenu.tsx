@@ -40,42 +40,40 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       });
 
       timeline.current
-        .to(mainContent, {
-          rotation: 10,
-          x: 300,
-          y: 450,
-          scale: 1.5,
-          duration: 1.25,
-          ease: 'power4.inOut',
-        }, 0)
         .to(componentRootRef.current, {
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% 175%, 0% 100%)',
-          duration: 1.25,
-          ease: 'power4.inOut',
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', // Full screen reveal
+          duration: 0.8,
+          ease: 'power3.inOut',
         }, 0)
         .to(menuContent, {
+          opacity: 1,
           rotation: 0,
           x: 0,
           y: 0,
           scale: 1,
-          opacity: 1,
-          duration: 1.25,
-          ease: 'power4.inOut',
+          duration: 0.8,
+          ease: 'power3.inOut',
         }, 0)
-        .to(links, {
+        .fromTo(links, {
+          y: '50%',
+          opacity: 0,
+        }, {
           y: '0%',
           opacity: 1,
-          duration: 1,
-          stagger: 0.1,
+          duration: 0.8,
+          stagger: 0.05,
           ease: 'power3.out',
-        }, 0.5)
-        .to(statsElements, {
+        }, 0.2) // Start slightly after menu reveal
+        .fromTo(statsElements, {
+          y: '50%',
+          opacity: 0
+        },{
           y: '0%',
           opacity: 1,
-          duration: 1,
-          stagger: 0.1,
+          duration: 0.8,
+          stagger: 0.05,
           ease: 'power3.out',
-        }, 0.6);
+        }, 0.3); // Start slightly after links
       
       timeline.current.play();
     }
@@ -130,6 +128,11 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
     } else {
       // 如果是导航到主页，直接跳转到团队页面
       const navigatePath = path === '/' ? '/team' : path;
+      
+      // 如果是导航到team页面，设置标记避免误判为刷新
+      if (navigatePath === '/team') {
+        sessionStorage.setItem('team-navigation', 'true');
+      }
       
       // 使用预加载和导航方法
       // 先加载新页面，然后在回调中关闭菜单

@@ -1,126 +1,372 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react";
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import collection from './collection';
 import './styles.css';
 
-export default function ShinyButtonPage() {
-  const cameraWidth = 360;
-  const cameraHeight = 108;
-  const reflectionRef = useRef<HTMLVideoElement>(null);
-  const detailsContainerRef = useRef<HTMLDivElement>(null);
-  const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
-  const [buttonFocus, setButtonFocus] = useState(false);
-  const [buttonPressed, setButtonPressed] = useState(false);
-  const [fingerprints, setFingerprints] = useState<{ x: number; y: number; id: number }[]>([]);
-  const [fpId, setFpId] = useState(0);
+export default function CircleGalleryPage() {
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const galleryContainerRef = useRef<HTMLDivElement>(null);
+  const titleContainerRef = useRef<HTMLDivElement>(null);
 
-  // 管理body的overflow样式
   useEffect(() => {
-    // 进入页面时隐藏滚动条
+    // 注册GSAP插件
+    gsap.registerPlugin(SplitText);
+    
+    // 保存原始overflow样式并设置为hidden
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     
-    // 离开页面时恢复滚动条
+    const gallery = galleryRef.current;
+    const galleryContainer = galleryContainerRef.current;
+    const titleContainer = titleContainerRef.current;
+    
+    if (!gallery || !galleryContainer || !titleContainer) return;
+    
+    const cards: HTMLDivElement[] = [];
+    const transformState: any[] = [];
+    
+    let currentTitle: HTMLElement | null = null;
+    let isPreviewActive = false;
+    let isTransitioning = false;
+    
+    const config = {
+      imageCount: 25,
+      radius: 275,
+      sensitivity: 500,
+      effectFalloff: 250,
+      cardMoveAmount: 50,
+      lerpFactor: 0.15,
+      isMobile: window.innerWidth < 1000,
+    };
+    
+    const parallaxState = {
+      targetX: 0,
+      targetY: 0,
+      targetZ: 0,
+      currentX: 0,
+      currentY: 0,
+      currentZ: 0,
+    };
+    
+    // 创建卡片
+    for (let i = 0; i < config.imageCount; i++) {
+      const angle = (i / config.imageCount) * Math.PI * 2;
+      const x = config.radius * Math.cos(angle);
+      const y = config.radius * Math.sin(angle);
+      const cardIndex = i % 20;
+      
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.index = i.toString();
+      card.dataset.title = collection[cardIndex].title;
+      
+      const img = document.createElement("img");
+      img.src = collection[cardIndex].img;
+      card.appendChild(img);
+      
+      gsap.set(card, {
+        x,
+        y,
+        rotation: (angle * 180) / Math.PI + 90,
+        transformPerspective: 800,
+        transformOrigin: "center center",
+      });
+      
+      gallery.appendChild(card);
+      cards.push(card);
+      transformState.push({
+        currentRotation: 0,
+        targetRotation: 0,
+        currentX: 0,
+        targetX: 0,
+        currentY: 0,
+        targetY: 0,
+        currentScale: 1,
+        targetScale: 1,
+        angle,
+      });
+      
+      card.addEventListener("click", (e) => {
+        if (!isPreviewActive && !isTransitioning) {
+          togglePreview(parseInt(card.dataset.index as string));
+          e.stopPropagation();
+        }
+      });
+    }
+    
+    function togglePreview(index: number) {
+      isPreviewActive = true;
+      isTransitioning = true;
+      
+      const angle = transformState[index].angle;
+      const targetPosition = (Math.PI * 3) / 2;
+      let rotationRadians = targetPosition - angle;
+      
+      if (rotationRadians > Math.PI) rotationRadians -= Math.PI * 2;
+      else if (rotationRadians < -Math.PI) rotationRadians += Math.PI * 2;
+      
+      transformState.forEach((state) => {
+        state.currentRotation = state.targetRotation = 0;
+        state.currentScale = state.targetScale = 1;
+        state.currentX = state.targetX = state.currentY = state.targetY = 0;
+      });
+      
+      gsap.to(gallery, {
+        onStart: () => {
+          cards.forEach((card, i) => {
+            gsap.to(card, {
+              x: config.radius * Math.cos(transformState[i].angle),
+              y: config.radius * Math.sin(transformState[i].angle),
+              rotationY: 0,
+              scale: 1,
+              duration: 1.25,
+              ease: "power4.out",
+            });
+          });
+        },
+        scale: 5,
+        y: 1300,
+        rotation: (rotationRadians * 180) / Math.PI + 360,
+        duration: 2,
+        ease: "power4.inOut",
+        onComplete: () => (isTransitioning = false),
+      });
+      
+      gsap.to(parallaxState, {
+        currentX: 0,
+        currentY: 0,
+        currentZ: 0,
+        duration: 0.5,
+        ease: "power2.out",
+        onUpdate: () => {
+          gsap.set(galleryContainer, {
+            rotateX: parallaxState.currentX,
+            rotateY: parallaxState.currentY,
+            rotation: parallaxState.currentZ,
+            transformOrigin: "center center",
+          });
+        },
+      });
+      
+      const titleText = cards[index].dataset.title;
+      const p = document.createElement("p");
+      p.textContent = titleText || '';
+      titleContainer.appendChild(p);
+      currentTitle = p;
+      
+      const splitText = new SplitText(p, {
+        type: "words",
+        wordsClass: "word",
+      });
+      const words = splitText.words;
+      
+      gsap.set(words, { y: "125%" });
+      gsap.to(words, {
+        y: "0%",
+        duration: 0.75,
+        delay: 1.25,
+        stagger: 0.1,
+        ease: "power4.out",
+      });
+    }
+    
+    function resetGallery() {
+      if (isTransitioning) return;
+      
+      isTransitioning = true;
+      
+      if (currentTitle) {
+        const words = currentTitle.querySelectorAll(".word");
+        gsap.to(words, {
+          y: "-125%",
+          duration: 0.75,
+          delay: 0.5,
+          stagger: 0.1,
+          ease: "power4.out",
+          onComplete: () => {
+            currentTitle?.remove();
+            currentTitle = null;
+          },
+        });
+      }
+      
+      const viewportWidth = window.innerWidth;
+      let galleryScale = 1;
+      
+      if (viewportWidth < 768) {
+        galleryScale = 0.6;
+      } else if (viewportWidth < 1200) {
+        galleryScale = 0.8;
+      }
+      
+      gsap.to(gallery, {
+        scale: galleryScale,
+        y: 0,
+        x: 0,
+        rotation: 0,
+        duration: 2.5,
+        ease: "power4.inOut",
+        onComplete: () => {
+          isPreviewActive = isTransitioning = false;
+          Object.assign(parallaxState, {
+            targetX: 0,
+            targetY: 0,
+            targetZ: 0,
+            currentX: 0,
+            currentY: 0,
+            currentZ: 0,
+          });
+        },
+      });
+    }
+    
+    function handleResize() {
+      const viewportWidth = window.innerWidth;
+      config.isMobile = viewportWidth < 1000;
+      
+      let galleryScale = 1;
+      
+      if (viewportWidth < 768) {
+        galleryScale = 0.6;
+      } else if (viewportWidth < 1200) {
+        galleryScale = 0.8;
+      }
+      
+      gsap.set(gallery, {
+        scale: galleryScale,
+      });
+      
+      if (!isPreviewActive) {
+        parallaxState.targetX = 0;
+        parallaxState.targetY = 0;
+        parallaxState.targetZ = 0;
+        parallaxState.currentX = 0;
+        parallaxState.currentY = 0;
+        parallaxState.currentZ = 0;
+        
+        transformState.forEach((state) => {
+          state.targetRotation = 0;
+          state.currentRotation = 0;
+          state.targetScale = 1;
+          state.currentScale = 1;
+          state.targetX = 0;
+          state.currentX = 0;
+          state.targetY = 0;
+          state.currentY = 0;
+        });
+      }
+    }
+    
+    // 点击事件处理
+    document.addEventListener("click", () => {
+      if (isPreviewActive && !isTransitioning) resetGallery();
+    });
+    
+    // 鼠标移动处理
+    document.addEventListener("mousemove", (e) => {
+      if (isPreviewActive) return;
+      
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const deltaX = mouseX - centerX;
+      const deltaY = mouseY - centerY;
+      
+      parallaxState.targetX = (deltaY / config.sensitivity) * 15;
+      parallaxState.targetY = (deltaX / config.sensitivity) * 15;
+      parallaxState.targetZ = (deltaX / config.sensitivity) * 5;
+      
+      cards.forEach((card, i) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenterX = rect.left + rect.width / 2;
+        const cardCenterY = rect.top + rect.height / 2;
+        
+        const distanceX = mouseX - cardCenterX;
+        const distanceY = mouseY - cardCenterY;
+        const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+        
+        const effect = Math.max(0, 1 - distance / config.effectFalloff);
+        
+        transformState[i].targetRotation = effect * 25 * (distanceY / config.effectFalloff);
+        transformState[i].targetScale = 1 + effect * 0.2;
+        transformState[i].targetX = effect * (distanceX / 10);
+        transformState[i].targetY = effect * (distanceY / 10);
+      });
+    });
+    
+    // 窗口大小变化处理
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    
+    // 动画循环
+    function animate() {
+      // 更新视差状态
+      parallaxState.currentX += (parallaxState.targetX - parallaxState.currentX) * config.lerpFactor;
+      parallaxState.currentY += (parallaxState.targetY - parallaxState.currentY) * config.lerpFactor;
+      parallaxState.currentZ += (parallaxState.targetZ - parallaxState.currentZ) * config.lerpFactor;
+      
+      gsap.set(galleryContainer, {
+        rotateX: parallaxState.currentX,
+        rotateY: parallaxState.currentY,
+        rotation: parallaxState.currentZ,
+        transformOrigin: "center center",
+      });
+      
+      // 更新卡片状态
+      cards.forEach((card, i) => {
+        transformState[i].currentRotation +=
+          (transformState[i].targetRotation - transformState[i].currentRotation) *
+          config.lerpFactor;
+        transformState[i].currentScale +=
+          (transformState[i].targetScale - transformState[i].currentScale) *
+          config.lerpFactor;
+        transformState[i].currentX +=
+          (transformState[i].targetX - transformState[i].currentX) * config.lerpFactor;
+        transformState[i].currentY +=
+          (transformState[i].targetY - transformState[i].currentY) * config.lerpFactor;
+        
+        gsap.set(card, {
+          rotationY: transformState[i].currentRotation,
+          scale: transformState[i].currentScale,
+          x: config.radius * Math.cos(transformState[i].angle) + transformState[i].currentX,
+          y: config.radius * Math.sin(transformState[i].angle) + transformState[i].currentY,
+        });
+      });
+      
+      requestAnimationFrame(animate);
+    }
+    
+    requestAnimationFrame(animate);
+    
+    // 清理函数
     return () => {
       document.body.style.overflow = originalOverflow;
+      document.removeEventListener("click", resetGallery);
+      document.removeEventListener("mousemove", handleResize);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
-
-  useEffect(() => {
-    if (!reflectionRef.current) return;
-    navigator.mediaDevices.getUserMedia({ video: { width: { ideal: cameraWidth }, height: { ideal: cameraHeight }, facingMode: "user" }, audio: false })
-      .then(stream => {
-        if (reflectionRef.current) {
-          reflectionRef.current.srcObject = stream;
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (!detailsContainerRef.current) return;
-    const handleMouseMove = (event: MouseEvent) => {
-      const rect = detailsContainerRef.current!.getBoundingClientRect();
-      setCursorPosition({
-        x: event.clientX - rect.x,
-        y: event.clientY - rect.y,
-      });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  useEffect(() => {
-    if (fingerprints.length === 0) return;
-    const timer = setTimeout(() => {
-      setFingerprints(fps => fps.slice(1));
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [fingerprints]);
-
-  function handlePointerDown(e: React.PointerEvent) {
-    if (!detailsContainerRef.current) return;
-    const rect = detailsContainerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setFingerprints(fps => [...fps, { x, y, id: fpId }]);
-    setFpId(id => id + 1);
-    setButtonPressed(true);
-  }
-  function handlePointerUp() {
-    setButtonPressed(false);
-  }
 
   return (
-    <div className="shiny-bg" style={{ backgroundColor: 'white' }}>
-      <div
-        className={`button-container${buttonPressed ? " pressed" : ""}`}
-        style={{ width: cameraWidth, height: cameraHeight }}
-      >
-        <div
-          className="details-container"
-          ref={detailsContainerRef}
-          style={{ borderRadius: '54px' }}
-        >
-          <div className="hacky-cursor-inner-div">
-            <div
-              className="cursor"
-              style={{
-                transform: `translate(${cursorPosition.x}px, ${cursorPosition.y}px) translate(-50%, -50%)`,
-                opacity: buttonFocus ? 1 : 0,
-              }}
-            />
-          </div>
-          {fingerprints.map(fp => (
-            <div
-              className="fingerprint"
-              key={fp.id}
-              style={{ left: fp.x, top: fp.y }}
-            />
-          ))}
-        </div>
-        <div
-          className={`button${buttonPressed ? " pressed" : ""}`}
-          style={{ borderRadius: '54px' }}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          onMouseEnter={() => setButtonFocus(true)}
-          onMouseLeave={() => setButtonFocus(false)}
-        >
-          <video
-            className="button-reflection"
-            ref={reflectionRef}
-            autoPlay
-            muted
-            playsInline
-            style={{ borderRadius: '54px' }}
-          />
-          <div className="brushed-overlay" />
-          <div className="shadow" />
-          <div className="button-text">Hinaw + Partners</div>
-        </div>
+    <div className="container">
+      <nav>
+        <a href="#">Silhouette Stock</a>
+        <p>Download Assets</p>
+      </nav>
+      
+      <div className="gallery-container" ref={galleryContainerRef}>
+        <div className="gallery" ref={galleryRef}></div>
       </div>
+      <div className="title-container" ref={titleContainerRef}></div>
+      
+      <footer>
+        <p>Experiment 454</p>
+        <p>Made by Codegrid</p>
+      </footer>
     </div>
   );
 } 
