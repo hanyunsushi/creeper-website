@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import TeamSection from '../components/TeamSection';
 import HorizontalScrollSlider from '../components/HorizontalScrollSlider';
+import AnimatedText from '../components/AnimatedText';
 
 const TeamPage: React.FC = () => {
   const router = useRouter();
@@ -79,20 +80,46 @@ const TeamPage: React.FC = () => {
   }, []);
 
   return (
-    <>
+    <div style={{ position: 'relative' }}>
+      {/* 第一部分：AnimatedText */}
+      <div 
+        style={{ 
+          height: '100vh', 
+          position: 'relative',
+          zIndex: 1
+        }}
+      >
+        <AnimatedText 
+          paragraphs={[
+            "Hinaw + Partners是一个充满活力的创意空间，我们的团队由思考敏捷、构建专注的设计师组成。这不仅仅是一个工具平台，更是将大胆创意转化为生动界面的地方，通过色彩、节奏和创意控制来实现。",
+            "我们相信，优秀的设计始于clarity明晰，终于expression表达。这就是为什么Hinaw + Partners致力于简化您的工作流程，同时扩展您的创意触及范围。从最初的概念到最终交付，这是一个让您的想法成形、调色板焕发生机、界面开始展现的空间。"
+          ]}
+          backgroundColor="#141414"
+          height="100vh"
+        />
+      </div>
+      
+      {/* 不再需要空白区域，由AnimatedText组件内部滚动控制 */}
+      
+      {/* 第二部分：TeamSection */}
       <div 
         className="team-page-container"
         style={{
           minHeight: '100vh',
           background: '#fff',
           position: 'relative',
-          padding: '4rem 2rem'
+          padding: '4rem 2rem',
+          zIndex: 1
         }}
       >
         <TeamSection />
       </div>
-      <HorizontalScrollSlider />
-    </>
+      
+      {/* 第三部分：HorizontalScrollSlider */}
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <HorizontalScrollSlider />
+      </div>
+    </div>
   );
 };
 
