@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { Dialog } from '@headlessui/react'
-import Image from 'next/image'
-import { useLoading } from '@/app/context/LoadingContext'
+import CardFlip from '@/app/components/CardFlip'
+import '../components/CardFlipEffect.css'
 
 // 初始化Supabase客户端
 const supabaseUrl = "https://vpdhzusyvcopvgphuzib.supabase.co"
@@ -43,7 +43,6 @@ export default function ExplorePageClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
-  const { preloadAndNavigate } = useLoading()
 
   // 确保组件完全挂载
   useEffect(() => {
@@ -262,6 +261,14 @@ export default function ExplorePageClient() {
     }
   }
 
+  // 处理卡片点击事件
+  const handleCardClick = () => {
+    // 卡片点击后，切换登录/注册状态
+    setIsLogin(!isLogin);
+    setError('');
+    setMessage('');
+  };
+
   // 尝试直接获取当前会话
   useEffect(() => {
     const getSession = async () => {
@@ -297,7 +304,7 @@ export default function ExplorePageClient() {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl px-4">
-        <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg flex overflow-hidden">
+        <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg flex">
           {/* 左侧表单 */}
           <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
             <h1 className="text-3xl font-bold mb-2 text-gray-900">Hinaw + Partners</h1>
@@ -335,38 +342,34 @@ export default function ExplorePageClient() {
               </div>
               <div className="flex justify-between items-center mt-2">
                 <a href="#" className="text-sm text-blue-500 hover:underline" onClick={e => {e.preventDefault(); setShowResetDialog(true); setResetEmail(email); setResetError(''); setResetSuccess('')}}>忘记密码？</a>
-                <button
-                  type="button"
-                  onClick={() => { setIsLogin(!isLogin); setError(''); setMessage(''); }}
-                  className="text-sm text-gray-500 hover:underline bg-transparent border-none outline-none"
-                >
-                  {isLogin ? '没有账号？去注册' : '已有账号？去登录'}
-                </button>
+                <span className="text-sm text-gray-500">
+                  {isLogin ? '没有账号？' : '已有账号？'}
+                  <span className="text-blue-500 ml-1">点击右侧卡片切换</span>
+                </span>
               </div>
-              {error && <p className="text-blue-500 text-sm mt-2">{error}</p>}
-              {message && <p className="text-blue-500 text-sm mt-2">{message}</p>}
+              {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+              {message && <p className="text-green-500 text-sm mt-2">{message}</p>}
             </form>
             <div className="flex items-center my-6">
               <div className="flex-grow h-px bg-gray-200" />
               <span className="mx-4 text-gray-400">或使用以下方式继续</span>
               <div className="flex-grow h-px bg-gray-200" />
             </div>
-            {/* 这里可以放第三方登录按钮 */}
           </div>
-          {/* 右侧背景图片 */}
-          <div className="hidden md:flex w-1/2 bg-gray-100 items-center justify-center relative overflow-hidden">
-            <div className="w-full h-full relative">
-              <Image 
-                src="/images/background.jpg"
-                alt="Background"
-                fill
-                priority
-                quality={100}
-                className="object-cover"
-              />
-            </div>
+          
+          {/* 右侧卡片翻转组件 */}
+          <div className="hidden md:flex w-1/2 relative flex-shrink-0">
+            <CardFlip 
+              frontTitle="点击切换"
+              frontContent={isLogin ? "注册新账户" : "登录已有账户"}
+              backTitle="Hinaw + Partners"
+              backContent={isLogin ? "创建一个新账户，开始使用我们的服务" : "使用您的账户登录，继续您的旅程"}
+              onCardClick={handleCardClick}
+              resetOnClick={true}
+            />
           </div>
         </div>
+
         {showResetDialog && (
           <Dialog open={showResetDialog} onClose={() => setShowResetDialog(false)} className="fixed z-50 inset-0">
             <div className="flex items-center justify-center h-screen px-4">
@@ -375,8 +378,8 @@ export default function ExplorePageClient() {
                 <Dialog.Title className="text-lg font-bold mb-2">重置密码</Dialog.Title>
                 <p className="mb-4 text-gray-600">请输入绑定的邮箱地址，我们会发送重置密码邮件。</p>
                 <input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} className="w-full px-3 py-2 border rounded mb-2" placeholder="邮箱" />
-                {resetError && <p className="text-blue-500 text-sm mb-2">{resetError}</p>}
-                {resetSuccess && <p className="text-blue-500 text-sm mb-2">{resetSuccess}</p>}
+                {resetError && <p className="text-red-500 text-sm mb-2">{resetError}</p>}
+                {resetSuccess && <p className="text-green-500 text-sm mb-2">{resetSuccess}</p>}
                 <div className="flex gap-2 mt-2">
                   <button className="flex-1 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-all duration-200 hover:shadow-lg" onClick={handleResetPassword} disabled={resetLoading}>{resetLoading ? '发送中...' : '发送邮件'}</button>
                   <button className="flex-1 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300" onClick={() => setShowResetDialog(false)}>取消</button>

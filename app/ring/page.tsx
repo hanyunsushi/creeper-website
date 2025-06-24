@@ -142,7 +142,9 @@ export default function CircleGalleryPage() {
         rotation: (rotationRadians * 180) / Math.PI + 360,
         duration: 2,
         ease: "power4.inOut",
-        onComplete: () => (isTransitioning = false),
+        onComplete: () => {
+          isTransitioning = false;
+        },
       });
       
       gsap.to(parallaxState, {
@@ -372,8 +374,8 @@ export default function CircleGalleryPage() {
   return (
     <div className="ring-container">
       <nav>
-        <a href="#">Silhouette Stock</a>
-        <p>Download Assets</p>
+        <div></div>
+        <div></div>
       </nav>
       
       <div className="gallery-container" ref={galleryContainerRef}>
@@ -382,8 +384,8 @@ export default function CircleGalleryPage() {
       <div className="title-container" ref={titleContainerRef}></div>
       
       <footer>
-        <p>Experiment 454</p>
-        <p>Made by Codegrid</p>
+        <div></div>
+        <div></div>
       </footer>
     </div>
   );

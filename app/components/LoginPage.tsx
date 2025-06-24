@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useHeaderVisibility } from '../context/HeaderVisibilityContext';
 import IntroAnimation from './IntroAnimation';
+import AuthCard from './AuthCard';
 
 const LoginPage: React.FC = () => {
   const { setHeaderVisible } = useHeaderVisibility();
@@ -72,14 +73,16 @@ const LoginPage: React.FC = () => {
     setHeaderVisible(true);
   }, [setHeaderVisible]);
 
-
-
   return (
     <div className="login-page-container">
-      <IntroAnimation 
-        onComplete={handleAnimationComplete} 
-        shouldPlayAnimation={shouldPlayAnimation}
-      />
+      {shouldPlayAnimation ? (
+        <IntroAnimation 
+          onComplete={handleAnimationComplete} 
+          shouldPlayAnimation={shouldPlayAnimation}
+        />
+      ) : (
+        <AuthCard onComplete={() => setHeaderVisible(true)} />
+      )}
     </div>
   );
 };
