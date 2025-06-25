@@ -978,11 +978,33 @@ export default function TablePage() {
     }
   }
 
+  // 退出登录转场动画函数
+  const logoutTransition = () => {
+    document.documentElement.animate(
+      [
+        {
+          clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
+        },
+        {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+        },
+      ],
+      {
+        duration: 2000,
+        easing: "cubic-bezier(0.9, 0, 0.1, 1)",
+        pseudoElement: "::view-transition-new(root)",
+      }
+    );
+  };
+
   // 登出
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut()
-      preloadAndNavigate('/explore')
+      // 使用转场效果导航到登录页面
+      transitionRouter.push('/explore', {
+        onTransitionReady: logoutTransition,
+      });
     } catch (err) {
       setError('登出失败')
     }
@@ -1172,40 +1194,18 @@ export default function TablePage() {
 
   // 联系按钮转场动画函数
   const slideInOut = () => {
-    // 动画旧页面淡出和向上移动
     document.documentElement.animate(
       [
         {
-          opacity: 1,
-          transform: "translateY(0)",
-        },
-        {
-          opacity: 0.2,
-          transform: "translateY(-35%)",
-        },
-      ],
-      {
-        duration: 1500,
-        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-        fill: "forwards",
-        pseudoElement: "::view-transition-old(root)",
-      }
-    );
-
-    // 动画新页面从底部滑入
-    document.documentElement.animate(
-      [
-        {
-          clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+          clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
         },
         {
           clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
         },
       ],
       {
-        duration: 1500,
-        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-        fill: "forwards",
+        duration: 2000,
+        easing: "cubic-bezier(0.9, 0, 0.1, 1)",
         pseudoElement: "::view-transition-new(root)",
       }
     );

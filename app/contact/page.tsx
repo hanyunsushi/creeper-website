@@ -36,6 +36,8 @@ const FixedSizeContainer = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  cursor: default !important;
 `;
 
 // 创建一个缩放容器
@@ -54,6 +56,12 @@ export default function ContactPage() {
 
   // 页面加载完成后发出准备完成事件
   useEffect(() => {
+    // 重置可能被其他页面影响的全局样式
+    document.body.style.cursor = '';
+    document.body.style.backgroundColor = '';
+    document.documentElement.style.backgroundColor = '';
+    document.body.classList.remove('arc-vision-dragging');
+    
     // 确保页面已加载完成
     if (document.readyState === 'complete') {
       console.log('Contact page loaded - sending ready event');

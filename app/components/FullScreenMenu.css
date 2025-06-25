@@ -57,7 +57,9 @@
   position: fixed;
   width: 100vw;
   height: 100vh; /* Use vh instead of svh for better compatibility */
-  background-color: #0f0f0f;
+  background-color: rgba(0, 0, 0, 0.85); /* 高透明度黑色背景 */
+  backdrop-filter: blur(12px) saturate(120%); /* 磨砂效果 */
+  -webkit-backdrop-filter: blur(12px) saturate(120%); /* Safari兼容性 */
   z-index: 200; /* High z-index */
   top: 0;
   left: 0;

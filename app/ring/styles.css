@@ -5,11 +5,29 @@
   box-sizing: border-box;
 }
 
+/* 确保ring页面占满整个屏幕，消除白条 */
+body:has(.ring-container) {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+html:has(.ring-container) {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
 .ring-container {
   background-color: #e3e3db;
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100vw;
-  height: 100svh;
+  height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
 }
 
@@ -52,9 +70,12 @@
 }
 
 .container {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100vw;
-  height: 100svh;
+  height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
 }
 

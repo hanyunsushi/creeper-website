@@ -60,58 +60,76 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
       setTimeout(() => {
         onComplete();
         // 添加点击事件到hero图片
+        console.log('开始添加hero图片点击事件（无动画版本）');
         const heroImg = document.querySelector('.hero-img') as HTMLElement;
         if (heroImg) {
+          console.log('找到hero图片元素，添加点击事件（无动画版本）');
           heroImg.style.cursor = 'pointer';
-          heroImg.addEventListener('click', () => {
-            // 使用View Transitions跳转到团队页面
-            const slideInOut = () => {
-              // 动画旧页面淡出和向上移动
-              document.documentElement.animate(
-                [
-                  {
-                    opacity: 1,
-                    transform: "translateY(0)",
-                  },
-                  {
-                    opacity: 0.2,
-                    transform: "translateY(-35%)",
-                  },
-                ],
-                {
-                  duration: 1500,
-                  easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-                  fill: "forwards",
-                  pseudoElement: "::view-transition-old(root)",
-                }
-              );
+          heroImg.style.pointerEvents = 'auto';
+          
+                     const handleHeroClick = (e: Event) => {
+             e.preventDefault();
+             e.stopPropagation();
+             console.log('HERO图片被点击（无动画版本）！准备跳转到team页面');
+             
+             // 设置导航标记
+             sessionStorage.setItem('team-navigation', 'true');
+             console.log('已设置team-navigation标记（无动画版本）:', sessionStorage.getItem('team-navigation'));
+             
+             // 使用View Transitions跳转到团队页面
+             const slideInOut = () => {
+               // 动画旧页面淡出和向上移动
+               document.documentElement.animate(
+                 [
+                   {
+                     opacity: 1,
+                     transform: "translateY(0)",
+                   },
+                   {
+                     opacity: 0.2,
+                     transform: "translateY(-35%)",
+                   },
+                 ],
+                 {
+                   duration: 1500,
+                   easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                   fill: "forwards",
+                   pseudoElement: "::view-transition-old(root)",
+                 }
+               );
 
-              // 动画新页面从底部滑入
-              document.documentElement.animate(
-                [
-                  {
-                    clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
-                  },
-                  {
-                    clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
-                  },
-                ],
-                {
-                  duration: 1500,
-                  easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-                  fill: "forwards",
-                  pseudoElement: "::view-transition-new(root)",
-                }
-              );
-            };
-
-            // 设置导航标记，避免team页面误判为刷新
-            sessionStorage.setItem('team-navigation', 'true');
-            
-            router.push("/team", {
-              onTransitionReady: slideInOut,
-            });
-          });
+               // 动画新页面从底部滑入
+               document.documentElement.animate(
+                 [
+                   {
+                     clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+                   },
+                   {
+                     clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+                   },
+                 ],
+                 {
+                   duration: 1500,
+                   easing: "cubic-bezier(0.87, 0, 0.13, 1)",
+                   fill: "forwards",
+                   pseudoElement: "::view-transition-new(root)",
+                 }
+               );
+             };
+             
+             router.push("/team", {
+               onTransitionReady: slideInOut,
+             });
+           };
+          
+          // 移除之前的事件监听器
+          heroImg.removeEventListener('click', handleHeroClick);
+          // 添加新的事件监听器
+          heroImg.addEventListener('click', handleHeroClick);
+          
+          console.log('hero图片点击事件绑定完成（无动画版本）');
+        } else {
+          console.log('未找到hero图片元素（无动画版本）');
         }
       }, 100);
       return;
@@ -253,58 +271,54 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
                   setTimeout(() => {
                     onComplete();
                     // 添加点击事件到hero图片，跳转到团队页面
+                    console.log('开始添加hero图片点击事件');
                     const heroImg = document.querySelector('.hero-img') as HTMLElement;
                     if (heroImg) {
+                      console.log('找到hero图片元素，添加点击事件');
                       heroImg.style.cursor = 'pointer';
-                      heroImg.addEventListener('click', () => {
-                        // 使用View Transitions跳转到团队页面
-                        const slideInOut = () => {
-                          // 动画旧页面淡出和向上移动
-                          document.documentElement.animate(
-                            [
-                              {
-                                opacity: 1,
-                                transform: "translateY(0)",
-                              },
-                              {
-                                opacity: 0.2,
-                                transform: "translateY(-35%)",
-                              },
-                            ],
-                            {
-                              duration: 1500,
-                              easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-                              fill: "forwards",
-                              pseudoElement: "::view-transition-old(root)",
-                            }
-                          );
-
-                          // 动画新页面从底部滑入
-                          document.documentElement.animate(
-                            [
-                              {
-                                clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
-                              },
-                              {
-                                clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
-                              },
-                            ],
-                            {
-                              duration: 1500,
-                              easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-                              fill: "forwards",
-                              pseudoElement: "::view-transition-new(root)",
-                            }
-                          );
-                        };
-
-                        // 设置导航标记，避免team页面误判为刷新
-                        sessionStorage.setItem('team-navigation', 'true');
-                        
-                        router.push("/team", {
-                          onTransitionReady: slideInOut,
-                        });
-                      });
+                      heroImg.style.pointerEvents = 'auto';
+                      
+                                             const handleHeroClick = (e: Event) => {
+                         e.preventDefault();
+                         e.stopPropagation();
+                         console.log('HERO图片被点击！准备跳转到team页面');
+                         
+                         // 设置导航标记
+                         sessionStorage.setItem('team-navigation', 'true');
+                         console.log('已设置team-navigation标记:', sessionStorage.getItem('team-navigation'));
+                         
+                         // 使用View Transitions跳转到团队页面
+                         const slideInOut = () => {
+                           document.documentElement.animate(
+                             [
+                               {
+                                 clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
+                               },
+                               {
+                                 clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+                               },
+                             ],
+                             {
+                               duration: 2000,
+                               easing: "cubic-bezier(0.9, 0, 0.1, 1)",
+                               pseudoElement: "::view-transition-new(root)",
+                             }
+                           );
+                         };
+                         
+                         router.push("/team", {
+                           onTransitionReady: slideInOut,
+                         });
+                       };
+                      
+                      // 移除之前的事件监听器
+                      heroImg.removeEventListener('click', handleHeroClick);
+                      // 添加新的事件监听器
+                      heroImg.addEventListener('click', handleHeroClick);
+                      
+                      console.log('hero图片点击事件绑定完成');
+                    } else {
+                      console.log('未找到hero图片元素');
                     }
                   }, 500); // 延迟一点时间，确保动画完全完成
                 }

@@ -1,39 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap");
 
-.animated-text-section {
+.animated-text-container {
   position: relative;
   width: 100%;
   height: 100vh;
   overflow: hidden;
   z-index: 1;
-  background-color: #141414; /* Moved from component */
+  background-color: #141414;
 }
 
-.animated-text-scroll-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow-y: scroll; /* 明确使用scroll而不是auto */
-  overflow-x: hidden;
-  scrollbar-width: none; /* Firefox */
-  -webkit-overflow-scrolling: touch; /* 平滑滚动在iOS上 */
-}
-
-/* 隐藏滚动条 */
-.animated-text-scroll-container::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
-}
-
-.scroll-content-wrapper {
-  /* 内容包装器需要足够高才能滚动 */
-  min-height: 300vh;
-  position: relative;
-  width: 100%;
-}
-
-.animated-text-section .copy-container {
+.animated-text-container .copy-container {
   width: 100%;
   min-height: 100vh;
   display: flex;
@@ -45,7 +21,7 @@
   padding: 2em;
 }
 
-.animated-text-section .copy-container h1 {
+.animated-text-container .copy-container h1 {
   width: 70%;
   font-size: 5rem;
   font-weight: 900;
@@ -53,11 +29,11 @@
   margin-bottom: 2rem;
 }
 
-.animated-text-section .anime-text {
+.animated-text-container .anime-text {
   width: 60%;
 }
 
-.animated-text-section .anime-text p {
+.animated-text-container .anime-text p {
   color: #fff;
   text-align: center;
   margin-bottom: 2rem;
@@ -66,7 +42,7 @@
   line-height: 1.5;
 }
 
-.animated-text-section .anime-text .word {
+.animated-text-container .anime-text .word {
   display: inline-block;
   position: relative;
   margin-right: 0.2rem;
@@ -75,29 +51,18 @@
   border-radius: 2rem;
   will-change: background-color, opacity;
   opacity: 0;
-  transition: opacity 0.3s ease, background-color 0.3s ease;
 }
 
-.animated-text-section .anime-text .word.visible {
-  opacity: 1;
-  background-color: rgba(60, 60, 60, 0);
-}
-
-.animated-text-section .anime-text .word.keyword-wrapper {
+.animated-text-container .anime-text .word.keyword-wrapper {
   margin: 0 0.4rem 0.2rem 0.2rem;
 }
 
-.animated-text-section .anime-text .word span {
+.animated-text-container .anime-text .word span {
   position: relative;
   opacity: 0;
-  transition: opacity 0.3s ease;
 }
 
-.animated-text-section .anime-text .word.visible span {
-  opacity: 1;
-}
-
-.animated-text-section .anime-text .word span.keyword {
+.animated-text-container .anime-text .word span.keyword {
   border-radius: 2rem;
   display: inline-block;
   width: 100%;
@@ -106,7 +71,7 @@
   color: #141414;
 }
 
-.animated-text-section .anime-text .word span.keyword::before {
+.animated-text-container .anime-text .word span.keyword::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -117,34 +82,65 @@
   background-color: #fff;
   border-radius: 2rem;
   z-index: -1;
-  opacity: 0;
-  transition: opacity 0.3s ease;
 }
 
-.animated-text-section .anime-text .word.visible span.keyword::before {
-  opacity: 1;
-}
-
-.animated-text-section .anime-text .word span.keyword.vibrant::before,
-.animated-text-section .anime-text .word span.keyword.shape::before,
-.animated-text-section .anime-text .word span.keyword.interactive::before {
+.animated-text-container .anime-text .word span.keyword.vibrant::before,
+.animated-text-container .anime-text .word span.keyword.shape::before,
+.animated-text-container .anime-text .word span.keyword.interactive::before {
   background-color: #7a78ff;
 }
 
-.animated-text-section .anime-text .word span.keyword.living::before,
-.animated-text-section .anime-text .word span.keyword.expression::before,
-.animated-text-section .anime-text .word span.keyword.storytelling::before {
+.animated-text-container .anime-text .word span.keyword.living::before,
+.animated-text-container .anime-text .word span.keyword.expression::before,
+.animated-text-container .anime-text .word span.keyword.storytelling::before {
   background-color: #fe6d38;
 }
 
-.animated-text-section .anime-text .word span.keyword.clarity::before,
-.animated-text-section .anime-text .word span.keyword.intuitive::before,
-.animated-text-section .anime-text .word span.keyword.vision::before {
-  background-color: #c6fe69;
+.animated-text-container .anime-text .word span.keyword.clarity::before,
+.animated-text-container .anime-text .word span.keyword.intuitive::before,
+.animated-text-container .anime-text .word span.keyword.vision::before,
+.animated-text-container .anime-text .word span.keyword.明晰::before,
+.animated-text-container .anime-text .word span.keyword.表达::before {
+    background-color: #c6fe69;
 }
 
-/* 滚动提示 */
+/* 滚动指示器样式 */
 .scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+  opacity: 0.8;
+  z-index: 10;
+}
+
+.scroll-indicator span {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  font-weight: 400;
+}
+
+.scroll-progress {
+  width: 200px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  background-color: #fff;
+  border-radius: 2px;
+  transition: width 0.1s ease-out;
+}
+
+/* 激活提示样式 */
+.scroll-hint {
   position: absolute;
   bottom: 2rem;
   left: 50%;
@@ -155,6 +151,13 @@
   color: #fff;
   opacity: 0.7;
   animation: fadeInOut 2s infinite;
+  z-index: 10;
+}
+
+.scroll-hint span {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  font-weight: 400;
 }
 
 .scroll-arrow {
@@ -172,26 +175,26 @@
 }
 
 @media (max-width: 1000px) {
-  .animated-text-section .copy-container h1 {
+  .animated-text-container .copy-container h1 {
     width: 90%;
     font-size: 2rem;
   }
 
-  .animated-text-section .anime-text {
+  .animated-text-container .anime-text {
     width: 90%;
   }
 
-  .animated-text-section .anime-text p {
+  .animated-text-container .anime-text p {
     font-size: 1.25rem;
   }
 
-  .animated-text-section .anime-text .word {
+  .animated-text-container .anime-text .word {
     margin-right: 0.1rem;
     margin-bottom: 0.15rem;
     padding: 0.1rem 0.2rem;
   }
 
-  .animated-text-section .anime-text .word.keyword-wrapper {
+  .animated-text-container .anime-text .word.keyword-wrapper {
     margin: 0 0.2rem 0.1rem 0.1rem;
   }
 } 

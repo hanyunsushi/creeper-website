@@ -23,6 +23,7 @@ const ArcVisionGallery: React.FC = () => {
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const planeRef = useRef<THREE.Mesh | null>(null);
   const animationIdRef = useRef<number | null>(null);
+  const styleElementRef = useRef<HTMLStyleElement | null>(null);
 
   // State variables
   const isDraggingRef = useRef(false);
@@ -35,6 +36,50 @@ const ArcVisionGallery: React.FC = () => {
   const zoomLevelRef = useRef(1.0);
   const targetZoomRef = useRef(1.0);
   const textTexturesRef = useRef<THREE.CanvasTexture[]>([]);
+  
+  // 图片展开状态
+  const [expandedImage, setExpandedImage] = React.useState<{
+    image: string;
+    title: string;
+    year: number;
+  } | null>(null);
+
+  // 添加样式到head
+  const addStyles = () => {
+    if (styleElementRef.current) return; // 避免重复添加
+    
+    const style = document.createElement('style');
+    style.id = 'arc-vision-styles';
+    style.textContent = `
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      .arc-vision-dragging {
+        cursor: grabbing !important;
+        user-select: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+    styleElementRef.current = style;
+  };
+
+  // 移除样式
+  const removeStyles = () => {
+    if (styleElementRef.current) {
+      document.head.removeChild(styleElementRef.current);
+      styleElementRef.current = null;
+    }
+    // 额外清理可能存在的同名样式
+    const existingStyle = document.getElementById('arc-vision-styles');
+    if (existingStyle) {
+      existingStyle.remove();
+    }
+  };
 
   const rgbaToArray = (rgba: string): number[] => {
     const match = rgba.match(/rgba?\(([^)]+)\)/);
@@ -120,10 +165,22 @@ const ArcVisionGallery: React.FC = () => {
     let loadedCount = 0;
 
     return new Promise((resolve) => {
-      projects.forEach((project) => {
-        const texture = textureLoader.load(project.image, () => {
-          if (++loadedCount === projects.length) resolve(imageTextures);
-        });
+      // 确保按顺序加载图片并创建纹理
+      projects.forEach((project, index) => {
+        console.log(`加载图片 ${index}: ${project.title} - ${project.image}`);
+        
+        const texture = textureLoader.load(
+          project.image, 
+          () => {
+            console.log(`图片 ${index} 加载完成: ${project.title}`);
+            if (++loadedCount === projects.length) {
+              console.log("所有图片加载完成");
+              resolve(imageTextures);
+            }
+          },
+          undefined, // onProgress 回调
+          (err) => console.error(`图片 ${index} 加载失败:`, err) // onError 回调
+        );
 
         Object.assign(texture, {
           wrapS: THREE.ClampToEdgeWrapping,
@@ -132,8 +189,9 @@ const ArcVisionGallery: React.FC = () => {
           magFilter: THREE.LinearFilter,
         });
 
-        imageTextures.push(texture);
-        textTexturesRef.current.push(createTextTexture(project.title, project.year));
+        // 确保按顺序添加到数组中
+        imageTextures[index] = texture;
+        textTexturesRef.current[index] = createTextTexture(project.title, project.year);
       });
     });
   };
@@ -155,7 +213,7 @@ const ArcVisionGallery: React.FC = () => {
     isDraggingRef.current = true;
     isClickRef.current = true;
     clickStartTimeRef.current = Date.now();
-    document.body.classList.add("dragging");
+    document.body.classList.add("arc-vision-dragging");
     previousMouseRef.current.x = x;
     previousMouseRef.current.y = y;
     setTimeout(() => isDraggingRef.current && (targetZoomRef.current = config.zoomLevel), 150);
@@ -194,7 +252,7 @@ const ArcVisionGallery: React.FC = () => {
 
   const onPointerUp = (event: MouseEvent | TouchEvent) => {
     isDraggingRef.current = false;
-    document.body.classList.remove("dragging");
+    document.body.classList.remove("arc-vision-dragging");
     targetZoomRef.current = 1.0;
 
     if (isClickRef.current && Date.now() - clickStartTimeRef.current < 200) {
@@ -214,13 +272,34 @@ const ArcVisionGallery: React.FC = () => {
           offsetRef.current.x;
         let worldY = screenY * distortion * zoomLevelRef.current + offsetRef.current.y;
 
+        // 检查点击是否在右上角区域（屏幕的右上角1/6区域）
+        const isInTopRightCorner = 
+          screenX > 0.5 && screenY > 0.5;  // 右上角区域
+
+        // 如果点击在右上角区域，不触发展开
+        if (isInTopRightCorner) {
+          console.log("点击在右上角区域，不触发展开");
+          return;
+        }
+
         const cellX = Math.floor(worldX / config.cellSize);
         const cellY = Math.floor(worldY / config.cellSize);
-        const texIndex = Math.floor((cellX + cellY * 3.0) % projects.length);
-        const actualIndex = texIndex < 0 ? projects.length + texIndex : texIndex;
+        
+        // 修正索引计算，确保正确获取图片
+        // 使用绝对值确保索引总是正数，然后取模
+        const rowColIndex = Math.abs(cellX) + Math.abs(cellY) * 5; // 使用5作为每行的图片数
+        const texIndex = rowColIndex % projects.length;
+        
+        console.log("点击位置计算:", { worldX, worldY, cellX, cellY, rowColIndex, texIndex });
 
-        if (projects[actualIndex]?.href) {
-          window.location.href = projects[actualIndex].href;
+        // 展开对应的图片而不是跳转
+        if (projects[texIndex]) {
+          console.log("展开图片:", texIndex, projects[texIndex].title);
+          setExpandedImage({
+            image: projects[texIndex].image,
+            title: projects[texIndex].title,
+            year: projects[texIndex].year
+          });
         }
       }
     }
@@ -238,6 +317,15 @@ const ArcVisionGallery: React.FC = () => {
     }
   };
 
+  // 为了能正确移除事件监听器，需要保存函数引用
+  const contextMenuHandler = (e: Event) => e.preventDefault();
+  const canvasMouseLeaveHandler = () => {
+    mousePositionRef.current.x = mousePositionRef.current.y = -1;
+    if (planeRef.current?.material && 'uniforms' in planeRef.current.material) {
+      (planeRef.current.material as THREE.ShaderMaterial).uniforms.uMousePos.value.set(-1, -1);
+    }
+  };
+
   const setupEventListeners = () => {
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("mousemove", onPointerMove);
@@ -250,16 +338,11 @@ const ArcVisionGallery: React.FC = () => {
     document.addEventListener("touchend", onPointerUp, passiveOpts);
 
     window.addEventListener("resize", onWindowResize);
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener("contextmenu", contextMenuHandler);
 
     if (rendererRef.current) {
       rendererRef.current.domElement.addEventListener("mousemove", updateMousePosition);
-      rendererRef.current.domElement.addEventListener("mouseleave", () => {
-        mousePositionRef.current.x = mousePositionRef.current.y = -1;
-        if (planeRef.current?.material && 'uniforms' in planeRef.current.material) {
-          (planeRef.current.material as THREE.ShaderMaterial).uniforms.uMousePos.value.set(-1, -1);
-        }
-      });
+      rendererRef.current.domElement.addEventListener("mouseleave", canvasMouseLeaveHandler);
     }
   };
 
@@ -292,16 +375,28 @@ const ArcVisionGallery: React.FC = () => {
     cameraRef.current = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
     cameraRef.current.position.z = 1;
 
-    rendererRef.current = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    rendererRef.current = new THREE.WebGLRenderer({ 
+      antialias: true, 
+      alpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: "high-performance"
+    });
     rendererRef.current.setSize(width, height);
-    rendererRef.current.setPixelRatio(window.devicePixelRatio);
+    rendererRef.current.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 限制像素比，提高性能
 
     const bgColor = rgbaToArray(config.backgroundColor);
     rendererRef.current.setClearColor(
       new THREE.Color(bgColor[0], bgColor[1], bgColor[2]),
       bgColor[3]
     );
-    containerRef.current.appendChild(rendererRef.current.domElement);
+    
+    // 确保canvas样式不会影响其他元素
+    const canvas = rendererRef.current.domElement;
+    canvas.style.display = 'block';
+    canvas.style.outline = 'none';
+    canvas.style.border = 'none';
+    
+    containerRef.current.appendChild(canvas);
 
     try {
       const imageTextures = await loadTextures();
@@ -348,6 +443,29 @@ const ArcVisionGallery: React.FC = () => {
   };
 
   useEffect(() => {
+    // 添加样式
+    addStyles();
+    
+    // 页面可见性变化处理
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        // 页面隐藏时暂停动画
+        if (animationIdRef.current) {
+          cancelAnimationFrame(animationIdRef.current);
+          animationIdRef.current = null;
+        }
+      } else {
+        // 页面显示时恢复动画
+        if (!animationIdRef.current && rendererRef.current) {
+          animate();
+        }
+        // 确保样式仍然存在
+        addStyles();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
     // 延迟初始化，确保容器尺寸正确
     const initTimer = setTimeout(() => {
       init();
@@ -370,45 +488,235 @@ const ArcVisionGallery: React.FC = () => {
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onPointerUp);
       window.removeEventListener("resize", onWindowResize);
+      document.removeEventListener("contextmenu", contextMenuHandler);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
 
+      // 清理Three.js资源
       if (rendererRef.current) {
+        // 移除canvas上的事件监听器
+        rendererRef.current.domElement.removeEventListener("mousemove", updateMousePosition);
+        rendererRef.current.domElement.removeEventListener("mouseleave", canvasMouseLeaveHandler);
+        
+        // 清理WebGL上下文
         rendererRef.current.dispose();
+        rendererRef.current.forceContextLoss();
+        
+        // 移除DOM元素
+        if (containerRef.current && rendererRef.current.domElement.parentNode) {
+          containerRef.current.removeChild(rendererRef.current.domElement);
+        }
       }
 
-      document.body.classList.remove("dragging");
+      // 清理场景中的所有对象
+      if (sceneRef.current) {
+        sceneRef.current.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            if (object.geometry) object.geometry.dispose();
+            if (object.material) {
+              if (Array.isArray(object.material)) {
+                object.material.forEach(material => {
+                  if (material.map) material.map.dispose();
+                  material.dispose();
+                });
+              } else {
+                if (object.material.map) object.material.map.dispose();
+                object.material.dispose();
+              }
+            }
+          }
+        });
+        sceneRef.current.clear();
+      }
+
+      // 清理纹理
+      textTexturesRef.current.forEach(texture => {
+        if (texture) texture.dispose();
+      });
+      textTexturesRef.current = [];
+
+      // 清理所有样式和类名
+      document.body.classList.remove("arc-vision-dragging");
+      document.body.style.cursor = ''; // 重置光标样式
+      document.body.style.backgroundColor = ''; // 重置背景色
+      document.documentElement.style.backgroundColor = ''; // 重置html背景色
+      
+      // 重置容器的样式
+      if (containerRef.current) {
+        containerRef.current.style.cursor = '';
+      }
+      
+      removeStyles();
+
+      // 重置所有引用
+      sceneRef.current = null;
+      cameraRef.current = null;
+      rendererRef.current = null;
+      planeRef.current = null;
+      animationIdRef.current = null;
     };
   }, []);
 
   return (
-    <section 
-      ref={containerRef}
-      id="gallery"
-      style={{
-        position: 'relative',
-        width: '100vw',
-        height: '100svh',
-        cursor: 'grab'
-      }}
-    >
-      <div 
-        className="vignette-overlay"
+    <>
+      <section 
+        ref={containerRef}
+        id="gallery"
         style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          background: `radial-gradient(
-            ellipse at center,
-            transparent 50%,
-            rgba(0, 0, 0, 0.1) 70%,
-            rgba(0, 0, 0, 0.75) 90%,
-            rgba(0, 0, 0, 1) 100%
-          )`
+          position: 'relative',
+          width: '100vw',
+          height: '100svh',
+          cursor: 'grab',
+          backgroundColor: 'black', // 明确设置容器背景色
+          overflow: 'hidden'
         }}
-      />
-    </section>
+      >
+        <div 
+          className="vignette-overlay"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            background: `radial-gradient(
+              ellipse at center,
+              transparent 50%,
+              rgba(0, 0, 0, 0.1) 70%,
+              rgba(0, 0, 0, 0.75) 90%,
+              rgba(0, 0, 0, 1) 100%
+            )`
+          }}
+        />
+      </section>
+      
+      {/* 图片展开模态框 */}
+      {expandedImage && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0, 0, 0, 0.95)',
+            zIndex: 9999,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            cursor: 'pointer',
+            backdropFilter: 'blur(5px)',
+            animation: 'fadeIn 0.3s ease-out'
+          }}
+          onClick={() => setExpandedImage(null)}
+        >
+          <div
+            style={{
+              position: 'relative',
+              maxWidth: '90vw',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '20px',
+              animation: 'scaleIn 0.3s ease-out'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                maxWidth: '80vw',
+                maxHeight: '70vh',
+                overflow: 'hidden',
+                borderRadius: '8px',
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)'
+              }}
+            >
+              <img
+                key={expandedImage.image} // 添加key确保图片更新
+                src={expandedImage.image}
+                alt={expandedImage.title}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block'
+                }}
+                onError={(e) => {
+                  console.error('图片加载失败:', expandedImage.image);
+                  (e.target as HTMLImageElement).src = '/placeholder-logo.svg'; // 加载失败时显示占位图
+                }}
+              />
+            </div>
+            <div
+              style={{
+                textAlign: 'center',
+                color: 'white',
+                fontFamily: 'IBM Plex Mono, monospace',
+                width: '100%'
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '24px',
+                  fontWeight: 'bold',
+                  margin: '0 0 8px 0',
+                  letterSpacing: '0.5px'
+                }}
+              >
+                {expandedImage.title.toUpperCase()}
+              </h2>
+              <p
+                style={{
+                  fontSize: '16px',
+                  margin: 0,
+                  opacity: 0.8
+                }}
+              >
+                {expandedImage.year}
+              </p>
+            </div>
+            <button
+              onClick={() => setExpandedImage(null)}
+              style={{
+                position: 'absolute',
+                top: '-20px',
+                right: '-20px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                border: 'none',
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                color: 'white',
+                fontSize: '24px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backdropFilter: 'blur(10px)',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.3)',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseOver={(e) => {
+                (e.target as HTMLButtonElement).style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
+                (e.target as HTMLButtonElement).style.transform = 'scale(1.1)';
+              }}
+              onMouseOut={(e) => {
+                (e.target as HTMLButtonElement).style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+                (e.target as HTMLButtonElement).style.transform = 'scale(1)';
+              }}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+      
+
+    </>
   );
 };
 

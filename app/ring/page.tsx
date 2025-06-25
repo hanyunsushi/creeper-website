@@ -15,9 +15,25 @@ export default function CircleGalleryPage() {
     // 注册GSAP插件
     gsap.registerPlugin(SplitText);
     
-    // 保存原始overflow样式并设置为hidden
-    const originalOverflow = document.body.style.overflow;
+    // 保存原始样式
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalBodyMargin = document.body.style.margin;
+    const originalBodyPadding = document.body.style.padding;
+    const originalBodyHeight = document.body.style.height;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalHtmlMargin = document.documentElement.style.margin;
+    const originalHtmlPadding = document.documentElement.style.padding;
+    const originalHtmlHeight = document.documentElement.style.height;
+    
+    // 设置样式以消除白条
     document.body.style.overflow = 'hidden';
+    document.body.style.margin = '0';
+    document.body.style.padding = '0';
+    document.body.style.height = '100vh';
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.margin = '0';
+    document.documentElement.style.padding = '0';
+    document.documentElement.style.height = '100vh';
     
     const gallery = galleryRef.current;
     const galleryContainer = galleryContainerRef.current;
@@ -364,7 +380,16 @@ export default function CircleGalleryPage() {
     
     // 清理函数
     return () => {
-      document.body.style.overflow = originalOverflow;
+      // 恢复原始样式
+      document.body.style.overflow = originalBodyOverflow;
+      document.body.style.margin = originalBodyMargin;
+      document.body.style.padding = originalBodyPadding;
+      document.body.style.height = originalBodyHeight;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.documentElement.style.margin = originalHtmlMargin;
+      document.documentElement.style.padding = originalHtmlPadding;
+      document.documentElement.style.height = originalHtmlHeight;
+      
       document.removeEventListener("click", handleClick);
       document.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);

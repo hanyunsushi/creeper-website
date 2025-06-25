@@ -97,18 +97,17 @@ export default function ExplorePageClient() {
         }
         
         if (data?.user) {
-          // 如果用户已登录，自动填充邮箱和密码
-          console.log("发现登录用户，用户ID:", data.user.id);
-          console.log("用户已登录，自动填充表单...");
-          setEmail(data.user.email || '');
-          // 设置一个常用密码或从localStorage获取
-          const savedPassword = localStorage.getItem('saved_password');
-          if (savedPassword) {
-            setPassword(savedPassword);
-          }
-          console.log("表单已自动填充，用户可手动登录");
+          // 如果用户已登录，直接跳转到数据库表格页面
+          console.log("发现已登录用户，用户ID:", data.user.id);
+          console.log("用户已登录，直接跳转到数据库表格页面");
+          
+          // 延迟跳转，确保页面状态稳定
+          setTimeout(() => {
+            router.replace('/explore/table');
+          }, 500);
+          return; // 提前返回，不继续执行后续逻辑
         } else {
-          console.log("用户未登录，显示空白登录界面");
+          console.log("用户未登录，显示登录界面");
         }
         
         // 只有在用户未登录的情况下，才处理URL参数

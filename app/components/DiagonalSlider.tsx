@@ -1,0 +1,228 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from 'react';
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+
+interface DiagonalSliderProps {
+  height?: string;
+}
+
+const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => {
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  const sliderContent = [
+    "Echoes",
+    "Ethereal", 
+    "Neon Void",
+    "Mystics",
+    "Horizons",
+    "Dystopian",
+  ];
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleSliderClick = () => {
+    if (!sliderRef.current || !mounted) return;
+
+    const slider = sliderRef.current;
+    const currentSlide = slider.querySelector(".slide:not(.exiting)") as HTMLElement;
+    const slideTheme = activeSlide % 2 ? "dark" : "light";
+    const nextIndex = (activeSlide + 1) % sliderContent.length;
+
+    if (currentSlide) {
+      const existingImgs = currentSlide.querySelectorAll("img");
+      gsap.to(existingImgs, {
+        top: "0%",
+        duration: 1.5,
+        ease: "power4.inOut",
+      });
+      currentSlide.classList.add("exiting");
+    }
+
+    const newSlide = document.createElement("div");
+    newSlide.classList.add("slide");
+    newSlide.classList.add(slideTheme);
+    newSlide.style.clipPath = "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)";
+
+    const newSlideImg1 = document.createElement("div");
+    newSlideImg1.className = "slide-img slide-img-1";
+    const img1 = document.createElement("img");
+    img1.src = `/x-slider/slider-${nextIndex + 1}-1.jpg`;
+    img1.style.top = "100%";
+    img1.alt = `Slider image ${nextIndex + 1}-1`;
+    newSlideImg1.appendChild(img1);
+    newSlide.appendChild(newSlideImg1);
+
+    const newSlideContent = document.createElement("div");
+    newSlideContent.classList.add("slide-content");
+    newSlideContent.innerHTML = `<h1 style="scale: 1.5">${sliderContent[nextIndex]}</h1>`;
+    newSlide.appendChild(newSlideContent);
+
+    const newSlideImg2 = document.createElement("div");
+    newSlideImg2.className = "slide-img slide-img-2";
+    const img2 = document.createElement("img");
+    img2.src = `/x-slider/slider-${nextIndex + 1}-2.jpg`;
+    img2.style.top = "100%";
+    img2.alt = `Slider image ${nextIndex + 1}-2`;
+    newSlideImg2.appendChild(img2);
+    newSlide.appendChild(newSlideImg2);
+
+    slider.appendChild(newSlide);
+
+    gsap.to(newSlide, {
+      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+      duration: 1.5,
+      ease: "power4.inOut",
+      onStart: () => {
+        gsap.to([img1, img2], {
+          top: "50%",
+          duration: 1.5,
+          ease: "power4.inOut",
+        });
+      },
+      onComplete: () => {
+        removeExtraSlides(slider);
+      },
+    });
+
+    gsap.to(".slide-content h1", {
+      scale: 1,
+      duration: 1.5,
+      ease: "power4.inOut",
+    });
+
+    setActiveSlide(nextIndex);
+  };
+
+  const removeExtraSlides = (container: HTMLElement) => {
+    while (container.children.length > 5) {
+      if (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+    }
+  };
+
+  if (!mounted) {
+    return null;
+  }
+
+  return (
+    <div 
+      ref={sliderRef}
+      className="diagonal-slider"
+      onClick={handleSliderClick}
+      style={{ height }}
+    >
+      <div className="slide dark">
+        <div className="slide-img slide-img-1">
+          <img src="/x-slider/slider-1-1.jpg" alt="Slider image 1-1" />
+        </div>
+        <div className="slide-content">
+          <h1>Echoes</h1>
+        </div>
+        <div className="slide-img slide-img-2">
+          <img src="/x-slider/slider-1-2.jpg" alt="Slider image 1-2" />
+        </div>
+      </div>
+
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          .diagonal-slider {
+            position: relative;
+            width: 100%;
+            background: rgb(211, 216, 203);
+            cursor: pointer;
+            overflow: hidden;
+          }
+
+          .diagonal-slider .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background: #dbdbdb;
+            overflow: hidden;
+          }
+
+          .diagonal-slider .slide.dark {
+            background: #000;
+          }
+
+          .diagonal-slider .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+          }
+
+          .diagonal-slider .slide-content h1 {
+            font-family: "Barlow Condensed", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 20vw;
+            text-transform: uppercase;
+            font-weight: 100;
+            color: #000;
+            margin: 0;
+            line-height: 1;
+          }
+
+          .diagonal-slider .slide.dark .slide-content h1 {
+            color: #dbdbdb;
+          }
+
+          .diagonal-slider .slide-img {
+            position: absolute;
+            width: 250px;
+            height: 150vh;
+            filter: saturate(0);
+          }
+
+          .diagonal-slider .slide-img img {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 250px;
+            height: 600px;
+            object-fit: cover;
+          }
+
+          .diagonal-slider .slide-img-1 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-20deg);
+          }
+
+          .diagonal-slider .slide-img-2 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+          }
+
+          @media (max-width: 768px) {
+            .diagonal-slider .slide-content h1 {
+              font-size: 25vw;
+            }
+            
+            .diagonal-slider .slide-img {
+              width: 180px;
+            }
+            
+            .diagonal-slider .slide-img img {
+              width: 180px;
+              height: 400px;
+            }
+          }
+        `
+      }} />
+    </div>
+  );
+};
+
+export default DiagonalSlider; 

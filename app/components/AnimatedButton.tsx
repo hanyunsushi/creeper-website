@@ -12,40 +12,18 @@ const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
   const router = useTransitionRouter();
 
   const slideInOut = () => {
-    // 动画旧页面淡出和向上移动
     document.documentElement.animate(
       [
         {
-          opacity: 1,
-          transform: "translateY(0)",
-        },
-        {
-          opacity: 0.2,
-          transform: "translateY(-35%)",
-        },
-      ],
-      {
-        duration: 1500,
-        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-        fill: "forwards",
-        pseudoElement: "::view-transition-old(root)",
-      }
-    );
-
-    // 动画新页面从底部滑入
-    document.documentElement.animate(
-      [
-        {
-          clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+          clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
         },
         {
           clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
         },
       ],
       {
-        duration: 1500,
-        easing: "cubic-bezier(0.87, 0, 0.13, 1)",
-        fill: "forwards",
+        duration: 2000,
+        easing: "cubic-bezier(0.9, 0, 0.1, 1)",
         pseudoElement: "::view-transition-new(root)",
       }
     );
