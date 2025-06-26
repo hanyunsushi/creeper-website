@@ -143,8 +143,8 @@ const TeamSection: React.FC = () => {
           position: relative;
           width: 100%;
           min-height: 70vh;
-          background: transparent;
-          color: #333;
+          background: #000;
+          color: #fff;
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -201,13 +201,13 @@ const TeamSection: React.FC = () => {
           font-weight: 900;
           letter-spacing: -0.2rem;
           line-height: 1;
-          color: #000;
+          color: #fff;
           user-select: none;
           transform: translateY(150%);
         }
 
         .team-name.team-default h1 {
-          color: #000;
+          color: #fff;
           transform: translateY(-100%);
         }
 
@@ -243,7 +243,7 @@ const TeamSection: React.FC = () => {
           .team-name h1 {
             font-size: 3rem;
             letter-spacing: 0;
-            color: #000;
+            color: #fff;
           }
         }
       `}</style>

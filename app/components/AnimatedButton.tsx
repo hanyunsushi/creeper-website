@@ -65,25 +65,61 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 4px;
     padding: 8px 32px;
-    border: 2px solid;
-    border-color: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     font-size: 14px;
-    background-color: #2563eb;
+    background: rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(25px) saturate(180%);
+    -webkit-backdrop-filter: blur(25px) saturate(180%);
     border-radius: 100px;
     font-weight: 600;
     color: white;
-    box-shadow: 0 0 0 2px #2563eb;
     cursor: pointer;
     overflow: hidden;
     transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-    height: 36px; /* 与侧边栏按钮高度一致 */
-    min-width: 90px; /* 增加最小宽度 */
+    height: 36px;
+    min-width: 90px;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .animated-button::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 100px;
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(1px);
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .animated-button::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    right: 1px;
+    bottom: 1px;
+    background: linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.15) 0%, 
+      rgba(255, 255, 255, 0.05) 50%, 
+      rgba(0, 0, 0, 0.1) 100%);
+    border-radius: 100px;
+    pointer-events: none;
+    filter: blur(0.5px);
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .animated-button svg {
     position: absolute;
     width: 16px;
-    fill: white;
+    fill: rgba(255, 255, 255, 0.9);
     z-index: 9;
     transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -103,10 +139,11 @@ const StyledWrapper = styled.div`
     transform: translate(-50%, -50%);
     width: 16px;
     height: 16px;
-    background-color: white;
+    background-color: rgba(255, 255, 255, 0.8);
     border-radius: 50%;
     opacity: 0;
     transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    filter: blur(0.5px);
   }
 
   .animated-button .text {
@@ -117,10 +154,26 @@ const StyledWrapper = styled.div`
   }
 
   .animated-button:hover {
-    box-shadow: 0 0 0 8px transparent;
-    color: #2563eb;
-    background-color: white;
+    background: rgba(0, 0, 0, 0.25);
+    color: white;
     border-radius: 12px;
+    transform: translateY(-1px);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    box-shadow: 
+      0 12px 40px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .animated-button:hover::before {
+    background: rgba(0, 0, 0, 0.2);
+    filter: blur(1.5px);
+    border-radius: 14px;
+  }
+
+  .animated-button:hover::after {
+    border-radius: 11px;
   }
 
   .animated-button:hover .arr-1 {
@@ -136,18 +189,19 @@ const StyledWrapper = styled.div`
   }
 
   .animated-button:hover svg {
-    fill: #2563eb;
+    fill: rgba(255, 255, 255, 1);
   }
 
   .animated-button:active {
     scale: 0.95;
-    box-shadow: 0 0 0 4px #2563eb;
+    transform: translateY(0px);
   }
 
   .animated-button:hover .circle {
     width: 180px;
     height: 180px;
-    opacity: 1;
+    opacity: 0.15;
+    background-color: rgba(255, 255, 255, 0.6);
   }
 `;
 

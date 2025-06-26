@@ -111,7 +111,7 @@ const TeamPage: React.FC = () => {
         className="team-page-container"
         style={{
           minHeight: '100vh',
-          background: '#fff',
+          background: '#000',
           position: 'relative',
           padding: '4rem 2rem',
           zIndex: 1

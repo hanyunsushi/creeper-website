@@ -36,7 +36,7 @@ const FixedSizeContainer = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #000000;
   cursor: default !important;
 `;
 
@@ -217,7 +217,7 @@ export default function ContactPage() {
                       <FormControl>
                         <Input placeholder="您的姓名" {...field} className="bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 h-12 focus:ring-2 focus:ring-blue-200" />
                       </FormControl>
-                      <FormMessage className="text-blue-500" />
+                      <FormMessage className="text-gray-500" />
                     </FormItem>
                   )}
                 />
@@ -230,7 +230,7 @@ export default function ContactPage() {
                       <FormControl>
                         <Input placeholder="您的邮箱" {...field} className="bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 h-12 focus:ring-2 focus:ring-blue-200" />
                       </FormControl>
-                      <FormMessage className="text-blue-500" />
+                      <FormMessage className="text-gray-500" />
                     </FormItem>
                   )}
                 />
@@ -243,7 +243,7 @@ export default function ContactPage() {
                       <FormControl>
                         <Input placeholder="联系电话（选填）" {...field} className="bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 h-12 focus:ring-2 focus:ring-blue-200" />
                       </FormControl>
-                      <FormMessage className="text-blue-500" />
+                      <FormMessage className="text-gray-500" />
                     </FormItem>
                   )}
                 />
@@ -267,7 +267,7 @@ export default function ContactPage() {
                           </SelectContent>
                         </Select>
                       </FormControl>
-                      <FormMessage className="text-blue-500" />
+                      <FormMessage className="text-gray-500" />
                     </FormItem>
                   )}
                 />
@@ -280,13 +280,13 @@ export default function ContactPage() {
                       <FormControl>
                         <Textarea placeholder="请描述您的需求" {...field} className="resize-none bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 min-h-32 focus:ring-2 focus:ring-blue-200" />
                       </FormControl>
-                      <FormMessage className="text-blue-500" />
+                      <FormMessage className="text-gray-500" />
                     </FormItem>
                   )}
                 />
                 <Button 
                   type="submit" 
-                  className="w-full bg-blue-600 text-white hover:bg-blue-700 transition-colors font-semibold" 
+                  className="w-full bg-black text-white hover:bg-gray-800 transition-colors font-semibold" 
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? "Sending..." : "确认提交"}
