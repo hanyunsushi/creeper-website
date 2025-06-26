@@ -24,6 +24,13 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
 
   useEffect(() => {
     setMounted(true);
+    // 给初始幻灯片添加标识，确保它能被正确管理
+    if (sliderRef.current) {
+      const initialSlide = sliderRef.current.querySelector('.slide');
+      if (initialSlide && !initialSlide.hasAttribute('data-slide-index')) {
+        initialSlide.setAttribute('data-slide-index', '0');
+      }
+    }
   }, []);
 
   const handleSliderClick = () => {
@@ -47,6 +54,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     const newSlide = document.createElement("div");
     newSlide.classList.add("slide");
     newSlide.classList.add(slideTheme);
+    newSlide.setAttribute('data-slide-index', nextIndex.toString());
     newSlide.style.clipPath = "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)";
 
     const newSlideImg1 = document.createElement("div");
@@ -55,6 +63,9 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     img1.src = `/x-slider/slider-${nextIndex + 1}-1.jpg`;
     img1.style.top = "100%";
     img1.alt = `Slider image ${nextIndex + 1}-1`;
+    img1.onerror = () => {
+      console.warn(`Image not found: /x-slider/slider-${nextIndex + 1}-1.jpg`);
+    };
     newSlideImg1.appendChild(img1);
     newSlide.appendChild(newSlideImg1);
 
@@ -69,6 +80,9 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     img2.src = `/x-slider/slider-${nextIndex + 1}-2.jpg`;
     img2.style.top = "100%";
     img2.alt = `Slider image ${nextIndex + 1}-2`;
+    img2.onerror = () => {
+      console.warn(`Image not found: /x-slider/slider-${nextIndex + 1}-2.jpg`);
+    };
     newSlideImg2.appendChild(img2);
     newSlide.appendChild(newSlideImg2);
 
@@ -100,9 +114,19 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
   };
 
   const removeExtraSlides = (container: HTMLElement) => {
-    while (container.children.length > 5) {
-      if (container.firstChild) {
-        container.removeChild(container.firstChild);
+    // 更精确的清理逻辑，确保正确识别和清理旧幻灯片
+    const slides = Array.from(container.children).filter(child => 
+      child.classList.contains('slide')
+    );
+    
+    // 保留最新的3个幻灯片（当前、上一个、下一个）
+    while (slides.length > 3) {
+      const oldestSlide = slides.shift();
+      if (oldestSlide && oldestSlide.parentNode) {
+        // 确保不删除正在动画的幻灯片
+        if (!oldestSlide.classList.contains('exiting')) {
+          oldestSlide.parentNode.removeChild(oldestSlide);
+        }
       }
     }
   };
@@ -118,7 +142,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
       onClick={handleSliderClick}
       style={{ height }}
     >
-      <div className="slide dark">
+      <div className="slide dark" data-slide-index="0">
         <div className="slide-img slide-img-1">
           <img src="/x-slider/slider-1-1.jpg" alt="Slider image 1-1" />
         </div>
@@ -182,6 +206,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
             width: 250px;
             height: 150vh;
             filter: saturate(0);
+            clip-path: inset(0);
           }
 
           .diagonal-slider .slide-img img {

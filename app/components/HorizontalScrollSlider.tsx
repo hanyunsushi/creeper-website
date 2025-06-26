@@ -195,9 +195,11 @@ const HorizontalScrollSlider: React.FC = () => {
           </div>
         </div>
       </section>
-      <section className="outro">
+      
+      {/* <section className="outro">
         <h1>Shaping timeless spaces with contemporary vision</h1>
-      </section>
+      </section> */}
+      
       <style jsx>{`
         section {
           position: relative;

@@ -144,7 +144,7 @@ const TeamPage: React.FC = () => {
       </div>
       
       {/* 第五部分：结尾区块 */}
-      <div 
+      {/* <div 
         style={{
           minHeight: '100vh',
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -178,7 +178,7 @@ const TeamPage: React.FC = () => {
             加入我们，一起创造下一代数字体验
           </p>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

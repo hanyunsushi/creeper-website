@@ -102,11 +102,11 @@ importers:
         specifier: 1.1.6
         version: 1.1.6(@types/react-dom@19.0.0)(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@stagewise-plugins/react':
-        specifier: ^0.4.8
-        version: 0.4.8(@stagewise/toolbar@0.4.8)
+        specifier: ^0.4.9
+        version: 0.4.9(@stagewise/toolbar@0.4.9)
       '@stagewise/toolbar-next':
-        specifier: ^0.4.8
-        version: 0.4.8(@types/react@19.0.0)(next@15.2.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
+        specifier: ^0.4.9
+        version: 0.4.9(@types/react@19.0.0)(next@15.2.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
       '@studio-freight/lenis':
         specifier: ^1.0.42
         version: 1.0.42
@@ -1201,26 +1201,26 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
 
-  '@stagewise-plugins/react@0.4.8':
-    resolution: {integrity: sha512-2zzk7U5kZ4xnI8rOm1HILPCMhPruQ+KSyFPzSMFRiW0jJJlKhPO5eNly+wQSrg1IUnkNoLH0yDl1HNJp42zpyQ==}
+  '@stagewise-plugins/react@0.4.9':
+    resolution: {integrity: sha512-njlmHe92sAAvEGPeeyZS+a+twuVBNNaEmjFuUGs02WWnG20HquoXMHRgdUFH5Ecr0cxHS2SP/AbKq/kYEFwMjA==}
     peerDependencies:
-      '@stagewise/toolbar': 0.4.8
+      '@stagewise/toolbar': 0.4.9
 
-  '@stagewise/toolbar-next@0.4.8':
-    resolution: {integrity: sha512-Ya35ePRkuxroUJX1Tsk+tIZaQIbP9frX5jglXS1FZ3SKDgGpVgb8E0mOmF+QjTwzEU+BhJyMV41/yzqUneBX9g==}
+  '@stagewise/toolbar-next@0.4.9':
+    resolution: {integrity: sha512-E26F+3Spo6ATUpwcX0/U6AlBMEyTGpoY553UVPVb+7JgiQC+6YtQoJkbnmM08x1153ILii7bNUMI4O34ACD+Mg==}
     peerDependencies:
       '@types/react': '>=18.0.0'
       next: '>=14.0.0'
       react: '>=18.0.0'
 
-  '@stagewise/toolbar-react@0.4.8':
-    resolution: {integrity: sha512-g+r2npAfftM87+jFt4go9e0KaIAkQ/sObDKWEmBp4IJaFpsOmcfBtLiF/GIoiXRrllxMa5oQZeRrra8EFq166A==}
+  '@stagewise/toolbar-react@0.4.9':
+    resolution: {integrity: sha512-K27i8GT20EWQJTmY+XQTvgiZh4EDq83W82zSUdSF7Fo8v9ogypn+wZbyFlLg97F2OYysc0uhILwUlS5eVItpyQ==}
     peerDependencies:
       '@types/react': '>=18.0.0'
       react: '>=18.0.0'
 
-  '@stagewise/toolbar@0.4.8':
-    resolution: {integrity: sha512-0ByvC4hYdHHf3rK5M+xSR9mipHYr8naNn2OgDBtv4DE0SoSCr08KfQtZ6VpsBNbOW/Mh1Y4c/AoWcyCTOc2ocA==}
+  '@stagewise/toolbar@0.4.9':
+    resolution: {integrity: sha512-fBggX+4nLwRDHnevWk32BjpMpc6vjF2k9mdamsPqAUnbsKbJnkTCjm0o8DOKcjRO9M/PGwcED4Ct0AWHQvkR/Q==}
 
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
@@ -3254,24 +3254,24 @@ snapshots:
     dependencies:
       react: 19.0.0
 
-  '@stagewise-plugins/react@0.4.8(@stagewise/toolbar@0.4.8)':
+  '@stagewise-plugins/react@0.4.9(@stagewise/toolbar@0.4.9)':
     dependencies:
-      '@stagewise/toolbar': 0.4.8
+      '@stagewise/toolbar': 0.4.9
 
-  '@stagewise/toolbar-next@0.4.8(@types/react@19.0.0)(next@15.2.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
+  '@stagewise/toolbar-next@0.4.9(@types/react@19.0.0)(next@15.2.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
     dependencies:
-      '@stagewise/toolbar-react': 0.4.8(@types/react@19.0.0)(react@19.0.0)
+      '@stagewise/toolbar-react': 0.4.9(@types/react@19.0.0)(react@19.0.0)
       '@types/react': 19.0.0
       next: 15.2.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react: 19.0.0
 
-  '@stagewise/toolbar-react@0.4.8(@types/react@19.0.0)(react@19.0.0)':
+  '@stagewise/toolbar-react@0.4.9(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
-      '@stagewise/toolbar': 0.4.8
+      '@stagewise/toolbar': 0.4.9
       '@types/react': 19.0.0
       react: 19.0.0
 
-  '@stagewise/toolbar@0.4.8': {}
+  '@stagewise/toolbar@0.4.9': {}
 
   '@standard-schema/utils@0.3.0': {}
 
