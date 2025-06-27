@@ -80,7 +80,6 @@ const StyledWrapper = styled.div`
     min-width: 90px;
     box-shadow: 
       0 8px 32px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
       inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   }
 
@@ -106,10 +105,7 @@ const StyledWrapper = styled.div`
     left: 1px;
     right: 1px;
     bottom: 1px;
-    background: linear-gradient(135deg, 
-      rgba(255, 255, 255, 0.15) 0%, 
-      rgba(255, 255, 255, 0.05) 50%, 
-      rgba(0, 0, 0, 0.1) 100%);
+    background: rgba(0, 0, 0, 0.05);
     border-radius: 100px;
     pointer-events: none;
     filter: blur(0.5px);
@@ -162,7 +158,6 @@ const StyledWrapper = styled.div`
     -webkit-backdrop-filter: blur(30px) saturate(200%);
     box-shadow: 
       0 12px 40px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
       inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   }
 

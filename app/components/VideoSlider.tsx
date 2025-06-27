@@ -20,17 +20,28 @@ const VideoSlider: React.FC = () => {
     setIsClient(true);
   }, []);
 
-  // 初始化卡片位置
+  // 初始化卡片位置和清理
   useEffect(() => {
     if (isClient && sliderRef.current) {
       initializeCards();
     }
+
+    // 清理函数
+    return () => {
+      if (sliderRef.current) {
+        const cards = Array.from(sliderRef.current.querySelectorAll(".video-card"));
+        // 终止并移除所有与 .video-card 元素相关的动画
+        gsap.killTweensOf(cards);
+        // 清除 GSAP 设置的所有内联样式，确保元素状态被重置
+        gsap.set(cards, { clearProps: "all" });
+      }
+    };
   }, [isClient, sliderRef]);
 
   const initializeCards = () => {
     if (!sliderRef.current) return;
     
-    const cards = Array.from(sliderRef.current.querySelectorAll(".card"));
+    const cards = Array.from(sliderRef.current.querySelectorAll(".video-card"));
     gsap.to(cards, {
       y: (i) => 0 + 20 * i + "%",
       z: (i) => 15 * i,
@@ -45,7 +56,7 @@ const VideoSlider: React.FC = () => {
     setIsAnimating(true);
 
     const slider = sliderRef.current;
-    const cards = Array.from(slider.querySelectorAll(".card"));
+    const cards = Array.from(slider.querySelectorAll(".video-card"));
     const lastCard = cards.pop();
 
     if (!lastCard) {
@@ -70,18 +81,18 @@ const VideoSlider: React.FC = () => {
   };
 
   return (
-    <div className="container w-full h-full flex justify-center items-center" onClick={handleClick} style={{ position: "relative", zIndex: 10, overflow: "hidden" }}>
-      <div className="slider w-full h-full flex justify-center items-center" ref={sliderRef} style={{ position: "relative", zIndex: 10, overflow: "hidden" }}>
+    <div className="video-slider-container w-full h-full flex justify-center items-center" onClick={handleClick} style={{ position: "relative", zIndex: 10, overflow: "hidden" }}>
+      <div className="video-slider w-full h-full flex justify-center items-center" ref={sliderRef} style={{ position: "relative", zIndex: 10, overflow: "hidden" }}>
         {videos.map((video) => (
-          <div className="card mx-auto" key={video.id} style={{ zIndex: 15 }}>
-            <div className="card-info">
-              <div className="card-item">
+          <div className="video-card mx-auto" key={video.id} style={{ zIndex: 15 }}>
+            <div className="video-card-info">
+              <div className="video-card-item">
                 <p>{video.date}</p>
               </div>
-              <div className="card-item">
+              <div className="video-card-item">
                 <p>{video.title}</p>
               </div>
-              <div className="card-item">
+              <div className="video-card-item">
                 <p>{video.category}</p>
               </div>
             </div>

@@ -70,76 +70,61 @@ const tableResizeStyles = `
 
   .styled-button {
     position: relative;
-    width: 150px;
-    height: 40px;
+    width: 120px;
+    height: 32px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    border: 1px solid;
-    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
     transition: all 0.3s;
+    margin-left: 8px;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
-  .styled-button.add-button {
-    border-color: #1d4ed8;
-    background-color: #2563eb;
-  }
-
-  .styled-button.refresh-button {
-    border-color: #34974d;
-    background-color: #3aa856;
-  }
-
+  .styled-button.add-button,
+  .styled-button.refresh-button,
   .styled-button.sort-button {
-    border-color: #000000;
-    background-color: #000000;
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(0, 0, 0, 0.9);
   }
 
   .styled-button .button__text {
-    transform: translateX(25px);
-    font-weight: 600;
+    transform: translateX(20px);
+    font-weight: 500;
     transition: all 0.3s;
+    font-size: 12px;
   }
 
-  .styled-button.add-button .button__text {
-    color: #ffffff;
-  }
-
-  .styled-button.refresh-button .button__text {
-    color: #ffffff;
-  }
-
+  .styled-button.add-button .button__text,
+  .styled-button.refresh-button .button__text,
   .styled-button.sort-button .button__text {
     color: #ffffff;
   }
 
   .styled-button .button__icon {
     position: absolute;
-    transform: translateX(109px);
+    transform: translateX(88px);
     height: 100%;
-    width: 39px;
+    width: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0 11px 11px 0;
+    border-radius: 0 7px 7px 0;
     transition: all 0.3s;
   }
 
-  .styled-button.add-button .button__icon {
-    background-color: #1d4ed8;
-  }
-
-  .styled-button.refresh-button .button__icon {
-    background-color: #34974d;
-  }
-
+  .styled-button.add-button .button__icon,
+  .styled-button.refresh-button .button__icon,
   .styled-button.sort-button .button__icon {
-    background-color: #333333;
+    background-color: rgba(0, 0, 0, 0.7);
   }
 
   .styled-button .button__icon svg {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     stroke: #ffffff;
   }
 
@@ -148,45 +133,27 @@ const tableResizeStyles = `
   }
 
   .styled-button:hover .button__icon {
-    width: 148px;
+    width: 118px;
     transform: translateX(0);
-    border-radius: 11px;
+    border-radius: 7px;
   }
 
-  .styled-button.add-button:hover {
-    background: #1d4ed8;
-  }
-
-  .styled-button.refresh-button:hover {
-    background: #34974d;
-  }
-
+  .styled-button.add-button:hover,
+  .styled-button.refresh-button:hover,
   .styled-button.sort-button:hover {
-    background: #333333;
+    background: rgba(0, 0, 0, 1);
   }
 
-  .styled-button.add-button:active .button__icon {
-    background-color: #1e40af;
-  }
-
-  .styled-button.refresh-button:active .button__icon {
-    background-color: #2e8644;
-  }
-
+  .styled-button.add-button:active .button__icon,
+  .styled-button.refresh-button:active .button__icon,
   .styled-button.sort-button:active .button__icon {
-    background-color: #1a1a1a;
+    background-color: rgba(0, 0, 0, 0.5);
   }
 
-  .styled-button.add-button:active {
-    border-color: #1e40af;
-  }
-
-  .styled-button.refresh-button:active {
-    border-color: #2e8644;
-  }
-
+  .styled-button.add-button:active,
+  .styled-button.refresh-button:active,
   .styled-button.sort-button:active {
-    border-color: #1a1a1a;
+    border-color: rgba(255, 255, 255, 0.2);
   }
 
   .styled-button:disabled {
@@ -197,7 +164,7 @@ const tableResizeStyles = `
   /* 排序下拉菜单样式 */
   .sort-dropdown {
     position: absolute;
-    top: 45px;
+    top: 36px;
     left: 0;
     background-color: white;
     border: 1px solid #e5e7eb;
@@ -1323,7 +1290,7 @@ export default function TablePage() {
                 {currentTable === 'items' ? '易耗物品表' : '年固定支出表'}
               </h2>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
               <div className="styled-button-wrapper relative" ref={sortDropdownRef}>
                 <button
                   onClick={() => setSortDropdownOpen(!sortDropdownOpen)}

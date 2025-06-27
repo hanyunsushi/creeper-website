@@ -1,5 +1,5 @@
 /* 视频轮播样式 */
-.container {
+.video-slider-container {
   position: relative;
   width: 100vw;
   height: 100vh;
@@ -12,7 +12,7 @@
   margin-top: -25vh;
 }
 
-.slider {
+.video-slider {
   position: absolute;
   top: 0;
   width: 100%;
@@ -26,7 +26,7 @@
   z-index: 5;
 }
 
-.card {
+.video-card {
   position: absolute;
   top: 50%;
   left: 0;
@@ -47,7 +47,7 @@
   box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
 }
 
-.card::after {
+.video-card::after {
   content: "";
   position: absolute;
   top: 0;
@@ -59,7 +59,7 @@
   z-index: 2;
 }
 
-.card-info {
+.video-card-info {
   width: 100%;
   padding: 0.5em 0.75em;
   display: flex;
@@ -68,26 +68,26 @@
   z-index: 7;
 }
 
-.card-item {
+.video-card-item {
   flex: 1;
 }
 
-.card-item p {
+.video-card-item p {
   font-size: 7px;
   color: #6a6a6a;
 }
 
-.card-item:nth-child(2) {
+.video-card-item:nth-child(2) {
   text-align: center;
 }
 
-.card-item:nth-child(2) p {
+.video-card-item:nth-child(2) p {
   font-size: 8px;
   font-weight: 600;
   color: #fff;
 }
 
-.card-item:nth-child(3) {
+.video-card-item:nth-child(3) {
   text-align: right;
 }
 
@@ -178,7 +178,7 @@
     display: none;
   }
 
-  .card {
+  .video-card {
     width: 85%;
     height: 300px; /* 减小高度，避免底部被遮挡 */
   }
@@ -189,7 +189,7 @@
 }
 
 @media (max-width: 600px) {
-  .card {
+  .video-card {
     width: 95%;
     height: 200px; /* 减小高度，避免底部被遮挡 */
   }

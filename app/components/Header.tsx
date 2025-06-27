@@ -50,6 +50,33 @@ export default function Header({ noBackground = false }: HeaderProps) {
 
   return (
     <>
+      {/* 左上角Logo文本 - 在视频轮播页面不显示 */}
+      {!isEllipticalCarouselPage && (
+        <div className="fixed top-4 left-4 z-[100]">
+          <div className="logo">
+            <p style={{ 
+              fontSize: '14px', 
+              fontWeight: 500, 
+              margin: 0, 
+              padding: 0, 
+              lineHeight: 1, 
+              letterSpacing: '0.5px',
+              textShadow: '0 0 1px rgba(255, 255, 255, 0.2)'
+            }}>
+              <span style={{ 
+                fontWeight: 'bolder', 
+                color: '#fff',
+                WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.2)'
+              }}>Hinaw</span>
+              <span style={{
+                color: '#6a6a6a',
+                WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.2)'
+              }}> + Partners</span>
+            </p>
+          </div>
+        </div>
+      )}
+      
       {/* 右上角固定按钮 */}
       <div className="fixed top-4 right-4 z-[100] flex items-center gap-3.5">
         {/* 静音按钮 - 只在椭圆轮播页面显示 */}
