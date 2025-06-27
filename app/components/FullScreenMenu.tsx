@@ -3,8 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import './FullScreenMenu.css'
-import WebStats from "./WebStats"
-import WorkdayCountdown from "./WorkdayCountdown"
 import { useLoading } from "../context/LoadingContext"
 import { useRouter } from 'next/navigation'
 
@@ -35,7 +33,6 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       const mainContent = document.querySelector('#main-content-wrapper');
       const menuContent = componentRootRef.current?.querySelector('.fullscreen-menu-content');
       const links = gsap.utils.toArray('.fullscreen-menu-link a, .fullscreen-menu-social a');
-      const statsElements = gsap.utils.toArray('.fullscreen-menu-stats');
 
       if (!mainContent || !menuContent || !links.length) return;
 
@@ -71,7 +68,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
           stagger: 0.05,
           ease: 'power3.out',
         }, 0.2) // Start slightly after menu reveal
-        .fromTo(statsElements, {
+        .fromTo(links, {
           y: '50%',
           opacity: 0
         },{
@@ -239,10 +236,6 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
                             </a>
                         </div>
                     ))}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <div className="fullscreen-menu-stats"><WebStats /></div>
-                  <div className="fullscreen-menu-stats"><WorkdayCountdown /></div>
                 </div>
               </div>
             </div>

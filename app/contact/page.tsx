@@ -694,7 +694,24 @@ export default function ContactPage() {
                       <FormItem>
                         <FormLabel className="text-black font-medium">姓名</FormLabel>
                         <FormControl>
-                          <Input placeholder="" {...field} className="bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 h-12 focus:border-black focus:ring-0 px-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-none" />
+                          <Input 
+                            placeholder="" 
+                            {...field} 
+                            className="bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 h-12 px-0" 
+                            style={{
+                              transition: 'all 0.2s ease',
+                            }}
+                            onFocus={(e) => {
+                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderWidth = '2px';
+                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                            }}
+                            onBlur={(e) => {
+                              e.target.style.borderColor = '';
+                              e.target.style.borderWidth = '';
+                              e.target.style.boxShadow = '';
+                            }}
+                          />
                         </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
                       </FormItem>
@@ -707,7 +724,24 @@ export default function ContactPage() {
                       <FormItem>
                         <FormLabel className="text-black font-medium">邮箱</FormLabel>
                         <FormControl>
-                          <Input placeholder="" {...field} className="bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 h-12 focus:border-black focus:ring-0 px-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-none" />
+                          <Input 
+                            placeholder="" 
+                            {...field} 
+                            className="bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 h-12 px-0" 
+                            style={{
+                              transition: 'all 0.2s ease',
+                            }}
+                            onFocus={(e) => {
+                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderWidth = '2px';
+                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                            }}
+                            onBlur={(e) => {
+                              e.target.style.borderColor = '';
+                              e.target.style.borderWidth = '';
+                              e.target.style.boxShadow = '';
+                            }}
+                          />
                         </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
                       </FormItem>
@@ -720,7 +754,24 @@ export default function ContactPage() {
                       <FormItem>
                         <FormLabel className="text-black font-medium">留言</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="" {...field} className="resize-none bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 min-h-24 focus:border-black focus:ring-0 px-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-none" />
+                          <Textarea 
+                            placeholder="" 
+                            {...field} 
+                            className="resize-none bg-transparent border-b border-gray-400 rounded-none text-black placeholder:text-gray-400 min-h-24 px-0" 
+                            style={{
+                              transition: 'all 0.2s ease',
+                            }}
+                            onFocus={(e) => {
+                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderWidth = '2px';
+                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                            }}
+                            onBlur={(e) => {
+                              e.target.style.borderColor = '';
+                              e.target.style.borderWidth = '';
+                              e.target.style.boxShadow = '';
+                            }}
+                          />
                         </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
                       </FormItem>

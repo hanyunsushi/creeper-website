@@ -6,6 +6,8 @@ import { createClient } from '@supabase/supabase-js'
 import { useLoading } from '@/app/context/LoadingContext'
 import { useTransitionRouter } from "next-view-transitions"
 import Lenis from 'lenis'
+import WebStats from '@/app/components/WebStats'
+import WorkdayCountdown from '@/app/components/WorkdayCountdown'
 
 // 添加防抖hook
 const useDebounce = (callback: Function, delay: number) => {
@@ -1256,6 +1258,15 @@ export default function TablePage() {
           {/* 用户信息及登出 */}
         <div className="mt-auto p-6">
             <div className="border-t border-gray-200 pt-4">
+            {/* 添加WebStats和WorkdayCountdown组件 */}
+            <div className="mb-4 space-y-2">
+              <div className="text-xs text-gray-600"><WebStats /></div>
+              <div className="text-xs text-gray-600"><WorkdayCountdown /></div>
+            </div>
+            
+            {/* 添加分隔栏 */}
+            <hr className="my-4 border-t border-gray-200" />
+            
             <div className="flex items-center gap-1.5 mb-1.5">
               <svg className="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />

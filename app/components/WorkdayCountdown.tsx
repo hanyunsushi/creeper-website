@@ -205,19 +205,19 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
         <div 
           className="relative overflow-hidden"
           style={{
-            height: '48px',
-            width: '320px',
+            height: '32px',
+            width: '200px',
             borderRadius: '100px',
-            backgroundColor: 'white',
+            backgroundColor: '#0f0f0f',
             margin: '0 auto',
             boxSizing: 'border-box'
           }}
         >
-          {/* 已完成部分：黑色背景，从右边增长，直线剪裁 */}
+          {/* 已完成部分：白色背景，从右边增长 */}
           <motion.div
             className="absolute top-0 right-0 h-full"
             style={{
-              backgroundColor: '#0f0f0f',
+              backgroundColor: 'white',
               boxSizing: 'border-box'
             }}
             initial={{ width: '0%' }}
@@ -232,68 +232,50 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
               boxSizing: 'border-box',
               color: 'white',
                   fontFamily: "'PingFang SC', sans-serif",
-              fontSize: '16px',
+              fontSize: '12px',
               fontWeight: '500',
               mixBlendMode: 'difference',
               zIndex: 10
                 }}
               >
-            <span style={{ whiteSpace: 'nowrap' }}>剩余工时：{timeLeft}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{timeLeft}</span>
           </div>
         </div>
       ) : showAfterWorkMessage ? (
         <div 
           style={{
-            height: '48px',
-            width: '320px',
+            height: '32px',
+            width: '200px',
             borderRadius: '100px',
             backgroundColor: '#dc2626',
             margin: '0 auto',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxSizing: 'border-box'
+            color: 'white',
+            fontSize: '12px',
+            fontWeight: '500'
           }}
         >
-          <span 
-            className="text-base font-medium" 
-            style={{ 
-              fontFamily: "'PingFang SC', sans-serif",
-              color: 'white',
-              margin: 0,
-              padding: 0,
-              boxSizing: 'border-box'
-            }}
-          >
-            工作结束，请立刻打卡
-          </span>
+          <span>加班中，辛苦了！</span>
         </div>
       ) : (
         <div 
           style={{
-            height: '48px',
-            width: '320px',
+            height: '32px',
+            width: '200px',
             borderRadius: '100px',
-            backgroundColor: '#2563eb',
+            backgroundColor: '#f3f4f6',
             margin: '0 auto',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxSizing: 'border-box'
+            color: '#6b7280',
+            fontSize: '12px',
+            fontWeight: '500'
           }}
         >
-          <span 
-            className="text-base font-medium" 
-            style={{ 
-              fontFamily: "'PingFang SC', sans-serif",
-              color: 'white',
-              margin: 0,
-              padding: 0,
-              boxSizing: 'border-box'
-            }}
-          >
-            {timeLeft === '非工作日' ? '今日休沐' : `剩余工时：${timeLeft}`}
-          </span>
+          <span>{timeLeft}</span>
         </div>
       )}
     </div>
