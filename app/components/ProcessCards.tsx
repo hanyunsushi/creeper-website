@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const ProcessCards = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
 
   const processCardsData = [
     {
@@ -44,9 +45,16 @@ const ProcessCards = () => {
     const processCards = containerRef.current?.querySelectorAll(".process-card");
     if (!processCards) return;
 
+    // 清理之前的ScrollTrigger实例
+    scrollTriggersRef.current.forEach(trigger => trigger.kill());
+    scrollTriggersRef.current = [];
+
+    const triggers: ScrollTrigger[] = [];
+
     processCards.forEach((card, index) => {
+      // 固定卡片的ScrollTrigger
       if (index < processCards.length - 1) {
-        ScrollTrigger.create({
+        const pinTrigger = ScrollTrigger.create({
           trigger: card,
           start: "top top",
           endTrigger: processCards[processCards.length - 1],
@@ -55,10 +63,12 @@ const ProcessCards = () => {
           pinSpacing: false,
           id: `card-pin-${index}`,
         });
+        triggers.push(pinTrigger);
       }
 
+      // 卡片动画的ScrollTrigger
       if (index < processCards.length - 1) {
-        ScrollTrigger.create({
+        const animationTrigger = ScrollTrigger.create({
           trigger: processCards[index + 1],
           start: "top bottom",
           end: "top top",
@@ -75,8 +85,18 @@ const ProcessCards = () => {
             });
           },
         });
+        triggers.push(animationTrigger);
       }
     });
+
+    // 保存所有ScrollTrigger实例
+    scrollTriggersRef.current = triggers;
+
+    // 清理函数
+    return () => {
+      scrollTriggersRef.current.forEach(trigger => trigger.kill());
+      scrollTriggersRef.current = [];
+    };
   }, []);
 
   return (

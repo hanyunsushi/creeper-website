@@ -154,7 +154,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
             wordClass: "word word-no-clip"
         });
 
-        const allImageSources = Array.from({ length: 35 }, (_, i) => `/img${i + 1}.jpeg`);
+        const allImageSources = Array.from({ length: 25 }, (_, i) => `/img${i + 1}.jpeg`);
 
         const getRandomImageSet = () => {
             const shuffled = [...allImageSources].sort(() => 0.5 - Math.random());
@@ -194,7 +194,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
                             if (!imgElement) return;
 
                             if (cycle === totalCycles - 1 && img === heroImage) {
-                                imgElement.src = `/img5.jpeg`;
+                                imgElement.src = `/竖向大屏标志.jpeg`;
                                 gsap.set(".hero-img img", { scale: 1 }); // 与StaticHomePage保持一致
                             } else {
                                 imgElement.src = randomImages[index];
@@ -380,7 +380,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
         </div>
         <div className="grid-row">
           <div className="img"><img src="/img4.jpeg" alt="" /></div>
-          <div className="img hero-img"><img src="/img5.jpeg" alt="" /></div>
+          <div className="img hero-img"><img src="/竖向大屏标志.jpeg" alt="" /></div>
           <div className="img"><img src="/img6.jpeg" alt="" /></div>
         </div>
         <div className="grid-row">

@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const WhoWeAre = () => {
   const containerRef = useRef<HTMLElement>(null);
+  const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
 
   useGSAP(() => {
     const whoweareScroll = document.querySelector(".whoweare-scroll") as HTMLElement;
@@ -28,7 +29,8 @@ const WhoWeAre = () => {
       { id: "#whoweare-img-5", endTranslateX: -900 },
     ];
 
-    ScrollTrigger.create({
+    // 创建剪切路径动画的ScrollTrigger
+    const clipPathTrigger = ScrollTrigger.create({
       trigger: ".whoweare",
       start: "top bottom",
       end: `bottom+=${window.innerHeight * 2} top`,
@@ -43,7 +45,8 @@ const WhoWeAre = () => {
       },
     } as any);
 
-    ScrollTrigger.create({
+    // 创建主要滚动动画的ScrollTrigger
+    const mainScrollTrigger = ScrollTrigger.create({
       trigger: ".whoweare",
       start: "top top",
       end: `+=${window.innerHeight * 6}`,
@@ -80,8 +83,12 @@ const WhoWeAre = () => {
       },
     });
 
-    images.forEach((img) => {
-      ScrollTrigger.create({
+    // 保存主要的ScrollTrigger实例
+    scrollTriggersRef.current.push(clipPathTrigger, mainScrollTrigger);
+
+    // 为每个图片创建ScrollTrigger
+    const imageScrollTriggers = images.map((img) => {
+      return ScrollTrigger.create({
         trigger: ".whoweare",
         start: "top top",
         end: `+=${window.innerHeight * 6}`,
@@ -98,6 +105,15 @@ const WhoWeAre = () => {
         },
       });
     });
+
+    // 保存图片ScrollTrigger实例
+    scrollTriggersRef.current.push(...imageScrollTriggers);
+
+    // 清理函数
+    return () => {
+      scrollTriggersRef.current.forEach(trigger => trigger.kill());
+      scrollTriggersRef.current = [];
+    };
   }, []);
 
   return (

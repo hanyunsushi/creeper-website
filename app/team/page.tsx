@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import DiagonalSlider from '../components/DiagonalSlider';
 import Copy from '../components/Copy';
@@ -24,6 +24,8 @@ const TeamPage: React.FC = () => {
   const [isCheckingAccess, setIsCheckingAccess] = useState(true);
   const studioRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
 
   // 处理刷新重定向
   useEffect(() => {
@@ -47,7 +49,7 @@ const TeamPage: React.FC = () => {
         }
         // 检查完成
         setIsCheckingAccess(false);
-      }, 100); // 减少到100ms，加快检查速度
+      }, 50); // 减少到50ms，进一步加快检查速度
       
       return () => clearTimeout(timer);
     }
@@ -72,7 +74,7 @@ const TeamPage: React.FC = () => {
       if ('requestIdleCallback' in window) {
         (window as any).requestIdleCallback(triggerPageReady);
       } else {
-        setTimeout(triggerPageReady, 100);
+        setTimeout(triggerPageReady, 50);
       }
     }
 
@@ -80,12 +82,49 @@ const TeamPage: React.FC = () => {
     return () => {
       // 标记组件已卸载
       mountedRef.current = false;
+      
+      // 清理所有ScrollTrigger实例
+      scrollTriggersRef.current.forEach(trigger => trigger.kill());
+      scrollTriggersRef.current = [];
+      
+      // 清理RAF循环
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      
+      // 清理Lenis
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
     };
+  }, []);
+
+  // 防抖的RAF函数
+  const debouncedRaf = useCallback((time: number) => {
+    if (lenisRef.current && mountedRef.current) {
+      lenisRef.current.raf(time);
+    }
+    if (mountedRef.current) {
+      rafRef.current = requestAnimationFrame(debouncedRaf);
+    }
   }, []);
 
   // Lenis平滑滚动初始化
   useEffect(() => {
-    if (!isValidAccess) return;
+    if (!isValidAccess || !mountedRef.current) return;
+
+    // 先清理之前的实例
+    if (lenisRef.current) {
+      lenisRef.current.destroy();
+      lenisRef.current = null;
+    }
+
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
 
     // 检测是否为移动设备
     const isMobile = window.innerWidth <= 768;
@@ -100,7 +139,7 @@ const TeamPage: React.FC = () => {
           smoothTouch: true,
           touchMultiplier: 1.5,
           infinite: false,
-          lerp: 0.05,
+          lerp: 0.08, // 提高性能
           wheelMultiplier: 1,
           orientation: 'vertical' as const,
           smoothWheel: true,
@@ -115,7 +154,7 @@ const TeamPage: React.FC = () => {
           smoothTouch: false,
           touchMultiplier: 2,
           infinite: false,
-          lerp: 0.1,
+          lerp: 0.12, // 提高性能
           wheelMultiplier: 1,
           orientation: 'vertical' as const,
           smoothWheel: true,
@@ -125,53 +164,77 @@ const TeamPage: React.FC = () => {
     // 初始化Lenis
     lenisRef.current = new Lenis(scrollSettings);
 
-    // RAF循环
-    function raf(time: number) {
-      lenisRef.current?.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    // 启动RAF循环
+    rafRef.current = requestAnimationFrame(debouncedRaf);
 
-    // 连接Lenis和ScrollTrigger
-    lenisRef.current.on('scroll', ScrollTrigger.update);
+    // 连接Lenis和ScrollTrigger（使用防抖）
+    let scrollTimeout: NodeJS.Timeout;
+    lenisRef.current.on('scroll', () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        if (mountedRef.current) {
+          ScrollTrigger.update();
+        }
+      }, 16); // 约60fps
+    });
 
     // 清理函数
     return () => {
+      clearTimeout(scrollTimeout);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
       }
     };
-  }, [isValidAccess]);
+  }, [isValidAccess, debouncedRaf]);
 
   // Studio页面动画效果
   useGSAP(() => {
-    if (!studioRef.current) return;
+    if (!studioRef.current || !mountedRef.current) return;
 
     const missionLinkWrapper = studioRef.current.querySelector(".mission-link");
 
     if (missionLinkWrapper) {
       gsap.set(missionLinkWrapper, { y: 30, opacity: 0 });
 
-      ScrollTrigger.create({
+      const trigger = ScrollTrigger.create({
         trigger: missionLinkWrapper.closest(".mission-intro-copy"),
         start: "top 75%",
         once: true,
         onEnter: () => {
-          gsap.to(missionLinkWrapper, {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            delay: 1.2,
-            ease: "power3.out",
-          });
+          if (mountedRef.current) {
+            gsap.to(missionLinkWrapper, {
+              y: 0,
+              opacity: 1,
+              duration: 1,
+              delay: 1.2,
+              ease: "power3.out",
+            });
+          }
         },
       });
+
+      // 保存ScrollTrigger实例以便清理
+      scrollTriggersRef.current.push(trigger);
     }
 
-    // 刷新ScrollTrigger以确保所有动画正常工作
-    ScrollTrigger.refresh();
-  });
+    // 延迟刷新，避免初始化时的性能问题
+    setTimeout(() => {
+      if (mountedRef.current) {
+        ScrollTrigger.refresh();
+      }
+    }, 100);
+
+    // 清理函数
+    return () => {
+      scrollTriggersRef.current.forEach(trigger => trigger.kill());
+      scrollTriggersRef.current = [];
+    };
+  }, [isValidAccess]);
 
   // 如果正在检查访问权限，显示空白页面（避免闪烁）
   if (isCheckingAccess) {
@@ -340,10 +403,8 @@ const TeamPage: React.FC = () => {
               </p>
               <br />
               <h2>
-                Our work has been recognized by digital platforms and design
-                communities for its clarity, consistency, and attention to
-                detail. We focus on building systems that go beyond visuals
-                experiences.
+                At the core of Hinaw + Partners is a spirit of collaboration, youth energy, and a commitment to quality. Our cross-industry approach allows us to innovate and adapt quickly, delivering value through diverse offerings that reflect contemporary tastes and needs.
+                Whether you're looking for entertainment, transportation, lifestyle services, or automotive care, Hinaw + Partners is your go-to partner for modern, reliable, and exciting experiences.
               </h2>
             </Copy>
           </div>

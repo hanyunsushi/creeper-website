@@ -31,6 +31,15 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
         initialSlide.setAttribute('data-slide-index', '0');
       }
     }
+
+    // 清理函数
+    return () => {
+      setMounted(false);
+      // 清理所有GSAP动画
+      if (sliderRef.current) {
+        gsap.killTweensOf(sliderRef.current.querySelectorAll("*"));
+      }
+    };
   }, []);
 
   const handleSliderClick = () => {

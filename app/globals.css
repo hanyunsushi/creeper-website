@@ -163,6 +163,12 @@ html {
   overflow-x: hidden;
 }
 
+/* 优化图片加载性能 */
+img {
+  loading: lazy;
+  decode: async;
+}
+
 body {
   min-height: 100%;
   background: black;
