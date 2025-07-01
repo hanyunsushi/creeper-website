@@ -255,8 +255,8 @@ export default function WorkdayCountdown({ className = "" }: WorkdayCountdownPro
             color: 'white',
             fontSize: '12px',
             fontWeight: '500'
-          }}
-        >
+            }}
+          >
           <span>加班中，辛苦了！</span>
         </div>
       ) : (

@@ -662,38 +662,38 @@ export default function ContactPage() {
   return (
     <FixedSizeContainer>
       {pageLoaded ? (
-        <ScaleContainer scale={scale}>
+      <ScaleContainer scale={scale}>
           <LeftSection>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              onAnimationComplete={() => {
-                // 动画完成后也发出准备完成事件
-                const pageReadyEvent = new Event('page-component-ready');
-                window.dispatchEvent(pageReadyEvent);
-              }}
-            >
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          onAnimationComplete={() => {
+            // 动画完成后也发出准备完成事件
+            const pageReadyEvent = new Event('page-component-ready');
+            window.dispatchEvent(pageReadyEvent);
+          }}
+        >
               <MultilingualText />
             </motion.div>
           </LeftSection>
           
           <RightSection>
-            <motion.div
+          <motion.div
               className="bg-transparent p-0"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
                         <FormLabel className="text-black font-medium">姓名</FormLabel>
-                        <FormControl>
+                      <FormControl>
                           <Input 
                             placeholder="" 
                             {...field} 
@@ -712,18 +712,18 @@ export default function ContactPage() {
                               e.target.style.boxShadow = '';
                             }}
                           />
-                        </FormControl>
+                      </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
                         <FormLabel className="text-black font-medium">邮箱</FormLabel>
-                        <FormControl>
+                      <FormControl>
                           <Input 
                             placeholder="" 
                             {...field} 
@@ -742,18 +742,18 @@ export default function ContactPage() {
                               e.target.style.boxShadow = '';
                             }}
                           />
-                        </FormControl>
+                      </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                    <FormItem>
                         <FormLabel className="text-black font-medium">留言</FormLabel>
-                        <FormControl>
+                      <FormControl>
                           <Textarea 
                             placeholder="" 
                             {...field} 
@@ -772,11 +772,11 @@ export default function ContactPage() {
                               e.target.style.boxShadow = '';
                             }}
                           />
-                        </FormControl>
+                      </FormControl>
                         <FormMessage className="text-gray-500 text-xs" />
-                      </FormItem>
-                    )}
-                  />
+                    </FormItem>
+                  )}
+                />
                   <div>
                     <FormLabel className="text-black font-medium block mb-4">您的预算</FormLabel>
                     <div className="flex flex-wrap gap-2">
@@ -796,24 +796,24 @@ export default function ContactPage() {
                       >
                         100K-300K
                       </Button>
-                      <Button 
+                <Button 
                         type="button"
                         variant="outline"
                         className="rounded-full border border-gray-400 bg-transparent text-black hover:bg-gray-100"
                         onClick={() => appendBudgetToMessage("300K+")}
-                      >
+                >
                         300K+
-                      </Button>
+                </Button>
                     </div>
                   </div>
                   <div className="flex justify-end">
                     <AnimatedSendButton isSubmitting={isSubmitting} />
                   </div>
-                </form>
-              </Form>
-            </motion.div>
+              </form>
+            </Form>
+          </motion.div>
           </RightSection>
-        </ScaleContainer>
+      </ScaleContainer>
       ) : (
         <div className="flex items-center justify-center w-full h-full bg-[#e6eef5]">
           {/* 空白占位，避免闪烁 */}

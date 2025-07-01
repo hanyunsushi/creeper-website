@@ -2,16 +2,28 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import TeamSection from '../components/TeamSection';
-import HorizontalScrollSlider from '../components/HorizontalScrollSlider';
-import AnimatedText from '../components/AnimatedText';
 import DiagonalSlider from '../components/DiagonalSlider';
+import Copy from '../components/Copy';
+import BtnLink from '../components/BtnLink';
+import WhoWeAre from '../components/WhoWeAre';
+import ProcessCards from '../components/ProcessCards';
+import StudioFooter from '../components/StudioFooter';
+
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import Lenis from 'lenis';
+
+gsap.registerPlugin(SplitText, ScrollTrigger);
 
 const TeamPage: React.FC = () => {
   const router = useRouter();
   const mountedRef = useRef(false);
   const [isValidAccess, setIsValidAccess] = useState(false);
   const [isCheckingAccess, setIsCheckingAccess] = useState(true);
+  const studioRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   // 处理刷新重定向
   useEffect(() => {
@@ -71,6 +83,96 @@ const TeamPage: React.FC = () => {
     };
   }, []);
 
+  // Lenis平滑滚动初始化
+  useEffect(() => {
+    if (!isValidAccess) return;
+
+    // 检测是否为移动设备
+    const isMobile = window.innerWidth <= 768;
+    
+    const scrollSettings = isMobile
+      ? {
+          duration: 1,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          direction: 'vertical' as const,
+          gestureDirection: 'vertical' as const,
+          smooth: true,
+          smoothTouch: true,
+          touchMultiplier: 1.5,
+          infinite: false,
+          lerp: 0.05,
+          wheelMultiplier: 1,
+          orientation: 'vertical' as const,
+          smoothWheel: true,
+          syncTouch: true,
+        }
+      : {
+          duration: 1.2,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          direction: 'vertical' as const,
+          gestureDirection: 'vertical' as const,
+          smooth: true,
+          smoothTouch: false,
+          touchMultiplier: 2,
+          infinite: false,
+          lerp: 0.1,
+          wheelMultiplier: 1,
+          orientation: 'vertical' as const,
+          smoothWheel: true,
+          syncTouch: true,
+        };
+
+    // 初始化Lenis
+    lenisRef.current = new Lenis(scrollSettings);
+
+    // RAF循环
+    function raf(time: number) {
+      lenisRef.current?.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // 连接Lenis和ScrollTrigger
+    lenisRef.current.on('scroll', ScrollTrigger.update);
+
+    // 清理函数
+    return () => {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+    };
+  }, [isValidAccess]);
+
+  // Studio页面动画效果
+  useGSAP(() => {
+    if (!studioRef.current) return;
+
+    const missionLinkWrapper = studioRef.current.querySelector(".mission-link");
+
+    if (missionLinkWrapper) {
+      gsap.set(missionLinkWrapper, { y: 30, opacity: 0 });
+
+      ScrollTrigger.create({
+        trigger: missionLinkWrapper.closest(".mission-intro-copy"),
+        start: "top 75%",
+        once: true,
+        onEnter: () => {
+          gsap.to(missionLinkWrapper, {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            delay: 1.2,
+            ease: "power3.out",
+          });
+        },
+      });
+    }
+
+    // 刷新ScrollTrigger以确保所有动画正常工作
+    ScrollTrigger.refresh();
+  });
+
   // 如果正在检查访问权限，显示空白页面（避免闪烁）
   if (isCheckingAccess) {
     return (
@@ -94,8 +196,8 @@ const TeamPage: React.FC = () => {
   }
 
   return (
-    <div style={{ position: 'relative' }}>
-      {/* 第一部分：DiagonalSlider */}
+    <>
+      {/* 第一部分：保留原始的DiagonalSlider */}
       <div 
         style={{ 
           height: '100vh', 
@@ -106,80 +208,150 @@ const TeamPage: React.FC = () => {
         <DiagonalSlider height="100vh" />
       </div>
       
-      {/* 第二部分：TeamSection */}
-      <div 
-        className="team-page-container"
-        style={{
-          minHeight: '100vh',
-          background: '#000',
-          position: 'relative',
-          padding: '4rem 2rem',
-          zIndex: 1
-        }}
-      >
-        <TeamSection />
+      {/* Wu-Wei Studio 页面内容 */}
+      <div className="studio" ref={studioRef} style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        backgroundColor: '#000',
+        color: '#e4e7df'
+      }}>
+
+
+        <section 
+          className="studio-header"
+          style={{
+            width: '100%',
+            padding: '5rem 1.5rem 10rem 1.5rem',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center',
+            color: '#e4e7df'
+          }}
+        >
+          <div 
+            className="studio-header-copy"
+            style={{ width: '60%' }}
+          >
+            <Copy>
+              <h2>
+                At Wu Wei Studio, we approach every project with quiet focus.
+                Through close collaboration and considered process, we build
+                digital work that reflects both the needs of our clients and the
+                values of our practice.
+              </h2>
+            </Copy>
+          </div>
+        </section>
+
+        <WhoWeAre />
+
+        <section 
+          className="mission-intro"
+          style={{
+            position: 'relative',
+            width: '100vw',
+            height: '100svh',
+            padding: '1.5rem',
+            backgroundColor: '#e6eef5',
+            color: '#000',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '3rem'
+          }}
+        >
+          <div 
+            className="mission-intro-col-sm"
+            style={{ flex: 2 }}
+          ></div>
+          <div 
+            className="mission-intro-col-lg"
+            style={{ flex: 4 }}
+          >
+            <div 
+              className="mission-intro-copy"
+              style={{
+                width: '75%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.5rem'
+              }}
+            >
+              <Copy>
+                <h3>
+                  We are a digital studio dedicated to creating clear and
+                  purposeful online experiences. Our work is rooted in
+                  structure, guided by systems, and shaped through close
+                  collaboration.
+                </h3>
+                <br />
+                <h3>
+                  With a focus on design and development, we build scalable
+                  solutions that reflect quiet precision and long-term value.
+                  Every project is an exercise in restraint, intention, and
+                  technical care.
+                </h3>
+              </Copy>
+
+              <div 
+                className="mission-link"
+                style={{ marginTop: '4.5rem' }}
+              >
+                <BtnLink route="/work" label="View Work" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <ProcessCards />
+
+        <section 
+          className="recognition"
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100svh',
+            padding: '1.5rem',
+            backgroundColor: '#000',
+            color: '#e4e7df',
+            overflow: 'hidden',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center'
+          }}
+        >
+          <div 
+            className="recognition-copy"
+            style={{
+              width: '60%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '3rem'
+            }}
+          >
+            <Copy>
+              <p 
+                className="sm caps"
+                style={{ color: '#666666' }}
+              >
+                (Recognition)
+              </p>
+              <br />
+              <h2>
+                Our work has been recognized by digital platforms and design
+                communities for its clarity, consistency, and attention to
+                detail. We focus on building systems that go beyond visuals
+                experiences.
+              </h2>
+            </Copy>
+          </div>
+        </section>
       </div>
       
-      {/* 第三部分：HorizontalScrollSlider */}
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <HorizontalScrollSlider />
-      </div>
-      
-      {/* 第四部分：AnimatedText */}
-      <div 
-        style={{ 
-          height: '500vh', // 增加高度为5个视窗，给AnimatedText足够的滚动空间
-          position: 'relative',
-          zIndex: 1
-        }}
-      >
-        <AnimatedText 
-          paragraphs={[
-            "Hinaw + Partners是一个充满活力的创意空间，我们的团队由思考敏捷、构建专注的设计师组成。这不仅仅是一个工具平台，更是将大胆创意转化为生动界面的地方，通过色彩、节奏和创意控制来实现。",
-            "我们相信，优秀的设计始于clarity明晰，终于expression表达。这就是为什么Hinaw + Partners致力于简化您的工作流程，同时扩展您的创意触及范围。从最初的概念到最终交付，这是一个让您的想法成形、调色板焕发生机、界面开始展现的空间。"
-          ]}
-          backgroundColor="#141414"
-          height="100vh"
-        />
-      </div>
-      
-      {/* 第五部分：结尾区块 */}
-      {/* <div 
-        style={{
-          minHeight: '100vh',
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1,
-          padding: '4rem 2rem'
-        }}
-      >
-        <div style={{
-          textAlign: 'center',
-          color: '#fff',
-          maxWidth: '800px'
-        }}>
-          <h1 style={{
-            fontSize: 'clamp(2rem, 6vw, 4rem)',
-            marginBottom: '2rem',
-            fontWeight: '700',
-            lineHeight: '1.2'
-          }}>
-            Built for designers who shape the web
-          </h1>
-          <p style={{
-            fontSize: 'clamp(1.1rem, 2.5vw, 1.3rem)',
-            lineHeight: '1.6',
-            opacity: 0.9,
-            marginBottom: '3rem'
-          }}>
-            加入我们，一起创造下一代数字体验
-          </p>
-        </div>
-      </div> */}
-    </div>
+      <StudioFooter />
+    </>
   );
 };
 
