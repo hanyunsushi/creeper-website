@@ -14,12 +14,12 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
   const [mounted, setMounted] = useState(false);
 
   const sliderContent = [
-    "Echoes",
-    "Ethereal", 
-    "Neon Void",
-    "Mystics",
-    "Horizons",
-    "Dystopian",
+    "cinema",
+    "rental", 
+    "garage",
+    "Healthy Café",
+    "maid Café",
+    "software",
   ];
 
   useEffect(() => {
@@ -156,7 +156,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
           <img src="/x-slider/slider-1-1.jpg" alt="Slider image 1-1" />
         </div>
         <div className="slide-content">
-          <h1>Echoes</h1>
+          <h1>{sliderContent[0]}</h1>
         </div>
         <div className="slide-img slide-img-2">
           <img src="/x-slider/slider-1-2.jpg" alt="Slider image 1-2" />

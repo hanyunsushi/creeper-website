@@ -51,7 +51,7 @@ const StudioFooter = () => {
       ref={footerRef}
       style={{
         position: "relative",
-        width: "100vw",
+        width: "100%",
         padding: "1.5rem 1.5rem 1.5rem 1.5rem",
         backgroundColor: "#000",
         color: "#e4e7df",
@@ -59,7 +59,8 @@ const StudioFooter = () => {
         display: "flex",
         flexDirection: "column",
         gap: "4.5rem",
-        marginBottom: "-10px" // 修复底部白条空隙
+        marginBottom: "-20px",
+        boxSizing: "border-box"
       }}
     >
       <div 
@@ -96,7 +97,7 @@ const StudioFooter = () => {
             </div>
           </div>
           <div className="footer-social">
-            <a href="mailto:contact@codegrid.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="mailto:contact" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>Email</h2>
@@ -105,7 +106,7 @@ const StudioFooter = () => {
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com/@codegrid" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://www.youtube.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>LinkedIn</h2>
@@ -114,7 +115,7 @@ const StudioFooter = () => {
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com/@codegrid" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://www.youtube.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>Behance</h2>
@@ -123,7 +124,7 @@ const StudioFooter = () => {
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com/@codegrid" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://www.youtube.com/" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>Instagram</h2>
@@ -132,7 +133,7 @@ const StudioFooter = () => {
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://vimeo.com/codegrid" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://vimeo.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>Vimeo</h2>
@@ -157,7 +158,7 @@ const StudioFooter = () => {
         >
           <div className="footer-text" style={{ overflow: "hidden" }}>
             <div className="footer-text-content" style={{ display: "inline-block" }}>
-              <p className="sm caps">Developed by Codegrid</p>
+              <p className="sm caps">Developed by Hinaw</p>
             </div>
           </div>
         </div>

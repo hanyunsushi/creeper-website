@@ -285,24 +285,22 @@ const TeamPage: React.FC = () => {
           className="studio-header"
           style={{
             width: '100%',
-            padding: '5rem 1.5rem 10rem 1.5rem',
+            padding: '15rem 1.5rem 12rem 1.5rem',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             textAlign: 'center',
-            color: '#e4e7df'
+            color: '#e4e7df',
+            minHeight: '40vh'
           }}
         >
           <div 
             className="studio-header-copy"
-            style={{ width: '60%' }}
+            style={{ width: '60%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             <Copy>
               <h2>
-                At Wu Wei Studio, we approach every project with quiet focus.
-                Through close collaboration and considered process, we build
-                digital work that reflects both the needs of our clients and the
-                values of our practice.
+                Hinaw + Partners is a dynamic venture by young entrepreneurs redefining lifestyle and entertainment. With expertise across film post-production, variety content, transportation services, themed cafés, wellness dining, life-planning tech, and auto customization — we bring creativity, speed, and quality to every project.
               </h2>
             </Copy>
           </div>
@@ -314,7 +312,7 @@ const TeamPage: React.FC = () => {
           className="mission-intro"
           style={{
             position: 'relative',
-            width: '100vw',
+            width: '100%',
             height: '100svh',
             padding: '1.5rem',
             backgroundColor: '#e6eef5',
@@ -403,8 +401,7 @@ const TeamPage: React.FC = () => {
               </p>
               <br />
               <h2>
-                At the core of Hinaw + Partners is a spirit of collaboration, youth energy, and a commitment to quality. Our cross-industry approach allows us to innovate and adapt quickly, delivering value through diverse offerings that reflect contemporary tastes and needs.
-                Whether you're looking for entertainment, transportation, lifestyle services, or automotive care, Hinaw + Partners is your go-to partner for modern, reliable, and exciting experiences.
+                Hinaw + Partners combines youth, teamwork, and quality. Our flexible, cross-sector model helps us deliver modern solutions in entertainment, transport, lifestyle, and auto services — fast, fresh, and reliable.
               </h2>
             </Copy>
           </div>
