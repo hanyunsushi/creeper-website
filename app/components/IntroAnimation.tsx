@@ -194,7 +194,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
                             if (!imgElement) return;
 
                             if (cycle === totalCycles - 1 && img === heroImage) {
-                                imgElement.src = `/LED像素特写.png`;
+                                imgElement.src = `/Logo on Sphere.png`;
                                 gsap.set(".hero-img img", { scale: 1 }); // 与StaticHomePage保持一致
                             } else {
                                 imgElement.src = randomImages[index];
@@ -380,7 +380,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
         </div>
         <div className="grid-row">
           <div className="img"><img src="/img4.jpeg" alt="" /></div>
-          <div className="img hero-img"><img src="/LED像素特写.png" alt="" /></div>
+          <div className="img hero-img"><img src="/Logo on Sphere.png" alt="" /></div>
           <div className="img"><img src="/img6.jpeg" alt="" /></div>
         </div>
         <div className="grid-row">

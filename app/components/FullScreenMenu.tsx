@@ -107,12 +107,12 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
 
   // Define navigation data here
   const internalLinks: NavLink[] = [
-    { href: "/", label: "首页", img: "/fullscreen-sidebar/img-1.jpg" },
-    { href: "/explore", label: "Database", img: "/fullscreen-sidebar/img-2.jpg" },
-    { href: "/contact", label: "联系", img: "/fullscreen-sidebar/img-3.jpg" },
-    { href: "/ring", label: "Ring", img: "/fullscreen-sidebar/img-4.jpg" },
-    { href: "/elliptical-carousel", label: "视频轮播", img: "/fullscreen-sidebar/img-1.jpg" },
-    { href: "/arc-vision", label: "弧面视野拖动", img: "/fullscreen-sidebar/img-5.jpg" },
+    { href: "/", label: "HOME", img: "/fullscreen-sidebar/HOME Surreal Collage Poster.png" },
+    { href: "/explore", label: "DATABASE", img: "/fullscreen-sidebar/DATABASE Surreal Collage Poster.png" },
+    { href: "/contact", label: "CONTACT", img: "/fullscreen-sidebar/CONTACT Surreal Collage Poster.png" },
+    { href: "/ring", label: "RING", img: "/fullscreen-sidebar/img-4.jpg" },
+    { href: "/elliptical-carousel", label: "CINEMA", img: "/fullscreen-sidebar/img-1.jpg" },
+    { href: "/arc-vision", label: "TELESCOPE", img: "/fullscreen-sidebar/img-5.jpg" },
   ];
 
   const externalLinks = [

@@ -341,17 +341,11 @@ const TeamPage: React.FC = () => {
             >
               <Copy>
                 <h3>
-                  We are a digital studio dedicated to creating clear and
-                  purposeful online experiences. Our work is rooted in
-                  structure, guided by systems, and shaped through close
-                  collaboration.
+                  Hinaw + Partners is a dynamic startup founded by passionate young entrepreneurs. Guided by innovation and creativity, we aim to connect with modern consumers through fresh ideas and deep market insights.
                 </h3>
                 <br />
                 <h3>
-                  With a focus on design and development, we build scalable
-                  solutions that reflect quiet precision and long-term value.
-                  Every project is an exercise in restraint, intention, and
-                  technical care.
+                  We operate across industries — entertainment, lifestyle, tech, and automotive — offering unique, forward-thinking services tailored to today's fast-changing world.
                 </h3>
               </Copy>
 
@@ -359,7 +353,7 @@ const TeamPage: React.FC = () => {
                 className="mission-link"
                 style={{ marginTop: '4.5rem' }}
               >
-                <BtnLink route="/work" label="View Work" />
+                <BtnLink route="/ring" label="View Team" />
               </div>
             </div>
           </div>
@@ -372,7 +366,7 @@ const TeamPage: React.FC = () => {
           style={{
             position: 'relative',
             width: '100%',
-            height: '100svh',
+            height: '70svh',
             padding: '1.5rem',
             backgroundColor: '#000',
             color: '#e4e7df',

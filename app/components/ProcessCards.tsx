@@ -16,28 +16,28 @@ const ProcessCards = () => {
       title: "Principles",
       image: "/images/process/process_001.jpeg",
       description:
-        "We design with restraint and intention. Every decision is shaped by a set of values—clarity, structure, and calm execution.",
+        "We are young entrepreneurs driven by innovation, teamwork, and quality — creating fresh experiences across entertainment, lifestyle, and tech.",
     },
     {
       index: "02",
       title: "Approach",
       image: "/images/process/process_002.jpeg",
       description:
-        "Our process is iterative and deliberate. We prioritize simplicity over excess, and build systems that scale with clarity.",
+        "Our approach blends creativity with action — shaping fresh solutions in entertainment, lifestyle, and tech for today's dynamic world.",
     },
     {
       index: "03",
       title: "Practice",
       image: "/images/process/process_003.jpeg",
       description:
-        "We work at the intersection of design and code. Every detail is shaped by consistency, rhythm, and quiet precision.",
+        "Our practice is rooted in real-world needs, shaping smart, creative solutions across entertainment, lifestyle, and digital experiences.",
     },
     {
       index: "04",
       title: "Vision",
       image: "/images/process/process_004.jpeg",
       description:
-        "We believe the web should feel honest and effortless. Our aim is to create digital experiences that stand the test of time.",
+        "Our vision is to shape the future through bold ideas, meaningful experiences, and cross-industry creativity that connects with today's world.",
     },
   ];
 
@@ -179,7 +179,7 @@ const ProcessCards = () => {
                   className="process-card-copy-title"
                   style={{ flex: 2 }}
                 >
-                  <p className="caps">(About the state)</p>
+                  <p className="caps">(About the Partnership)</p>
                 </div>
                 <div 
                   className="process-card-copy-description"

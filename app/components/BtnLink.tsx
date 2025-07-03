@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { IoMdArrowForward } from "react-icons/io";
+import { useTransitionRouter } from "next-view-transitions";
 
 interface BtnLinkProps {
   label: string;
@@ -9,11 +10,38 @@ interface BtnLinkProps {
 }
 
 const BtnLink = ({ label, route, dark = false }: BtnLinkProps) => {
-  const router = useRouter();
+  const router = useTransitionRouter();
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    router.push(route);
+    
+    // 设置导航标记（如果是跳转到team页面）
+    if (route === "/ring") {
+      sessionStorage.setItem('team-navigation', 'true');
+    }
+    
+    // 使用与主页hero图片相同的View Transitions动画
+    const slideInOut = () => {
+      document.documentElement.animate(
+        [
+          {
+            clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
+          },
+          {
+            clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+          },
+        ],
+        {
+          duration: 2000,
+          easing: "cubic-bezier(0.9, 0, 0.1, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    };
+    
+    router.push(route, {
+      onTransitionReady: slideInOut,
+    });
   };
 
   return (

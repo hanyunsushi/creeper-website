@@ -97,34 +97,34 @@ const StudioFooter = () => {
             </div>
           </div>
           <div className="footer-social">
-            <a href="mailto:contact" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://space.bilibili.com/317189248?spm_id_from=888.127338.0.0" target="_blank" rel="noopener noreferrer" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
-                  <h2>Email</h2>
+                  <h2>Bilibili</h2>
                 </div>
               </div>
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://weibo.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
-                  <h2>LinkedIn</h2>
+                  <h2>Weibo</h2>
                 </div>
               </div>
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
-                  <h2>Behance</h2>
+                  <h2>Tiktok</h2>
                 </div>
               </div>
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://www.youtube.com/" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://www.instagram.com/pseudo_c.d/" target="_blank" rel="noopener noreferrer" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
                   <h2>Instagram</h2>
@@ -133,10 +133,10 @@ const StudioFooter = () => {
             </a>
           </div>
           <div className="footer-social">
-            <a href="https://vimeo.com" style={{ color: "#e4e7df", textDecoration: "none" }}>
+            <a href="https://weixin.qq.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e4e7df", textDecoration: "none" }}>
               <div className="footer-text" style={{ overflow: "hidden" }}>
                 <div className="footer-text-content" style={{ display: "inline-block" }}>
-                  <h2>Vimeo</h2>
+                  <h2>WeChat</h2>
                 </div>
               </div>
             </a>

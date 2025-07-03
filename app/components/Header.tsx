@@ -54,25 +54,14 @@ export default function Header({ noBackground = false }: HeaderProps) {
       {!isEllipticalCarouselPage && (
         <div className="fixed top-4 left-4 z-[100]">
           <div className="logo">
-            <p style={{ 
-              fontSize: '14px', 
-              fontWeight: 500, 
-              margin: 0, 
-              padding: 0, 
-              lineHeight: 1, 
-              letterSpacing: '0.5px',
-              textShadow: '0 0 1px rgba(255, 255, 255, 0.2)'
-            }}>
-              <span style={{ 
-                fontWeight: 'bolder', 
-                color: '#fff',
-                WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.2)'
-              }}>Hinaw</span>
-              <span style={{
-                color: '#6a6a6a',
-                WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.2)'
-              }}> + Partners</span>
-            </p>
+            <img 
+              src="/白底蓝块标志.png" 
+              alt="Hinaw + Partners" 
+              style={{ 
+                height: '28px', 
+                width: 'auto' 
+              }} 
+            />
           </div>
         </div>
       )}
