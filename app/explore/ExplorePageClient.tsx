@@ -67,15 +67,17 @@ export default function ExplorePageClient() {
   useEffect(() => {
     if (!mounted) return
     
-    // 禁用页面滚动
+    // 禁用页面滚动并设置背景色
     document.body.style.overflow = 'hidden'
     document.body.style.height = '100vh'
     document.body.style.margin = '0'
     document.body.style.padding = '0'
+    document.body.style.background = 'black'
     document.documentElement.style.overflow = 'hidden'
     document.documentElement.style.height = '100vh'
     document.documentElement.style.margin = '0'
     document.documentElement.style.padding = '0'
+    document.documentElement.style.background = 'black'
     
     const checkParams = async () => {
       try {
@@ -142,8 +144,10 @@ export default function ExplorePageClient() {
     return () => {
       document.body.style.overflow = 'unset'
       document.body.style.height = 'auto'
+      document.body.style.background = ''
       document.documentElement.style.overflow = 'unset'
       document.documentElement.style.height = 'auto'
+      document.documentElement.style.background = ''
     }
   }, [searchParams, router, mounted])
 
@@ -292,41 +296,45 @@ export default function ExplorePageClient() {
 
   if (isLoading || !mounted) {
     return (
-      <div className="fixed inset-0 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-          <div className="text-white">加载中...</div>
+      <div className="fixed inset-0 overflow-hidden bg-black flex items-center justify-center">
+        <div className="w-16 h-16 md:w-24 md:h-24">
+          <img 
+            src="/白底蓝块标志.png" 
+            alt="Hinaw + Partners" 
+            className="w-full h-full object-contain animate-pulse"
+          />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="fixed inset-0 overflow-hidden">
+    <div className="fixed inset-0 overflow-hidden bg-black">
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl px-4">
-        <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg flex">
+        <div className="bg-[#e6eef5]/90 backdrop-blur-md rounded-2xl shadow-lg flex overflow-hidden">
           {/* 左侧表单 */}
-          <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
-            <h1 className="text-3xl font-bold mb-2 text-gray-900">Hinaw + Partners</h1>
-            <h2 className="text-xl text-gray-600 mb-8">{isLogin ? '欢迎回来' : '注册新账户'}</h2>
+          <div className="w-full md:w-1/2 p-10 flex flex-col justify-center bg-[#e6eef5]">
+                          <h1 className="text-3xl font-bold mb-2 text-black">Hinaw + Partners</h1>
+              <h2 className="text-xl text-gray-700 mb-8">{isLogin ? '欢迎回来' : '注册新账户'}</h2>
             <form className="space-y-6" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-gray-700 mb-1">邮箱</label>
-                <input
+                <label className="block text-black mb-1">邮箱</label>
+                                  <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
                   placeholder="请输入邮箱"
                   required
                 />
               </div>
               <div>
-                <label className="block text-gray-700 mb-1">密码</label>
-                <input
+                <label className="block text-black mb-1">密码</label>
+                                  <input
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
                   placeholder="请输入密码"
                   required
                 />
@@ -334,38 +342,42 @@ export default function ExplorePageClient() {
               <div className="flex justify-between items-center">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 active:transform active:scale-95 active:bg-blue-800 hover:shadow-lg"
+                  className="w-full py-3 bg-black text-white border border-black rounded-lg font-semibold hover:bg-gray-900 transition-all duration-200 active:transform active:scale-95 active:bg-gray-800 hover:shadow-lg"
                 >
                   {isLogin ? '登录' : '注册'}
                 </button>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <a href="#" className="text-sm text-blue-500 hover:underline" onClick={e => {e.preventDefault(); setShowResetDialog(true); setResetEmail(email); setResetError(''); setResetSuccess('')}}>忘记密码？</a>
-                <span className="text-sm text-gray-500">
+                <a href="#" className="text-sm text-black hover:underline" onClick={e => {e.preventDefault(); setShowResetDialog(true); setResetEmail(email); setResetError(''); setResetSuccess('')}}>忘记密码？</a>
+                <span className="text-sm text-gray-700">
                   {isLogin ? '没有账号？' : '已有账号？'}
-                  <span className="text-blue-500 ml-1">点击右侧卡片切换</span>
+                  <span 
+                    className="text-black ml-1 cursor-pointer hover:underline"
+                    onClick={handleCardClick}
+                  >
+                    {isLogin ? '点击注册' : '点击登录'}
+                  </span>
                 </span>
               </div>
               {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
               {message && <p className="text-green-500 text-sm mt-2">{message}</p>}
             </form>
-            <div className="flex items-center my-6">
-              <div className="flex-grow h-px bg-gray-200" />
-              <span className="mx-4 text-gray-400">或使用以下方式继续</span>
-              <div className="flex-grow h-px bg-gray-200" />
+                          <div className="flex items-center my-6">
+              <div className="flex-grow h-px bg-gray-700" />
+              <span className="mx-4 text-gray-700">或使用以下方式继续</span>
+              <div className="flex-grow h-px bg-gray-700" />
             </div>
           </div>
           
-          {/* 右侧卡片翻转组件 */}
+          {/* 右侧图片 */}
           <div className="hidden md:flex w-1/2 relative flex-shrink-0">
-            <CardFlip 
-              frontTitle="点击切换"
-              frontContent={isLogin ? "注册新账户" : "登录已有账户"}
-              backTitle="Hinaw + Partners"
-              backContent={isLogin ? "创建一个新账户，开始使用我们的服务" : "使用您的账户登录，继续您的旅程"}
-              onCardClick={handleCardClick}
-              resetOnClick={true}
-            />
+            <div className="w-full h-full overflow-hidden">
+              <img 
+                src="/LED像素特写.png" 
+                alt="LED像素特写" 
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
         </div>
 
@@ -373,15 +385,15 @@ export default function ExplorePageClient() {
           <Dialog open={showResetDialog} onClose={() => setShowResetDialog(false)} className="fixed z-50 inset-0">
             <div className="flex items-center justify-center h-screen px-4">
               <div className="fixed inset-0 bg-black opacity-30" />
-              <div className="relative rounded-xl shadow-xl w-full max-w-sm mx-auto p-6 z-10" style={{ backgroundColor: 'white', opacity: 1, border: '1px solid #e5e7eb' }}>
-                <Dialog.Title className="text-lg font-bold mb-2">重置密码</Dialog.Title>
-                <p className="mb-4 text-gray-600">请输入绑定的邮箱地址，我们会发送重置密码邮件。</p>
-                <input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} className="w-full px-3 py-2 border rounded mb-2" placeholder="邮箱" />
+              <div className="relative rounded-xl shadow-xl w-full max-w-sm mx-auto p-6 z-10" style={{ backgroundColor: '#e6eef5', opacity: 1, border: '1px solid #ccc' }}>
+                <Dialog.Title className="text-lg font-bold mb-2 text-black">重置密码</Dialog.Title>
+                <p className="mb-4 text-gray-700">请输入绑定的邮箱地址，我们会发送重置密码邮件。</p>
+                <input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded mb-2" placeholder="邮箱" />
                 {resetError && <p className="text-red-500 text-sm mb-2">{resetError}</p>}
                 {resetSuccess && <p className="text-green-500 text-sm mb-2">{resetSuccess}</p>}
                 <div className="flex gap-2 mt-2">
-                  <button className="flex-1 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-all duration-200 hover:shadow-lg" onClick={handleResetPassword} disabled={resetLoading}>{resetLoading ? '发送中...' : '发送邮件'}</button>
-                  <button className="flex-1 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300" onClick={() => setShowResetDialog(false)}>取消</button>
+                  <button className="flex-1 py-2 bg-black text-white border border-black rounded hover:bg-gray-900 transition-all duration-200 hover:shadow-lg" onClick={handleResetPassword} disabled={resetLoading}>{resetLoading ? '发送中...' : '发送邮件'}</button>
+                  <button className="flex-1 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400" onClick={() => setShowResetDialog(false)}>取消</button>
                 </div>
               </div>
             </div>

@@ -1197,7 +1197,13 @@ export default function TablePage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen w-screen bg-black">
-        <div className="text-white text-2xl">加载中...</div>
+        <div className="w-16 h-16 md:w-24 md:h-24">
+          <img 
+            src="/白底蓝块标志.png" 
+            alt="Hinaw + Partners" 
+            className="w-full h-full object-contain animate-pulse"
+          />
+        </div>
       </div>
     )
   }

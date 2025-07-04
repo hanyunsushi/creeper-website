@@ -25,6 +25,7 @@ body:has([class*="explore"]) {
   height: 100vh !important;
   margin: 0 !important;
   padding: 0 !important;
+  background: black !important;
 }
 
 /* 特别针对主页，允许滚动 */

@@ -366,7 +366,7 @@ const TeamPage: React.FC = () => {
           style={{
             position: 'relative',
             width: '100%',
-            height: '70svh',
+            height: '100svh',
             padding: '1.5rem',
             backgroundColor: '#000',
             color: '#e4e7df',

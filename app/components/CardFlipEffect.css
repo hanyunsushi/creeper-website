@@ -1,20 +1,20 @@
 /* 卡片翻转效果样式 */
 :root {
-  --card-bg-bg: #07040e;
+  --card-bg-bg: #e6eef5;
   --card-cta-bg: radial-gradient(
     circle,
-    rgba(100, 47, 210, 1) 0%,
-    rgba(37, 17, 92, 1) 100%
+    rgba(230, 238, 245, 1) 0%,
+    rgba(200, 220, 240, 1) 100%
   );
   --card-fg-bg: radial-gradient(
     circle,
-    rgba(29, 20, 61, 0.95) 0%,
-    rgba(27, 13, 39, 0.95) 50%,
-    rgba(8, 5, 16, 0.95) 100%
+    rgba(230, 238, 245, 0.95) 0%,
+    rgba(210, 225, 240, 0.95) 50%,
+    rgba(200, 215, 230, 0.95) 100%
   );
-  --card-bg-border: rgba(82, 62, 155, 0.2);
-  --card-cta-border: rgba(82, 62, 155, 0.5);
-  --card-fg-border: rgba(82, 62, 155, 0.25);
+  --card-bg-border: rgba(180, 200, 220, 0.4);
+  --card-cta-border: rgba(180, 200, 220, 0.7);
+  --card-fg-border: rgba(180, 200, 220, 0.5);
 }
 
 .card-flip-container {
@@ -58,8 +58,8 @@
 }
 
 .card-flip-bg p {
-  color: #fff;
-  opacity: 0.25;
+  color: #333;
+  opacity: 0.6;
   font-size: 8px;
   font-weight: 600;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   top: 20%;
   right: 0;
   transform: rotate(90deg);
-  color: #fff;
+  color: #333;
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -95,7 +95,7 @@
   background: var(--card-fg-bg);
   backdrop-filter: blur(25px);
   border: 1px solid var(--card-fg-border);
-  color: #fff;
+  color: #333;
   transform-style: preserve-3d;
   transition: 0.5s;
 }
