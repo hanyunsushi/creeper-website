@@ -3,12 +3,16 @@
 import React, { useState, useEffect } from "react";
 import { useHeaderVisibility } from "./context/HeaderVisibilityContext";
 import IntroAnimation from "./components/IntroAnimation";
+import HeroSection from "./components/HeroSection";
+import LogoBar from "./components/LogoBar";
+import VideoScrollPlayer from "./components/VideoScrollPlayer";
+import StatsSection from "./components/StatsSection";
+import Testimonial from "./components/Testimonial";
 
 export default function Page() {
   const { setHeaderVisible } = useHeaderVisibility();
   const [animationComplete, setAnimationComplete] = useState(false);
 
-  // 检测是否在主页
   useEffect(() => {
     if (typeof window !== "undefined") {
       const isHomePage = window.location.pathname === "/";
@@ -24,14 +28,12 @@ export default function Page() {
     setHeaderVisible(true);
   }, [setHeaderVisible]);
 
-  // 检查是否已播放过动画（用于判断是否需要播放）
   const shouldPlayAnimation =
     typeof window !== "undefined"
       ? !sessionStorage.getItem("intro-played") &&
         window.location.pathname === "/"
       : false;
 
-  // 动画未完成时显示动画组件
   if (!animationComplete) {
     return (
       <IntroAnimation
@@ -41,7 +43,13 @@ export default function Page() {
     );
   }
 
-  // 动画完成后显示空白页面（因为原来的首页内容已移除）
-  // 实际首页内容由其他组件负责
-  return null;
+  return (
+    <div style={{ background: "#fff", color: "#000" }}>
+      <HeroSection />
+      <LogoBar />
+      <VideoScrollPlayer />
+      <StatsSection />
+      <Testimonial />
+    </div>
+  );
 }

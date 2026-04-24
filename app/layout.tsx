@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import HeaderWrapper from "./components/HeaderWrapper"
 import { AudioProvider } from "./context/AudioContext"
 import BackgroundWrapper from "./components/BackgroundWrapper"
+import BackgroundGrid from "./components/BackgroundGrid"
 import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
 import StagewiseToolbarWrapper from "./components/StagewiseToolbarWrapper"
@@ -58,6 +59,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} min-h-screen`} suppressHydrationWarning>
+        <BackgroundGrid />
         <RootLayoutContent>{children}</RootLayoutContent>
         
         {/* Stagewise Toolbar - Only in development */}
