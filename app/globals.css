@@ -160,7 +160,7 @@ body:has(.cinema-page) {
 /* 优化滚动体验 */
 html {
   scroll-behavior: auto; /* 让Lenis接管滚动 */
-  height: 100%;
+  min-height: 100%;
   overflow-x: hidden;
 }
 

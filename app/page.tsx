@@ -45,11 +45,13 @@ export default function Page() {
 
   return (
     <div style={{ background: "#fff", color: "#000" }}>
+      <div style={{ height: "100vh" }} />
       <HeroSection />
       <LogoBar />
       <VideoScrollPlayer />
       <StatsSection />
       <Testimonial />
+      <div style={{ height: "200vh" }} />
     </div>
   );
 }
