@@ -1,0 +1,159 @@
+/* IntroAnimation.css - Letter-by-Letter 打字机动画 */
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.intro-overlay.fade-out {
+  opacity: 0;
+}
+
+.intro-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+/* 主标题：逐字渐显 */
+.logo-main {
+  display: flex;
+  gap: 0;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: clamp(36px, 8vw, 64px);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.logo-letter {
+  color: #fff;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* 每个字母动画：H I N A W，间隔 0.25s */
+.logo-letter:nth-child(1) { animation: letterReveal 0.35s ease 0s forwards; }
+.logo-letter:nth-child(2) { animation: letterReveal 0.35s ease 0.25s forwards; }
+.logo-letter:nth-child(3) { animation: letterReveal 0.35s ease 0.5s forwards; }
+.logo-letter:nth-child(4) { animation: letterReveal 0.35s ease 0.75s forwards; }
+.logo-letter:nth-child(5) { animation: letterReveal 0.35s ease 1s forwards; }
+
+@keyframes letterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 进度点：同时出现，持续循环脉动 */
+.progress-dots {
+  display: flex;
+  gap: 16px;
+  opacity: 0;
+  animation: dotsAppear 0.3s ease 0s forwards;
+}
+
+@keyframes dotsAppear {
+  to { opacity: 1; }
+}
+
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #333;
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+
+/* 三个点错开脉动 */
+.progress-dot:nth-child(1) { animation-delay: 0s; }
+.progress-dot:nth-child(2) { animation-delay: 0.4s; }
+.progress-dot:nth-child(3) { animation-delay: 0.8s; }
+
+@keyframes dotPulse {
+  0%, 100% {
+    background: #333;
+    transform: scale(1);
+  }
+  50% {
+    background: #fff;
+    transform: scale(1.3);
+  }
+}
+
+/* 副标题：最后出现 */
+.logo-sub {
+  font-family: "DM Mono", monospace;
+  font-size: clamp(12px, 2.5vw, 16px);
+  color: #888;
+  letter-spacing: 0.15em;
+  opacity: 0;
+  animation: subReveal 0.5s ease 2.5s forwards;
+}
+
+@keyframes subReveal {
+  to { opacity: 0.7; }
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .logo-main {
+    font-size: 36px;
+  }
+
+  .logo-letter:nth-child(1) { animation: letterReveal 0.25s ease 0s forwards; }
+  .logo-letter:nth-child(2) { animation: letterReveal 0.25s ease 0.2s forwards; }
+  .logo-letter:nth-child(3) { animation: letterReveal 0.25s ease 0.4s forwards; }
+  .logo-letter:nth-child(4) { animation: letterReveal 0.25s ease 0.6s forwards; }
+  .logo-letter:nth-child(5) { animation: letterReveal 0.25s ease 0.8s forwards; }
+
+  .progress-dots {
+    gap: 12px;
+  }
+
+  .progress-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    animation: subReveal 0.4s ease 2s forwards;
+  }
+}
+
+/* Reduced motion 支持 */
+@media (prefers-reduced-motion: reduce) {
+  .logo-letter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .progress-dots {
+    animation: none;
+    opacity: 1;
+  }
+
+  .progress-dot {
+    animation: none;
+    background: #fff;
+  }
+
+  .logo-sub {
+    animation: none;
+    opacity: 0.7;
+  }
+}

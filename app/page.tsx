@@ -1,78 +1,47 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useHeaderVisibility } from './context/HeaderVisibilityContext';
+import React, { useState, useEffect } from "react";
+import { useHeaderVisibility } from "./context/HeaderVisibilityContext";
 import IntroAnimation from "./components/IntroAnimation";
 
 export default function Page() {
   const { setHeaderVisible } = useHeaderVisibility();
-  const [shouldPlayAnimation, setShouldPlayAnimation] = useState(false);
-  const [isMenuClosing, setIsMenuClosing] = useState(false);
+  const [animationComplete, setAnimationComplete] = useState(false);
 
-  // 检测是否应该播放动画 - 在主页时播放动画
+  // 检测是否在主页
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      // 检查导航类型
-      const navEntries = performance.getEntriesByType('navigation');
-      let navigationType = 'navigate';
-      
-      if (navEntries.length > 0) {
-        navigationType = (navEntries[0] as PerformanceNavigationTiming).type;
-      }
-      
-      // 如果在主页，无论是刷新还是首次访问都播放动画
-      if (window.location.pathname === '/') {
-        console.log(`检测到主页访问（${navigationType}），播放动画`);
-        setShouldPlayAnimation(true);
-        setHeaderVisible(false);
-      } else {
-        console.log('不在主页，不播放动画');
-        setShouldPlayAnimation(false);
+    if (typeof window !== "undefined") {
+      const isHomePage = window.location.pathname === "/";
+      if (!isHomePage) {
         setHeaderVisible(true);
+        setAnimationComplete(true);
       }
     }
   }, [setHeaderVisible]);
 
-  // 监听菜单状态变化，如果菜单正在收缩，则不播放动画
-  useEffect(() => {
-    if (isMenuClosing && shouldPlayAnimation) {
-      console.log('菜单正在收缩，取消动画播放');
-      setShouldPlayAnimation(false);
-      setHeaderVisible(true);
-    }
-  }, [isMenuClosing, shouldPlayAnimation, setHeaderVisible]);
-
-  // 检测菜单收缩状态
-  useEffect(() => {
-    const handleMenuClosing = () => {
-      console.log('菜单正在收缩，暂时阻止主页动画');
-      setIsMenuClosing(true);
-      setShouldPlayAnimation(false);
-      setHeaderVisible(true);
-      
-      setTimeout(() => {
-        setIsMenuClosing(false);
-        console.log('菜单收缩完成，允许主页动画');
-      }, 1500);
-    };
-    
-    window.addEventListener('menu-closing', handleMenuClosing);
-
-    return () => {
-      window.removeEventListener('menu-closing', handleMenuClosing);
-    };
-  }, [setHeaderVisible]);
-
-  // 动画完成的回调函数
   const handleAnimationComplete = React.useCallback(() => {
-    console.log('主页动画完成');
+    setAnimationComplete(true);
     setHeaderVisible(true);
   }, [setHeaderVisible]);
 
-  return (
-    <IntroAnimation 
-      onComplete={handleAnimationComplete} 
-      shouldPlayAnimation={shouldPlayAnimation}
-    />
-  );
+  // 检查是否已播放过动画（用于判断是否需要播放）
+  const shouldPlayAnimation =
+    typeof window !== "undefined"
+      ? !sessionStorage.getItem("intro-played") &&
+        window.location.pathname === "/"
+      : false;
+
+  // 动画未完成时显示动画组件
+  if (!animationComplete) {
+    return (
+      <IntroAnimation
+        onComplete={handleAnimationComplete}
+        shouldPlayAnimation={shouldPlayAnimation}
+      />
+    );
+  }
+
+  // 动画完成后显示空白页面（因为原来的首页内容已移除）
+  // 实际首页内容由其他组件负责
+  return null;
 }
