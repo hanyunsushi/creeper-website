@@ -1,63 +1,64 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useHomepageContent } from "../lib/homepageContent";
 
 const VideoScrollPlayer = () => {
-  const videoRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!videoRef.current || !sectionRef.current) return;
-
-    gsap.fromTo(
-      videoRef.current,
-      { width: "60%" },
-      {
-        width: "90%",
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top bottom",
-          end: "center center",
-          scrub: 1,
-        },
-      }
-    );
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+  const { video } = useHomepageContent();
 
   return (
-    <div
-      ref={sectionRef}
+    <section
+      className="homepage-section dify-grid-surface"
       style={{
         width: "100%",
+        position: "relative",
+        color: "#000",
+        overflow: "hidden",
         display: "flex",
+        alignItems: "center",
         justifyContent: "center",
-        padding: "40px 0 80px",
+        padding: 0,
       }}
     >
       <div
-        ref={videoRef}
-        style={{
-          aspectRatio: "16/9",
-          background: "#000",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#888",
-          fontSize: 14,
-        }}
+        className="dify-layout-frame dify-media-frame"
       >
-        [ 视频播放器 ]
+        <div className="dify-layout-cell media-top-cell" />
+        <div className="dify-layout-cell media-player-cell">
+          {video.src ? (
+            <video
+              controls
+              playsInline
+              poster={video.poster || undefined}
+              src={video.src}
+              style={{
+                width: "100%",
+                aspectRatio: "16/9",
+                background: "#000",
+                display: "block",
+                objectFit: "cover",
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                aspectRatio: "16/9",
+                background: "#000",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#888",
+                fontSize: 14,
+                borderRadius: 0,
+              }}
+            >
+              {video.label}
+            </div>
+          )}
+        </div>
+        <div className="dify-layout-cell media-bottom-cell" />
       </div>
-    </div>
+    </section>
   );
 };
 

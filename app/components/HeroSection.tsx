@@ -1,98 +1,106 @@
 "use client";
 
-const HeroSection = () => (
-  <section style={{ maxWidth: 1200, margin: "0 auto", padding: "80px 40px 60px" }}>
-    <div
-      style={{
-        display: "inline-block",
-        background: "#f0f4ff",
-        color: "#0052d9",
-        fontSize: 13,
-        padding: "6px 12px",
-        borderRadius: 4,
-        marginBottom: 24,
-        cursor: "pointer",
-      }}
-    >
-      v1.9.2 发布 双向集成: 连接外部 MCP Server ↗
-    </div>
+import { useHomepageContent } from "../lib/homepageContent";
 
-    <h1
-      style={{
-        fontSize: "clamp(36px, 5vw, 56px)",
-        fontWeight: 700,
-        color: "#000",
-        lineHeight: 1.2,
-        letterSpacing: -0.02,
-        marginBottom: 24,
-      }}
-    >
-      打造生产级 Agentic
-      <br />
-      <span style={{ color: "#0052d9" }}>工作流</span>
-    </h1>
+const HeroSection = () => {
+  const { hero } = useHomepageContent();
 
-    <div
-      style={{
-        fontSize: 14,
-        color: "#666",
-        marginBottom: 8,
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-      }}
-    >
-      <span style={{ color: "#0052d9" }}>●</span> 139.0k stars on{" "}
-      <a
-        href="https://github.com/langgenius/dify"
-        style={{ color: "#0052d9", textDecoration: "none" }}
-      >
-        GitHub
-      </a>
-    </div>
+  return (
+    <section className="dify-layout-frame hero-grid">
+      <div className="dify-layout-cell hero-badge-cell">
+        <span
+          style={{
+            color: "#0052d9",
+            fontSize: 13,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {hero.badge}
+        </span>
+      </div>
 
-    <p
-      style={{
-        fontSize: 15,
-        color: "#666",
-        lineHeight: 1.7,
-        maxWidth: 800,
-        marginBottom: 32,
-      }}
-    >
-      从今天起，轻松构建并部署生产级 Agentic AI 解决方案。Dify 提供 Agentic 工作流、RAG Pipeline、丰富的集成及可观测性等一站式能力，让 AI 触手可及。
-    </p>
+      <div className="dify-layout-cell hero-title-cell">
+        <h1
+          style={{
+            fontSize: "clamp(34px, 5vw, 76px)",
+            fontWeight: 700,
+            color: "#000",
+            lineHeight: 1.02,
+            letterSpacing: 0,
+            maxWidth: 920,
+          }}
+        >
+          {hero.title}
+          <span className="hero-subline">{hero.subtitle}</span>
+        </h1>
+      </div>
+      <div className="dify-layout-cell hero-title-side-cell" />
 
-    <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+      <div className="dify-layout-cell hero-meta-cell">
+        <div
+          style={{
+            fontSize: 14,
+            color: "#666",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ color: "#0052d9" }}>●</span>
+          <span className="hero-meta-copy">
+            <span>{hero.metricCn}</span>
+            <small>{hero.metricEn}</small>
+          </span>
+        </div>
+      </div>
+      <div className="dify-layout-cell hero-meta-side-cell" />
+
+      <div className="dify-layout-cell hero-copy-cell">
+        <p
+          style={{
+            fontSize: 15,
+            color: "#666",
+            lineHeight: 1.7,
+            maxWidth: 720,
+          }}
+        >
+          {hero.copyCn}
+          <span className="hero-copy-subline">{hero.copyEn}</span>
+        </p>
+      </div>
+      <div className="dify-layout-cell hero-copy-side-cell" />
+
       <button
+        className="dify-layout-cell hero-primary-cell"
         style={{
           background: "#0052d9",
           color: "#fff",
           border: "none",
-          padding: "12px 28px",
           fontSize: 14,
           cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
+          fontWeight: 600,
         }}
       >
-        立即开始 →
+        {hero.primaryCta}
       </button>
+
       <button
+        className="dify-layout-cell hero-secondary-cell"
         style={{
-          background: "none",
-          border: "none",
+          background: "rgba(255,255,255,0.54)",
           color: "#0052d9",
+          border: "none",
           fontSize: 14,
           cursor: "pointer",
-          fontWeight: 500,
+          fontWeight: 600,
         }}
       >
-        客服热线
+        {hero.secondaryCta}
       </button>
-    </div>
-  </section>
-);
+      <div className="dify-layout-cell hero-actions-side-cell" />
+    </section>
+  );
+};
 
 export default HeroSection;

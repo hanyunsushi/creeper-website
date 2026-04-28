@@ -1,16 +1,11 @@
 const Testimonial = () => (
   <div
-    style={{
-      maxWidth: 1200,
-      margin: "0 auto",
-      display: "flex",
-      minHeight: 360,
-    }}
+    className="dify-layout-frame testimonial-grid"
   >
     <div
+      className="testimonial-image-cell dify-layout-cell"
       style={{
-        flex: 1,
-        background: "#f5f5f5",
+        background: "rgba(245,245,245,0.78)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -24,8 +19,8 @@ const Testimonial = () => (
     </div>
 
     <div
+      className="testimonial-copy-cell dify-layout-cell"
       style={{
-        flex: 1,
         background: "#0052d9",
         padding: "48px 40px",
         color: "#fff",
@@ -52,7 +47,7 @@ const Testimonial = () => (
             opacity: 0.95,
           }}
         >
-          我们处在 AI 革命的早期，其特点是模型和生态快速演进，因此我们更加需要可以快速验证想法的工具——对于全面拥抱 AI 的 Volvo Cars，这就是 Dify 的价值所在。
+          我是一条纯纯的狗大便
         </div>
       </div>
 
@@ -67,16 +62,16 @@ const Testimonial = () => (
           <div
             style={{
               fontSize: 11,
-              letterSpacing: "0.25em",
+              letterSpacing: 0,
               opacity: 0.6,
               marginBottom: 8,
             }}
           >
-            VOLVO
+            酷力搏creeper
           </div>
-          <div style={{ fontSize: 14, fontWeight: 500 }}>王思群</div>
+          <div style={{ fontSize: 14, fontWeight: 500 }}>杨鼎</div>
           <div style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>
-            亚太区AI与数据主管
+            长沙项目总规划人
           </div>
         </div>
 

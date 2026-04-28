@@ -19,48 +19,41 @@ const StatsSection = () => {
   useEffect(() => {
     if (!sectionRef.current) return;
 
-    const items = sectionRef.current.querySelectorAll(".stat-item");
+    const section = sectionRef.current;
+    const ctx = gsap.context(() => {
+      const items = section.querySelectorAll(".stat-item");
 
-    gsap.fromTo(
-      items,
-      { opacity: 0, y: 24 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-        },
-      }
-    );
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 80%",
+          },
+        }
+      );
+    }, section);
 
     return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
+      ctx.revert();
     };
   }, []);
 
   return (
     <div
       ref={sectionRef}
-      style={{
-        maxWidth: 1200,
-        margin: "0 auto",
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        borderTop: "1px solid #e8e8e8",
-      }}
+      className="dify-layout-frame stats-grid"
     >
       {statsData.map((stat, i) => (
         <div
           key={i}
-          className="stat-item"
-          style={{
-            padding: "48px 32px",
-            borderRight: i < 3 ? "1px solid #e8e8e8" : "none",
-          }}
+          className="stat-item dify-layout-cell"
         >
           <div
             style={{
@@ -68,12 +61,12 @@ const StatsSection = () => {
               fontWeight: 700,
               color: "#000",
               lineHeight: 1,
-              letterSpacing: -0.02,
+              letterSpacing: 0,
             }}
           >
             {stat.value}
           </div>
-          <div style={{ fontSize: 14, color: "#666", marginTop: 8 }}>
+          <div style={{ fontSize: 14, color: "#666", marginTop: 0 }}>
             {stat.label}
           </div>
         </div>

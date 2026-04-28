@@ -1,199 +1,178 @@
 "use client";
-import { useRef } from "react";
+
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const processCardsData = [
+  {
+    index: "01",
+    title: "Principles",
+    image: "/images/process/process_001.jpeg",
+    description:
+      "We are young entrepreneurs driven by innovation, teamwork, and quality, creating fresh experiences across entertainment, lifestyle, and tech.",
+  },
+  {
+    index: "02",
+    title: "Approach",
+    image: "/images/process/process_002.jpeg",
+    description:
+      "Our approach blends creativity with action, shaping fresh solutions in entertainment, lifestyle, and tech for today's dynamic world.",
+  },
+  {
+    index: "03",
+    title: "Practice",
+    image: "/images/process/process_003.jpeg",
+    description:
+      "Our practice is rooted in real-world needs, shaping smart, creative solutions across entertainment, lifestyle, and digital experiences.",
+  },
+  {
+    index: "04",
+    title: "Vision",
+    image: "/images/process/process_004.jpeg",
+    description:
+      "Our vision is to shape the future through bold ideas, meaningful experiences, and cross-industry creativity that connects with today's world.",
+  },
+];
+
 const ProcessCards = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const processCardsData = [
-    {
-      index: "01",
-      title: "Principles",
-      image: "/images/process/process_001.jpeg",
-      description:
-        "We are young entrepreneurs driven by innovation, teamwork, and quality — creating fresh experiences across entertainment, lifestyle, and tech.",
-    },
-    {
-      index: "02",
-      title: "Approach",
-      image: "/images/process/process_002.jpeg",
-      description:
-        "Our approach blends creativity with action — shaping fresh solutions in entertainment, lifestyle, and tech for today's dynamic world.",
-    },
-    {
-      index: "03",
-      title: "Practice",
-      image: "/images/process/process_003.jpeg",
-      description:
-        "Our practice is rooted in real-world needs, shaping smart, creative solutions across entertainment, lifestyle, and digital experiences.",
-    },
-    {
-      index: "04",
-      title: "Vision",
-      image: "/images/process/process_004.jpeg",
-      description:
-        "Our vision is to shape the future through bold ideas, meaningful experiences, and cross-industry creativity that connects with today's world.",
-    },
-  ];
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
 
-  useGSAP(() => {
-    const processCards = containerRef.current?.querySelectorAll(".process-card");
-    if (!processCards) return;
+      const cards = Array.from(
+        sectionRef.current.querySelectorAll(".process-inline-card")
+      ) as HTMLElement[];
+      const detailSticky = sectionRef.current.querySelector(
+        ".process-detail-sticky"
+      ) as HTMLElement | null;
 
-    // 清理之前的ScrollTrigger实例
-    scrollTriggersRef.current.forEach(trigger => trigger.kill());
-    scrollTriggersRef.current = [];
-
-    const triggers: ScrollTrigger[] = [];
-
-    processCards.forEach((card, index) => {
-      // 固定卡片的ScrollTrigger
-      if (index < processCards.length - 1) {
-        const pinTrigger = ScrollTrigger.create({
-          trigger: card,
-          start: "top top",
-          endTrigger: processCards[processCards.length - 1],
-          end: "top top",
-          pin: true,
-          pinSpacing: false,
-          id: `card-pin-${index}`,
-        });
-        triggers.push(pinTrigger);
-      }
-
-      // 卡片动画的ScrollTrigger
-      if (index < processCards.length - 1) {
-        const animationTrigger = ScrollTrigger.create({
-          trigger: processCards[index + 1],
-          start: "top bottom",
-          end: "top top",
-          onUpdate: (self: any) => {
-            const progress = self.progress;
-            const scale = 1 - progress * 0.25;
-            const rotation = (index % 2 === 0 ? 5 : -5) * progress;
-            const afterOpacity = progress;
-
-            gsap.set(card, {
-              scale: scale,
-              rotation: rotation,
-              "--after-opacity": afterOpacity,
-            });
-          },
-        });
-        triggers.push(animationTrigger);
-      }
-    });
-
-    // 保存所有ScrollTrigger实例
-    scrollTriggersRef.current = triggers;
-
-    // 清理函数
-    return () => {
-      scrollTriggersRef.current.forEach(trigger => trigger.kill());
+      scrollTriggersRef.current.forEach((trigger) => trigger.kill());
       scrollTriggersRef.current = [];
-    };
-  }, []);
+
+      const triggers: ScrollTrigger[] = [];
+
+      if (detailSticky && cards.length > 0) {
+        const detailPinTrigger = ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top top",
+          endTrigger: cards[cards.length - 1],
+          end: "bottom bottom",
+          pin: detailSticky,
+          pinSpacing: false,
+          id: "process-detail-pin",
+        });
+        triggers.push(detailPinTrigger);
+      }
+
+      cards.forEach((card, index) => {
+        if (index < cards.length - 1) {
+          const pinTrigger = ScrollTrigger.create({
+            trigger: card,
+            start: "top top",
+            endTrigger: cards[cards.length - 1],
+            end: "top top",
+            pin: true,
+            pinSpacing: false,
+            id: `process-inline-pin-${index}`,
+          });
+          triggers.push(pinTrigger);
+        }
+
+        const activeTrigger = ScrollTrigger.create({
+          trigger: card,
+          start: "top center",
+          end: "bottom center",
+          onEnter: () => setActiveIndex(index),
+          onEnterBack: () => setActiveIndex(index),
+        });
+        triggers.push(activeTrigger);
+
+        if (index < cards.length - 1) {
+          const animationTrigger = ScrollTrigger.create({
+            trigger: cards[index + 1],
+            start: "top bottom",
+            end: "top top",
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              gsap.set(card, {
+                scale: 1,
+                rotation: 0,
+                "--after-opacity": progress * 0.06,
+              });
+            },
+          });
+          triggers.push(animationTrigger);
+        }
+      });
+
+      scrollTriggersRef.current = triggers;
+
+      return () => {
+        scrollTriggersRef.current.forEach((trigger) => trigger.kill());
+        scrollTriggersRef.current = [];
+      };
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <div className="process-cards" ref={containerRef} style={{
-      position: "relative",
-      width: "100%",
-      height: "100%",
-      backgroundColor: "#000"
-    }}>
-      {processCardsData.map((cardData, index) => (
-        <div 
-          key={index} 
-          className="process-card"
-          style={{
-            position: "relative",
-            width: "100vw",
-            height: "100svh",
-            backgroundColor: "#e6eef5",
-            color: "#000",
-            padding: "1.5rem",
-            display: "flex",
-            gap: "3rem",
-            willChange: "transform"
-          }}
-        >
-          <div 
-            className="process-card-index"
-            style={{
-              flex: 2,
-              color: "#000"
-            }}
-          >
-            <h1>{cardData.index}</h1>
-          </div>
-          <div 
-            className="process-card-content"
-            style={{
-              flex: 4,
-              paddingTop: "1.5rem",
-              color: "#000"
-            }}
-          >
-            <div 
-              className="process-card-content-wrapper"
-              style={{
-                width: "75%",
-                display: "flex",
-                flexDirection: "column",
-                gap: "1.5rem"
-              }}
+    <section className="process-cards dify-blue-grid-surface" ref={sectionRef}>
+      <div className="dify-layout-frame process-integrated-frame">
+        <div className="process-list dify-layout-cell">
+          {processCardsData.map((card, index) => (
+            <article
+              key={card.index}
+              data-process-card
+              data-index={index}
+              className={`process-inline-card ${
+                index === activeIndex ? "is-active" : ""
+              }`}
+              style={{ zIndex: index + 1 }}
             >
-              <h1 
-                className="process-card-header"
-                style={{ width: "75%" }}
-              >
-                {cardData.title}
-              </h1>
-
-              <div className="process-card-img">
-                <img 
-                  src={cardData.image} 
-                  alt="" 
-                  style={{
-                    aspectRatio: "5/3",
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover"
-                  }}
-                />
-              </div>
-
-              <div 
-                className="process-card-copy"
-                style={{
-                  display: "flex",
-                  gap: "1.5rem"
-                }}
-              >
-                <div 
-                  className="process-card-copy-title"
-                  style={{ flex: 2 }}
-                >
-                  <p className="caps">(About the Partnership)</p>
-                </div>
-                <div 
-                  className="process-card-copy-description"
-                  style={{ flex: 4 }}
-                >
-                  <p>{cardData.description}</p>
+              <div className="process-inline-index">{card.index}</div>
+              <div className="process-inline-body">
+                <h2>{card.title}</h2>
+                <div className="process-inline-image">
+                  <img src={card.image} alt="" />
                 </div>
               </div>
-            </div>
-          </div>
+            </article>
+          ))}
         </div>
-      ))}
-    </div>
+
+        <aside className="process-detail dify-layout-cell">
+          <div className="process-detail-sticky">
+            {processCardsData.map((card, index) => (
+              <div
+                key={card.index}
+                className={`process-detail-panel ${
+                  index === activeIndex ? "is-active" : ""
+                }`}
+                aria-hidden={index !== activeIndex}
+              >
+                <p className="process-detail-kicker stacked-label">
+                  <span>我们的理念</span>
+                  <small>Our Principles</small>
+                </p>
+                <div className="process-detail-index">{card.index}</div>
+                <h2>{card.title}</h2>
+                <p>{card.description}</p>
+              </div>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </section>
   );
 };
 
-export default ProcessCards; 
+export default ProcessCards;

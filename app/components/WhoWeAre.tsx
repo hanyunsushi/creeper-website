@@ -11,13 +11,15 @@ const WhoWeAre = () => {
   const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
 
   useGSAP(() => {
-    const whoweareScroll = document.querySelector(".whoweare-scroll") as HTMLElement;
-    if (!whoweareScroll) return;
+    const section = containerRef.current;
+    const whoweareScroll = section?.querySelector(".whoweare-scroll") as HTMLElement | null;
+    const whoweareViewport = section?.querySelector(".whoweare-container") as HTMLElement | null;
+    if (!section || !whoweareScroll || !whoweareViewport) return;
 
-    const containerWidth = whoweareScroll.offsetWidth;
-    const viewportWidth = window.innerWidth;
+    const containerWidth = whoweareScroll.scrollWidth;
+    const viewportWidth = whoweareViewport.clientWidth;
 
-    const maxTranslateX = containerWidth - viewportWidth;
+    const maxTranslateX = Math.max(containerWidth - viewportWidth, 0);
     const targetProgress = 1;
     const maxTranslateAtTarget = maxTranslateX / targetProgress;
 
@@ -29,25 +31,12 @@ const WhoWeAre = () => {
       { id: "#whoweare-img-5", endTranslateX: -900 },
     ];
 
-    // 创建剪切路径动画的ScrollTrigger
-    const clipPathTrigger = ScrollTrigger.create({
-      trigger: ".whoweare",
-      start: "top bottom",
-      end: `bottom+=${window.innerHeight * 2} top`,
-      scrub: 1,
-      onUpdate: (self: any) => {
-        const progress = self.progress;
-        const clipPathValue = Math.min(progress * 100, 100);
-
-        gsap.set(".whoweare-container", {
-          clipPath: `circle(${clipPathValue}% at 50% 50%)`,
-        });
-      },
-    } as any);
+    gsap.set(".whoweare-container", { clipPath: "none" });
+    gsap.set(whoweareScroll, { opacity: 1, scale: 1 });
 
     // 创建主要滚动动画的ScrollTrigger
     const mainScrollTrigger = ScrollTrigger.create({
-      trigger: ".whoweare",
+      trigger: section,
       start: "top top",
       end: `+=${window.innerHeight * 6}`,
       pin: true,
@@ -57,51 +46,30 @@ const WhoWeAre = () => {
       invalidateOnRefresh: true,
       onUpdate: (self: any) => {
         const progress = self.progress;
-
-        let opacity, scale, translateX;
-
-        if (progress <= 0.3) {
-          const fadeProgress = progress / 0.3;
-          opacity = fadeProgress;
-          scale = 0.85 + 0.15 * fadeProgress;
-          translateX = 0;
-        } else {
-          opacity = 1;
-          scale = 1;
-          const adjustedProgress = (progress - 0.3) / (1 - 0.3);
-          translateX = -Math.min(
-            adjustedProgress * maxTranslateAtTarget,
-            maxTranslateX
-          );
-        }
+        const translateX = -Math.min(progress * maxTranslateAtTarget, maxTranslateX);
 
         gsap.set(whoweareScroll, {
-          opacity: opacity,
-          scale: scale,
           x: translateX,
         });
       },
     });
 
     // 保存主要的ScrollTrigger实例
-    scrollTriggersRef.current.push(clipPathTrigger, mainScrollTrigger);
+    scrollTriggersRef.current.push(mainScrollTrigger);
 
     // 为每个图片创建ScrollTrigger
     const imageScrollTriggers = images.map((img) => {
       return ScrollTrigger.create({
-        trigger: ".whoweare",
+        trigger: section,
         start: "top top",
         end: `+=${window.innerHeight * 6}`,
         scrub: 1,
         onUpdate: (self: any) => {
           const progress = self.progress;
 
-          if (progress >= 0.3) {
-            const adjustedProgress = (progress - 0.3) / (1 - 0.3);
-            gsap.set(img.id, {
-              x: `${img.endTranslateX * adjustedProgress}px`,
-            });
-          }
+          gsap.set(img.id, {
+            x: `${img.endTranslateX * progress}px`,
+          });
         },
       });
     });
@@ -117,27 +85,43 @@ const WhoWeAre = () => {
   }, []);
 
   return (
-    <section className="whoweare" ref={containerRef}>
-      <div className="whoweare-container">
-        <div className="whoweare-scroll">
-          <div className="whoweare-header">
-            <h1>HINAW+PARTNERS</h1>
-          </div>
+    <section className="whoweare dify-blue-grid-surface" ref={containerRef}>
+      <div className="dify-layout-frame whoweare-frame">
+        <aside className="whoweare-copy dify-layout-cell">
+          <p className="process-detail-kicker stacked-label">
+            <span>我们的团队</span>
+            <small>Our Team</small>
+          </p>
+          <h2 className="whoweare-brand">
+            <span>酷力搏</span>
+            <small>creeper</small>
+          </h2>
+          <p>
+            Young founders building across lifestyle, entertainment, mobility,
+            wellness, technology, and custom services.
+          </p>
+        </aside>
+        <div className="whoweare-container dify-layout-cell">
+          <div className="whoweare-scroll">
+            <div className="whoweare-header">
+              <h1>酷力搏CREEPER</h1>
+            </div>
 
-          <div className="whoweare-img" id="whoweare-img-1">
-            <img src="/images/who-we-are/team-1.jpg" alt="" />
-          </div>
-          <div className="whoweare-img" id="whoweare-img-2">
-            <img src="/images/who-we-are/team-2.jpg" alt="" />
-          </div>
-          <div className="whoweare-img" id="whoweare-img-3">
-            <img src="/images/who-we-are/team-3.jpg" alt="" />
-          </div>
-          <div className="whoweare-img" id="whoweare-img-4">
-            <img src="/images/who-we-are/team-4.jpg" alt="" />
-          </div>
-          <div className="whoweare-img" id="whoweare-img-5">
-            <img src="/images/who-we-are/team-5.jpg" alt="" />
+            <div className="whoweare-img" id="whoweare-img-1">
+              <img src="/images/who-we-are/team-1.jpg" alt="" />
+            </div>
+            <div className="whoweare-img" id="whoweare-img-2">
+              <img src="/images/who-we-are/team-2.jpg" alt="" />
+            </div>
+            <div className="whoweare-img" id="whoweare-img-3">
+              <img src="/images/who-we-are/team-3.jpg" alt="" />
+            </div>
+            <div className="whoweare-img" id="whoweare-img-4">
+              <img src="/images/who-we-are/team-4.jpg" alt="" />
+            </div>
+            <div className="whoweare-img" id="whoweare-img-5">
+              <img src="/images/who-we-are/team-5.jpg" alt="" />
+            </div>
           </div>
         </div>
       </div>

@@ -1,25 +1,25 @@
 const LogoBar = () => (
   <div
+    className="dify-layout-frame logo-grid"
     style={{
-      maxWidth: 1200,
-      margin: "0 auto",
-      padding: "0 40px 60px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 40,
+      padding: 0,
+      display: "grid",
+      gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+      overflow: "hidden",
+      opacity: 0.9,
+      borderTop: "none",
     }}
   >
-    <span style={{ fontSize: 14, color: "#999", fontWeight: 600 }}>VOLVO</span>
-    <span style={{ fontSize: 14, color: "#e60012", fontWeight: 600 }}>Yum!</span>
-    <span style={{ fontSize: 14, color: "#e60012", fontWeight: 600 }}>RICOH</span>
-    <span style={{ fontSize: 14, color: "#333", fontWeight: 600, textAlign: "center" }}>
+    <span className="dify-layout-cell" style={{ gridColumn: "1 / 3", fontSize: 14, color: "#999", fontWeight: 600, padding: "22px 20px" }}>酷力搏creeper</span>
+    <span className="dify-layout-cell" style={{ gridColumn: "3 / 5", fontSize: 14, color: "#e60012", fontWeight: 600, padding: "22px 20px" }}>Yum!</span>
+    <span className="dify-layout-cell" style={{ gridColumn: "5 / 7", fontSize: 14, color: "#e60012", fontWeight: 600, padding: "22px 20px" }}>RICOH</span>
+    <span className="dify-layout-cell" style={{ gridColumn: "7 / 9", fontSize: 14, color: "#333", fontWeight: 600, textAlign: "center", padding: "16px 20px" }}>
       天职国际
       <br />
       <small style={{ fontWeight: 400 }}>bakertilly</small>
     </span>
-    <span style={{ fontSize: 14, color: "#00a4e4", fontWeight: 600 }}>ANKER</span>
-    <span style={{ fontSize: 14, color: "#333", fontWeight: 600 }}>佰格.com</span>
+    <span className="dify-layout-cell" style={{ gridColumn: "9 / 11", fontSize: 14, color: "#00a4e4", fontWeight: 600, padding: "22px 20px" }}>ANKER</span>
+    <span className="dify-layout-cell" style={{ gridColumn: "11 / 13", fontSize: 14, color: "#333", fontWeight: 600, padding: "22px 20px" }}>佰格.com</span>
   </div>
 );
 

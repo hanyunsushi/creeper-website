@@ -43,11 +43,6 @@ export default function Header({ noBackground = false }: HeaderProps) {
   //   navigateWithLoading(path)
   // }
 
-  // 在主页不显示菜单和联系按钮
-  if (isHomePage) {
-    return null
-  }
-
   return (
     <>
       {/* 左上角Logo文本 - 在视频轮播页面不显示 */}

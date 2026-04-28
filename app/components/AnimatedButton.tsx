@@ -67,7 +67,7 @@ const StyledWrapper = styled.div`
     padding: 8px 32px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     font-size: 14px;
-    background: #000;
+    background: #0052d9;
     border-radius: 100px;
     font-weight: 600;
     color: white;
@@ -115,7 +115,7 @@ const StyledWrapper = styled.div`
   }
 
   .animated-button:hover {
-    background: #000;
+    background: #0052d9;
     color: white;
     border-radius: 12px;
     transform: translateY(-1px);
