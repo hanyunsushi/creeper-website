@@ -59,14 +59,14 @@ const StatsSection = () => {
             style={{
               fontSize: 56,
               fontWeight: 700,
-              color: "#000",
+              color: "var(--sage-primary-deep)",
               lineHeight: 1,
               letterSpacing: 0,
             }}
           >
             {stat.value}
           </div>
-          <div style={{ fontSize: 14, color: "#666", marginTop: 0 }}>
+          <div style={{ fontSize: 14, color: "var(--sage-muted)", marginTop: 0 }}>
             {stat.label}
           </div>
         </div>

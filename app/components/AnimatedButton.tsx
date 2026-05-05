@@ -65,9 +65,9 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 4px;
     padding: 8px 32px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(47, 111, 78, 0.18);
     font-size: 14px;
-    background: #0052d9;
+    background: var(--sage-primary);
     border-radius: 100px;
     font-weight: 600;
     color: white;
@@ -76,6 +76,7 @@ const StyledWrapper = styled.div`
     transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     height: 36px;
     min-width: 90px;
+    box-shadow: 0 10px 30px rgba(23, 35, 27, 0.12);
   }
 
   .animated-button svg {
@@ -115,9 +116,9 @@ const StyledWrapper = styled.div`
   }
 
   .animated-button:hover {
-    background: #0052d9;
+    background: var(--sage-primary-deep);
     color: white;
-    border-radius: 12px;
+    border-radius: 100px;
     transform: translateY(-1px);
   }
 

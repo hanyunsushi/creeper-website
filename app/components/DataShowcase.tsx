@@ -7,13 +7,13 @@ const RadarGraphic = ({ radar }: { radar: RadarPoint[] }) => {
 
   return (
   <svg className="data-radar" viewBox="0 0 420 360" aria-hidden="true">
-    <g fill="none" stroke="rgba(0,82,217,0.13)" strokeWidth="1.5">
+    <g fill="none" stroke="rgba(47,111,78,0.16)" strokeWidth="1.5">
       <polygon points="210,40 350,140 295,305 125,305 70,140" />
       <polygon points="210,82 316,158 274,282 146,282 104,158" />
       <polygon points="210,124 282,176 253,259 167,259 138,176" />
       <polygon points="210,166 248,194 232,236 188,236 172,194" />
     </g>
-    <g stroke="rgba(0,82,217,0.11)" strokeWidth="1">
+    <g stroke="rgba(47,111,78,0.13)" strokeWidth="1">
       <line x1="210" y1="40" x2="210" y2="220" />
       <line x1="350" y1="140" x2="210" y2="220" />
       <line x1="295" y1="305" x2="210" y2="220" />
@@ -22,15 +22,15 @@ const RadarGraphic = ({ radar }: { radar: RadarPoint[] }) => {
     </g>
     <polygon
       points="210,40 228,214 295,305 125,305 110,170"
-      fill="rgba(0,82,217,0.12)"
-      stroke="#0052d9"
+      fill="rgba(47,111,78,0.14)"
+      stroke="var(--sage-primary)"
       strokeWidth="4"
       strokeLinejoin="round"
     />
     <polygon
       points="210,124 305,166 210,220 166,246 210,206"
-      fill="rgba(255,59,92,0.08)"
-      stroke="#ff4f73"
+      fill="rgba(127,168,139,0.14)"
+      stroke="var(--sage-accent)"
       strokeWidth="4"
       strokeLinejoin="round"
     />
@@ -121,7 +121,7 @@ const DataShowcase = () => {
             <p className="mini-title">{dataShowcase.latestTitle}</p>
             <div
               className="work-thumb"
-              style={{ backgroundImage: `linear-gradient(180deg, rgba(0, 82, 217, 0.18), rgba(0, 0, 0, 0.72)), url("${dataShowcase.workImage}")` }}
+              style={{ backgroundImage: `linear-gradient(180deg, rgba(47, 111, 78, 0.2), rgba(23, 35, 27, 0.72)), url("${dataShowcase.workImage}")` }}
             >
               <span>{dataShowcase.workTitle}</span>
               <div>

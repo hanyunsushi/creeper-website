@@ -10,7 +10,7 @@ const HeroSection = () => {
       <div className="dify-layout-cell hero-badge-cell">
         <span
           style={{
-            color: "#0052d9",
+            color: "var(--sage-primary)",
             fontSize: 13,
             whiteSpace: "nowrap",
           }}
@@ -25,7 +25,7 @@ const HeroSection = () => {
             style={{
               fontSize: "clamp(34px, 5vw, 76px)",
               fontWeight: 700,
-              color: "#000",
+              color: "var(--sage-primary-deep)",
               lineHeight: 1.02,
               letterSpacing: 0,
               maxWidth: 920,
@@ -37,14 +37,14 @@ const HeroSection = () => {
           <div
             style={{
               fontSize: 14,
-              color: "#666",
+              color: "var(--sage-muted)",
               display: "flex",
               alignItems: "center",
               gap: 6,
               flexWrap: "wrap",
             }}
           >
-            <span style={{ color: "#0052d9" }}>●</span>
+            <span style={{ color: "var(--sage-primary)" }}>●</span>
             <span className="hero-meta-copy">
               <span>{hero.metricCn}</span>
               <small>{hero.metricEn}</small>
@@ -52,13 +52,12 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
-      <div className="dify-layout-cell hero-title-side-cell" />
 
       <div className="dify-layout-cell hero-copy-cell">
         <p
           style={{
             fontSize: 15,
-            color: "#666",
+            color: "var(--sage-muted)",
             lineHeight: 1.7,
             maxWidth: 720,
           }}
@@ -67,12 +66,11 @@ const HeroSection = () => {
           <span className="hero-copy-subline">{hero.copyEn}</span>
         </p>
       </div>
-      <div className="dify-layout-cell hero-copy-side-cell" />
 
       <button
         className="dify-layout-cell hero-primary-cell"
         style={{
-          background: "#0052d9",
+          background: "var(--sage-primary)",
           color: "#fff",
           border: "none",
           fontSize: 14,
@@ -86,8 +84,8 @@ const HeroSection = () => {
       <button
         className="dify-layout-cell hero-secondary-cell"
         style={{
-          background: "rgba(255,255,255,0.54)",
-          color: "#0052d9",
+          background: "rgba(255,255,255,0.74)",
+          color: "var(--sage-primary)",
           border: "none",
           fontSize: 14,
           cursor: "pointer",
@@ -96,7 +94,6 @@ const HeroSection = () => {
       >
         {hero.secondaryCta}
       </button>
-      <div className="dify-layout-cell hero-actions-side-cell" />
     </section>
   );
 };

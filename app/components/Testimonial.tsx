@@ -29,7 +29,7 @@ const Testimonial = () => (
     <div
       className="testimonial-copy-cell dify-layout-cell"
       style={{
-        background: "#0052d9",
+        background: "var(--sage-primary)",
         padding: "48px 40px",
         color: "#fff",
         display: "flex",

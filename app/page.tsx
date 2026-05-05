@@ -92,7 +92,7 @@ export default function Page() {
       <section
         className="homepage-section dify-grid-surface"
         style={{
-          color: "#000",
+          color: "var(--sage-primary-deep)",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -110,8 +110,8 @@ export default function Page() {
           position: "relative",
           width: "100%",
           height: "100%",
-          backgroundColor: "#fff",
-          color: "#000",
+          backgroundColor: "var(--sage-page)",
+          color: "var(--sage-primary-deep)",
         }}
       >
         <DataShowcase />
@@ -124,7 +124,7 @@ export default function Page() {
       <section
         className="homepage-section dify-grid-surface post-grid-section"
         style={{
-          color: "#000",
+          color: "var(--sage-primary-deep)",
         }}
       >
         <StatsSection />

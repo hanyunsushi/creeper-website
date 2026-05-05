@@ -53,7 +53,7 @@ const VideoScrollPlayer = () => {
       style={{
         width: "100%",
         position: "relative",
-        color: "#000",
+        color: "var(--sage-primary-deep)",
         overflow: "hidden",
         display: "flex",
         alignItems: "center",
