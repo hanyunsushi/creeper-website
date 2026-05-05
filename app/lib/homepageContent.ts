@@ -25,8 +25,6 @@ export type HomepageContent = {
   grid: {
     frameMaxWidth: string;
     pageGutter: string;
-    rowSize: string;
-    guideColumns: string;
     dataAccountColumns: string;
   };
   hero: {
@@ -72,8 +70,6 @@ export const defaultHomepageContent: HomepageContent = {
   grid: {
     frameMaxWidth: "1720",
     pageGutter: "24",
-    rowSize: "96",
-    guideColumns: "12",
     dataAccountColumns: "5",
   },
   hero: {

@@ -15,7 +15,6 @@ import WhoWeAre from "./components/WhoWeAre";
 import ProcessCards from "./components/ProcessCards";
 import StudioFooter from "./components/StudioFooter";
 import { useHomepageContent } from "./lib/homepageContent";
-import GridEditorOverlay from "./components/GridEditorOverlay";
 
 export default function Page() {
   const { setHeaderVisible } = useHeaderVisibility();
@@ -87,8 +86,6 @@ export default function Page() {
       style={
         {
           "--dify-frame-width": `min(calc(100vw - ${grid.pageGutter}px), ${grid.frameMaxWidth}px)`,
-          "--row-size": `${grid.rowSize}px`,
-          "--grid-guide-columns": grid.guideColumns,
         } as React.CSSProperties
       }
     >
@@ -135,7 +132,6 @@ export default function Page() {
       </section>
 
       <StudioFooter />
-      <GridEditorOverlay />
     </div>
   );
 }

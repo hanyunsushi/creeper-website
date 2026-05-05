@@ -147,7 +147,6 @@ export default function AdminPage() {
         <nav>
           <span>{status}</span>
           <Link href="/">返回首页</Link>
-          <Link href="/?grid=edit">主页拖动格栅</Link>
           <button onClick={handleReset}>恢复默认</button>
           <button className="admin-primary" onClick={handleSave}>
             保存修改
@@ -158,8 +157,8 @@ export default function AdminPage() {
       <section className="admin-grid">
         <article className="admin-card admin-span-2">
           <div className="admin-card-title">
-            <h2>格栅与模块位置</h2>
-            <p>先用滑杆拖动关键格栅参数。保存后返回首页查看效果。</p>
+            <h2>页面版式</h2>
+            <p>调整页面最大宽度、两侧留白和数据模块比例。保存后返回首页查看效果。</p>
           </div>
           <div className="admin-slider-grid">
             <label>
@@ -189,35 +188,11 @@ export default function AdminPage() {
               />
             </label>
             <label>
-              格栅行高：{content.grid.rowSize}px
-              <input
-                type="range"
-                min="56"
-                max="144"
-                step="4"
-                value={content.grid.rowSize}
-                onChange={(event) => updateGrid("rowSize", event.target.value)}
-              />
-            </label>
-            <label>
-              显示格栅列数：{content.grid.guideColumns}
+              账号诊断宽度：{content.grid.dataAccountColumns} / 12
               <input
                 type="range"
                 min="4"
-                max="24"
-                step="1"
-                value={content.grid.guideColumns}
-                onChange={(event) =>
-                  updateGrid("guideColumns", event.target.value)
-                }
-              />
-            </label>
-            <label>
-              账号诊断占列：{content.grid.dataAccountColumns} / {content.grid.guideColumns}
-              <input
-                type="range"
-                min="4"
-                max={Math.max(4, Number(content.grid.guideColumns) - 1)}
+                max="8"
                 step="1"
                 value={content.grid.dataAccountColumns}
                 onChange={(event) =>
@@ -225,25 +200,6 @@ export default function AdminPage() {
                 }
               />
             </label>
-          </div>
-          <div
-            className="admin-grid-preview"
-            style={
-              {
-                gridTemplateColumns: `repeat(${content.grid.guideColumns}, minmax(0, 1fr))`,
-              } as React.CSSProperties
-            }
-          >
-            {Array.from({ length: Number(content.grid.guideColumns) }).map((_, index) => (
-              <span
-                key={index}
-                className={
-                  index < Number(content.grid.dataAccountColumns)
-                    ? "is-account"
-                    : "is-center"
-                }
-              />
-            ))}
           </div>
         </article>
 

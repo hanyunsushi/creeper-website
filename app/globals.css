@@ -10,7 +10,7 @@
     --dify-frame-width: min(calc(100vw - 24px), 1720px);
     --dify-page-bg: #fff;
     --dify-soft-bg: #f7fbff;
-    --dify-grid-line: #d1e0f8;
+    --dify-grid-line: transparent;
   }
 
   .dify-grid-surface {
@@ -28,17 +28,6 @@
 
   .dify-grid-surface::after {
     content: none;
-  }
-
-  .dify-grid-surface.grid-editing::after,
-  .dify-blue-grid-surface.grid-editing::after {
-    background:
-      linear-gradient(to right, var(--dify-grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--dify-grid-line) 1px, transparent 1px);
-    background-size:
-      calc(var(--dify-frame-width) / var(--grid-guide-columns, 12)) var(--row-size),
-      calc(var(--dify-frame-width) / var(--grid-guide-columns, 12)) var(--row-size);
-    background-position: center top;
   }
 
   .dify-grid-surface > *,
@@ -65,14 +54,14 @@
     margin-inline: auto;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    border-left: 1px solid var(--grid-line);
-    border-right: 1px solid var(--grid-line);
+    border-left: none;
+    border-right: none;
     background: transparent;
     position: relative;
   }
 
   .dify-layout-frame::before {
-    content: "";
+    content: none;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -81,8 +70,7 @@
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 0;
-    background:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
+    background: none;
     background-size:
       calc(var(--frame-width, var(--dify-frame-width)) / 12) 100%;
     background-position: var(--frame-outer-gap) 0;
@@ -100,13 +88,13 @@
   }
 
   .dify-layout-cell {
-    border-right: 1px solid var(--grid-line);
-    border-bottom: 1px solid var(--grid-line);
+    border-right: none;
+    border-bottom: none;
     position: relative;
   }
 
   .dify-layout-cell::after {
-    content: "";
+    content: none;
     position: absolute;
     left: 50%;
     bottom: 0;
@@ -115,7 +103,7 @@
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 2;
-    background: var(--grid-line);
+    background: none;
     -webkit-mask:
       linear-gradient(#000 0 0) left / var(--frame-extension-gap) 100% no-repeat,
       linear-gradient(#000 0 0) right / var(--frame-extension-gap) 100% no-repeat;
@@ -278,7 +266,7 @@
     padding: clamp(28px, 5vw, 64px);
     display: flex;
     gap: clamp(20px, 3vw, 48px);
-    border-bottom: 1px solid var(--grid-line);
+    border-bottom: none;
     opacity: 1;
     background: var(--dify-page-bg);
     transform-origin: 50% 0%;
@@ -287,7 +275,7 @@
   }
 
   .process-inline-card::before {
-    content: "";
+    content: none;
     position: absolute;
     right: 100%;
     bottom: 0;
@@ -295,7 +283,7 @@
     height: 1px;
     pointer-events: none;
     z-index: 3;
-    background: var(--grid-line);
+    background: none;
   }
 
   .process-inline-card::after {
@@ -341,7 +329,7 @@
     width: min(460px, 100%);
     aspect-ratio: 5 / 3;
     overflow: hidden;
-    border: 1px solid var(--grid-line);
+    border: none;
   }
 
   .process-inline-image img {
@@ -559,8 +547,8 @@
   .hero-secondary-cell {
     text-align: left;
     padding-inline: 16px;
-    border-right: 1px solid var(--grid-line) !important;
-    border-bottom: 1px solid var(--grid-line) !important;
+    border-right: none !important;
+    border-bottom: none !important;
   }
 
   .hero-title-side-cell {
@@ -774,13 +762,13 @@
   }
 
   .diagnosis-item {
-    border-top: 1px solid var(--grid-line);
+    border-top: none;
     padding-top: 8px;
     position: relative;
   }
 
   .diagnosis-item::before {
-    content: "";
+    content: none;
     position: absolute;
     right: 100%;
     top: 0;
@@ -788,7 +776,7 @@
     height: 1px;
     pointer-events: none;
     z-index: 3;
-    background: var(--grid-line);
+    background: none;
   }
 
   .diagnosis-item h3 {
@@ -812,7 +800,7 @@
 
   .latest-work {
     border-right: none;
-    border-bottom: 1px solid var(--grid-line);
+    border-bottom: none;
     padding-right: 0;
     padding-bottom: clamp(16px, 1.8vw, 28px);
     min-width: 0;
@@ -820,7 +808,7 @@
   }
 
   .latest-work::after {
-    content: "";
+    content: none;
     position: absolute;
     right: 100%;
     bottom: 0;
@@ -828,7 +816,7 @@
     height: 1px;
     pointer-events: none;
     z-index: 3;
-    background: var(--grid-line);
+    background: none;
   }
 
   .work-thumb {
@@ -842,7 +830,7 @@
     background:
       linear-gradient(180deg, rgba(0, 82, 217, 0.18), rgba(0, 0, 0, 0.72)),
       url("/images/who-we-are/team-1.jpg") center / cover;
-    border: 1px solid var(--grid-line);
+    border: none;
   }
 
   .work-thumb span {
@@ -901,13 +889,13 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-top: 0;
-    border-top: 1px solid var(--grid-line);
-    border-left: 1px solid var(--grid-line);
+    border-top: none;
+    border-left: none;
     position: relative;
   }
 
   .metric-grid::before {
-    content: "";
+    content: none;
     position: absolute;
     right: 100%;
     top: 0;
@@ -915,13 +903,13 @@
     height: 1px;
     pointer-events: none;
     z-index: 3;
-    background: var(--grid-line);
+    background: none;
   }
 
   .metric-item {
     padding: clamp(16px, 1.5vw, 24px);
-    border-right: 1px solid var(--grid-line);
-    border-bottom: 1px solid var(--grid-line);
+    border-right: none;
+    border-bottom: none;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -956,11 +944,11 @@
 
   .stats-grid {
     grid-template-rows: minmax(180px, 24svh);
-    border-top: 1px solid var(--grid-line);
+    border-top: none;
   }
 
   .stats-grid::after {
-    content: "";
+    content: none;
     position: absolute;
     left: 50%;
     top: 0;
@@ -969,7 +957,7 @@
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 3;
-    background: var(--grid-line);
+    background: none;
   }
 
   .stat-item {
@@ -1120,7 +1108,7 @@
     .latest-work {
       width: 100%;
       border-right: none;
-      border-bottom: 1px solid var(--grid-line);
+      border-bottom: none;
       padding-right: 0;
       padding-bottom: 20px;
     }
@@ -1180,19 +1168,19 @@
     --grid-line: var(--dify-grid-line);
     position: relative;
     background: rgba(255, 255, 255, 0.58);
-    border: 1px solid var(--grid-line);
+    border: none;
   }
 
   .dify-grid-cell {
     --grid-line: var(--dify-grid-line);
     position: relative;
-    border: 1px solid var(--grid-line);
+    border: none;
     background: rgba(255, 255, 255, 0.48);
   }
 
   .dify-grid-cell-dark {
     --grid-line: var(--dify-grid-line);
-    border-color: var(--grid-line);
+    border-color: transparent;
     background: #0052d9;
   }
 }
@@ -2333,130 +2321,6 @@ body:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)):not(:has([clas
   max-height: none !important;
 }
 
-.grid-editor-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none;
-}
-
-.grid-editor-guides {
-  --editor-line: rgba(0, 82, 217, 0.45);
-  position: fixed;
-  inset: 0 auto 0 50%;
-  width: var(--editor-frame-width);
-  transform: translateX(-50%);
-  pointer-events: none;
-  display: grid;
-  grid-template-columns: repeat(var(--editor-columns), minmax(0, 1fr));
-}
-
-.grid-editor-guides span {
-  border-left: 1px solid var(--editor-line);
-}
-
-.grid-editor-guides span:last-of-type {
-  border-right: 1px solid var(--editor-line);
-}
-
-.grid-editor-edge,
-.grid-editor-split {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 18px;
-  border: 0;
-  padding: 0;
-  pointer-events: auto;
-  cursor: ew-resize;
-  background: rgba(0, 82, 217, 0.1);
-}
-
-.grid-editor-edge::after,
-.grid-editor-split::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: 3px;
-  transform: translateX(-50%);
-  background: #0052d9;
-}
-
-.grid-editor-edge.is-left {
-  left: -9px;
-}
-
-.grid-editor-edge.is-right {
-  right: -9px;
-}
-
-.grid-editor-split {
-  left: calc((100% / var(--editor-columns)) * var(--editor-account-columns) - 9px);
-  background: rgba(255, 79, 115, 0.12);
-}
-
-.grid-editor-split::after {
-  background: #ff4f73;
-}
-
-.grid-editor-panel {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: min(320px, calc(100vw - 36px));
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  color: #06213a;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(0, 82, 217, 0.24);
-  box-shadow: 0 18px 60px rgba(6, 33, 58, 0.14);
-  pointer-events: auto;
-}
-
-.grid-editor-panel strong {
-  font-size: 1rem;
-}
-
-.grid-editor-panel p,
-.grid-editor-panel label,
-.grid-editor-panel a,
-.grid-editor-panel button {
-  font-size: 0.82rem;
-}
-
-.grid-editor-panel p {
-  color: rgba(6, 33, 58, 0.58);
-}
-
-.grid-editor-panel label {
-  display: grid;
-  gap: 6px;
-  font-weight: 650;
-}
-
-.grid-editor-panel input[type="range"] {
-  accent-color: #0052d9;
-}
-
-.grid-editor-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.grid-editor-panel button,
-.grid-editor-panel a {
-  border: 1px solid rgba(0, 82, 217, 0.22);
-  background: rgba(0, 82, 217, 0.08);
-  color: #0052d9;
-  text-align: center;
-  text-decoration: none;
-  padding: 9px 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .admin-page {
   --admin-line: rgba(0, 82, 217, 0.18);
   min-height: 100svh;
@@ -2464,11 +2328,8 @@ body:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)):not(:has([clas
   overflow: visible !important;
   padding: 24px;
   color: #06213a;
-  background:
-    linear-gradient(to right, var(--admin-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--admin-line) 1px, transparent 1px),
-    #fff;
-  background-size: calc((100vw - 48px) / 12) 96px, calc((100vw - 48px) / 12) 96px;
+  background: #fff;
+  background-size: auto;
 }
 
 html:has(.admin-page),
@@ -2615,28 +2476,6 @@ body:has(.admin-page) main {
   padding: 0;
   border: none;
   background: transparent;
-}
-
-.admin-grid-preview {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  min-height: 84px;
-  border-top: 1px solid var(--admin-line);
-  border-left: 1px solid var(--admin-line);
-}
-
-.admin-grid-preview span {
-  border-right: 1px solid var(--admin-line);
-  border-bottom: 1px solid var(--admin-line);
-  background: rgba(0, 82, 217, 0.05);
-}
-
-.admin-grid-preview .is-account {
-  background: rgba(0, 82, 217, 0.16);
-}
-
-.admin-grid-preview .is-center {
-  background: rgba(255, 79, 115, 0.1);
 }
 
 .admin-array-grid {

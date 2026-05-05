@@ -63,7 +63,7 @@ const Testimonial = () => (
         <div
           style={{
             marginTop: 32,
-            borderTop: "1px solid var(--grid-line)",
+            borderTop: "none",
             paddingTop: 24,
           }}
         >
