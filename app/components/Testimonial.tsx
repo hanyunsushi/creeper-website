@@ -5,7 +5,7 @@ const Testimonial = () => (
     <div
       className="testimonial-image-cell dify-layout-cell"
       style={{
-        background: "rgba(245,245,245,0.78)",
+        background: "#050505",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -13,9 +13,17 @@ const Testimonial = () => (
         overflow: "hidden",
       }}
     >
-      <div style={{ fontSize: 12, color: "#666", zIndex: 1 }}>
-        [ 黑白图片 ]
-      </div>
+      <img
+        src="/images/testimonial/will-frame.png"
+        alt="我们定义帧像 WILL makes it happen"
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center top",
+          display: "block",
+        }}
+      />
     </div>
 
     <div
@@ -55,7 +63,7 @@ const Testimonial = () => (
         <div
           style={{
             marginTop: 32,
-            borderTop: "1px solid rgba(255,255,255,0.2)",
+            borderTop: "1px solid var(--grid-line)",
             paddingTop: 24,
           }}
         >

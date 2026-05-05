@@ -46,6 +46,12 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
       tryComplete();
     }, 4000);
 
+    const fallbackTimer = setTimeout(() => {
+      minDurationRef.current = true;
+      pageLoadedRef.current = true;
+      tryComplete();
+    }, 5500);
+
     // 监听页面加载完成
     const checkLoaded = () => {
       if (document.readyState === "complete") {
@@ -59,6 +65,7 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
 
     return () => {
       clearTimeout(minTimer);
+      clearTimeout(fallbackTimer);
       window.removeEventListener("load", checkLoaded);
     };
   }, [onComplete, shouldPlayAnimation]);

@@ -14,6 +14,8 @@ import AnimatedButton from "./AnimatedButton"
 import { useLoading } from "../context/LoadingContext"
 import FullScreenMenu from "./FullScreenMenu"
 
+const logoIconPath = "/%E7%99%BD%E5%BA%95%E8%93%9D%E5%9D%97%E6%A0%87%E5%BF%97.png"
+
 interface HeaderProps {
   noBackground?: boolean
 }
@@ -49,13 +51,13 @@ export default function Header({ noBackground = false }: HeaderProps) {
       {!isEllipticalCarouselPage && (
         <div className="fixed top-4 left-4 z-[100]">
           <div className="logo">
-            <img 
-              src="/白底蓝块标志.png" 
-              alt="Hinaw + Partners" 
-              style={{ 
-                height: '28px', 
-                width: 'auto' 
-              }} 
+            <img
+              src={logoIconPath}
+              alt="Hinaw + Partners"
+              style={{
+                height: '28px',
+                width: 'auto'
+              }}
             />
           </div>
         </div>

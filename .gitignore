@@ -3,6 +3,10 @@
 # dependencies
 /node_modules
 
+# local system/tool metadata
+.DS_Store
+.superpowers/
+
 # next.js
 /.next/
 /out/

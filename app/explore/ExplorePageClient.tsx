@@ -298,9 +298,9 @@ export default function ExplorePageClient() {
     return (
       <div className="fixed inset-0 overflow-hidden bg-black flex items-center justify-center">
         <div className="w-16 h-16 md:w-24 md:h-24">
-          <img 
-            src="/白底蓝块标志.png" 
-            alt="Hinaw + Partners" 
+          <img
+            src="/%E7%99%BD%E5%BA%95%E8%93%9D%E5%9D%97%E6%A0%87%E5%BF%97.png"
+            alt="Hinaw + Partners"
             className="w-full h-full object-contain animate-pulse"
           />
         </div>
@@ -402,4 +402,4 @@ export default function ExplorePageClient() {
       </div>
     </div>
   )
-} 
+}
