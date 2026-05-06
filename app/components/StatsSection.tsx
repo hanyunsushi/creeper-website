@@ -55,18 +55,10 @@ const StatsSection = () => {
           key={i}
           className="stat-item dify-layout-cell"
         >
-          <div
-            style={{
-              fontSize: 56,
-              fontWeight: 700,
-              color: "var(--sage-primary-deep)",
-              lineHeight: 1,
-              letterSpacing: 0,
-            }}
-          >
+          <div className="stat-value">
             {stat.value}
           </div>
-          <div style={{ fontSize: 14, color: "var(--sage-muted)", marginTop: 0 }}>
+          <div className="stat-label">
             {stat.label}
           </div>
         </div>

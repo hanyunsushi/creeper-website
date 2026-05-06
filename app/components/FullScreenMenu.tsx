@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import './FullScreenMenu.css'
 import { useLoading } from "../context/LoadingContext"
-import { useRouter } from 'next/navigation'
 
 interface FullScreenMenuProps {
   isOpen: boolean
@@ -21,7 +20,6 @@ interface NavLink {
 const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const componentRootRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   // This state controls if the component is in the DOM
   const [isMounted, setIsMounted] = useState(false);
@@ -108,11 +106,9 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
   // Define navigation data here
   const internalLinks: NavLink[] = [
     { href: "/", label: "HOME", img: "/fullscreen-sidebar/家图片.png" },
-    { href: "/explore", label: "DATABASE", img: "/fullscreen-sidebar/数据库图片.png" },
-    { href: "/contact", label: "CONTACT", img: "/fullscreen-sidebar/联系人图片.png" },
-    { href: "/ring", label: "RING", img: "/fullscreen-sidebar/戒指图片.png" },
+    { href: "/team", label: "TEAM", img: "/fullscreen-sidebar/家图片.png" },
     { href: "/elliptical-carousel", label: "CINEMA", img: "/fullscreen-sidebar/电影院图片.png" },
-    { href: "/arc-vision", label: "TELESCOPE", img: "/fullscreen-sidebar/望远镜图片.png" },
+    { href: "/contact", label: "CONTACT", img: "/fullscreen-sidebar/联系人图片.png" },
   ];
 
   const externalLinks = [

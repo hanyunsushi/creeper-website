@@ -1,0 +1,253 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "Hinaw + Partners" [ref=e3] [cursor=pointer]:
+      - /url: /
+      - img "Hinaw + Partners" [ref=e4]
+    - navigation "Primary" [ref=e5]:
+      - link "首页" [ref=e6] [cursor=pointer]:
+        - /url: /
+      - link "团队" [ref=e7] [cursor=pointer]:
+        - /url: /team
+      - button "打开主菜单" [ref=e8] [cursor=pointer]: 菜单
+  - link "联系" [ref=e11] [cursor=pointer]:
+    - /url: /contact
+    - button "联系" [ref=e12]:
+      - img [ref=e13]
+      - generic [ref=e15]: 联系
+      - img [ref=e17]
+  - main [ref=e20]:
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - generic [ref=e23]:
+          - heading "与我们共同体验全新的文化推广模式 Experience a new cultural promotion model with us." [level=1] [ref=e26]:
+            - text: 与我们共同体验全新的文化推广模式
+            - generic [ref=e27]: Experience a new cultural promotion model with us.
+          - paragraph [ref=e29]:
+            - text: 即刻加入我们，享受高性价比的服务及“网红”体验。流量及转化，信手拈来。
+            - generic [ref=e30]: Join us now for cost-effective service and creator-style experiences. Traffic and conversion, right within reach.
+          - button "即刻出发" [ref=e31] [cursor=pointer]
+          - button "联系我们" [ref=e32] [cursor=pointer]
+        - generic [ref=e34]:
+          - generic [ref=e35]: 酷力搏creeper
+          - generic [ref=e36]: Yum!
+          - generic [ref=e37]: RICOH
+          - generic [ref=e38]: 天职国际
+          - generic [ref=e39]: bakertilly
+          - generic [ref=e40]: ANKER
+          - generic [ref=e41]: 佰格.com
+          - generic [ref=e42]: 酷力搏creeper
+          - generic [ref=e43]: Yum!
+          - generic [ref=e44]: RICOH
+          - generic [ref=e45]: 天职国际
+          - generic [ref=e46]: bakertilly
+          - generic [ref=e47]: ANKER
+          - generic [ref=e48]: 佰格.com
+          - generic [ref=e49]: 酷力搏creeper
+          - generic [ref=e50]: Yum!
+          - generic [ref=e51]: RICOH
+          - generic [ref=e52]: 天职国际
+          - generic [ref=e53]: bakertilly
+          - generic [ref=e54]: ANKER
+          - generic [ref=e55]: 佰格.com
+      - generic [ref=e60]: "[ 视频播放器 ]"
+      - generic [ref=e61]:
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - paragraph [ref=e65]: Data Showcase
+            - heading "数据展示模块" [level=2] [ref=e66]
+            - paragraph [ref=e67]: 把内容表现、账号健康度和作品反馈放在同一个视图里，用可复盘的数据校准每一次文化推广。
+          - article [ref=e68]:
+            - generic [ref=e69]:
+              - generic [ref=e70]:
+                - paragraph [ref=e71]: Account Signal
+                - heading "账号诊断" [level=2] [ref=e72]
+                - paragraph [ref=e73]: 统计周期：2026-04-21 至 2026-04-27
+              - generic [ref=e74]:
+                - generic [ref=e75]: 我的指标
+                - generic [ref=e77]: 同类作者
+            - generic [ref=e79]:
+              - img [ref=e81]:
+                - generic [ref=e102]: 投稿量
+                - generic [ref=e103]: "5"
+                - generic [ref=e104]: / 3
+                - generic [ref=e105]: 互动指数
+                - generic [ref=e106]: 1%
+                - generic [ref=e107]: / 3%
+                - generic [ref=e108]: 新增粉丝数
+                - generic [ref=e109]: "247"
+                - generic [ref=e110]: / 4
+                - generic [ref=e111]: 完播率
+                - generic [ref=e112]: 39%
+                - generic [ref=e113]: / 13%
+                - generic [ref=e114]: 播放量
+                - generic [ref=e115]: 34.82万
+                - generic [ref=e116]: / 282
+              - generic [ref=e117]:
+                - generic [ref=e118]:
+                  - generic [ref=e119]: "01"
+                  - generic [ref=e120]:
+                    - heading "投稿活跃度" [level=3] [ref=e121]
+                    - paragraph [ref=e122]: 您的投稿数为 5，高于 70.77% 的同类创作者
+                - generic [ref=e123]:
+                  - generic [ref=e124]: "02"
+                  - generic [ref=e125]:
+                    - heading "视频播放量" [level=3] [ref=e126]
+                    - paragraph [ref=e127]: 您的视频播放量为 34.82万，高于 99.44% 的同类创作者
+                - generic [ref=e128]:
+                  - generic [ref=e129]: "03"
+                  - generic [ref=e130]:
+                    - heading "视频完播率" [level=3] [ref=e131]
+                    - paragraph [ref=e132]: 您的完播率为 39.07%，高于 92.67% 的同类创作者
+                - generic [ref=e133]:
+                  - generic [ref=e134]: "04"
+                  - generic [ref=e135]:
+                    - heading "互动指数" [level=3] [ref=e136]
+                    - paragraph [ref=e137]: 您的互动指数为 0.68%，高于 97.35% 的同类创作者
+                - generic [ref=e138]:
+                  - generic [ref=e139]: "05"
+                  - generic [ref=e140]:
+                    - heading "粉丝净增量" [level=3] [ref=e141]
+                    - paragraph [ref=e142]: 您的新增粉丝数为 247，高于 96.44% 的同类创作者
+          - article [ref=e143]:
+            - generic [ref=e145]:
+              - paragraph [ref=e146]: Content Loop
+              - heading "数据中心" [level=2] [ref=e147]
+              - paragraph [ref=e148]: 统计周期：2026.03.29-2026.04.27（每天12点更新）
+            - generic [ref=e149]:
+              - generic [ref=e150]:
+                - paragraph [ref=e151]: 最新作品
+                - generic [ref=e152]:
+                  - generic [ref=e153]: 无论身处什么岗位 中途投入心态专家...
+                  - generic [ref=e154]:
+                    - generic [ref=e155]: 播放量
+                    - strong [ref=e156]: 1.05万
+                    - generic [ref=e157]: 点赞量
+                    - strong [ref=e158]: "90"
+              - generic [ref=e159]:
+                - generic [ref=e161]: 数据总览
+                - generic [ref=e162]:
+                  - generic [ref=e163]:
+                    - generic [ref=e164]: 播放量
+                    - strong [ref=e165]: 169.49万
+                  - generic [ref=e166]:
+                    - generic [ref=e167]: 主页访问量
+                    - strong [ref=e168]: 1.8万
+                  - generic [ref=e169]:
+                    - generic [ref=e170]: 作品点赞
+                    - strong [ref=e171]: 1.21万
+                  - generic [ref=e172]:
+                    - generic [ref=e173]: 作品分享
+                    - strong [ref=e174]: "1320"
+                - generic [ref=e175]:
+                  - generic [ref=e176]: 作品评论
+                  - strong [ref=e177]: "1873"
+                  - generic [ref=e178]: 净增粉丝
+                  - strong [ref=e179]: "2563"
+              - generic [ref=e180]:
+                - generic [ref=e181]: 播放量
+                - strong [ref=e182]: 169.49万
+                - generic [ref=e183]: 近 30 天内容触达主指标
+        - generic [ref=e186]:
+          - complementary [ref=e187]:
+            - paragraph [ref=e188]:
+              - generic [ref=e189]: 我们的团队
+              - generic [ref=e190]: Our Team
+            - heading "酷力搏 creeper" [level=2] [ref=e191]:
+              - text: 酷力搏
+              - generic [ref=e192]: creeper
+            - paragraph [ref=e193]: Young founders building across lifestyle, entertainment, mobility, wellness, technology, and custom services.
+          - heading "酷力搏CREEPER" [level=1] [ref=e197]
+        - generic [ref=e204]:
+          - generic [ref=e205]:
+            - article [ref=e207]:
+              - generic [ref=e208]: "01"
+              - heading "Principles" [level=2] [ref=e210]
+            - article [ref=e213]:
+              - generic [ref=e214]: "02"
+              - heading "Approach" [level=2] [ref=e216]
+            - article [ref=e219]:
+              - generic [ref=e220]: "03"
+              - heading "Practice" [level=2] [ref=e222]
+            - article [ref=e224]:
+              - generic [ref=e225]: "04"
+              - heading "Vision" [level=2] [ref=e227]
+          - complementary [ref=e229]:
+            - generic [ref=e231]:
+              - generic [ref=e232]:
+                - paragraph [ref=e233]:
+                  - generic [ref=e234]: 我们的理念
+                  - generic [ref=e235]: Our Principles
+                - generic [ref=e236]: "01"
+                - heading "Principles" [level=2] [ref=e237]
+                - paragraph [ref=e238]: We are young entrepreneurs driven by innovation, teamwork, and quality, creating fresh experiences across entertainment, lifestyle, and tech.
+              - generic:
+                - paragraph:
+                  - generic: 我们的理念
+                  - generic: Our Principles
+                - generic: "02"
+                - heading [level=2]: Approach
+                - paragraph: Our approach blends creativity with action, shaping fresh solutions in entertainment, lifestyle, and tech for today's dynamic world.
+              - generic:
+                - paragraph:
+                  - generic: 我们的理念
+                  - generic: Our Principles
+                - generic: "03"
+                - heading [level=2]: Practice
+                - paragraph: Our practice is rooted in real-world needs, shaping smart, creative solutions across entertainment, lifestyle, and digital experiences.
+              - generic:
+                - paragraph:
+                  - generic: 我们的理念
+                  - generic: Our Principles
+                - generic: "04"
+                - heading [level=2]: Vision
+                - paragraph: Our vision is to shape the future through bold ideas, meaningful experiences, and cross-industry creativity that connects with today's world.
+      - generic [ref=e239]:
+        - generic [ref=e240]:
+          - generic [ref=e241]:
+            - generic [ref=e242]: 10K+
+            - generic [ref=e243]: 团队
+          - generic [ref=e244]:
+            - generic [ref=e245]: 60+
+            - generic [ref=e246]: 行业
+          - generic [ref=e247]:
+            - generic [ref=e248]: 150+
+            - generic [ref=e249]: 国家
+          - generic [ref=e250]:
+            - generic [ref=e251]: 1M+
+            - generic [ref=e252]: 应用
+        - generic [ref=e253]:
+          - img "我们定义帧像 WILL makes it happen" [ref=e255]
+          - generic [ref=e256]:
+            - generic [ref=e257]:
+              - generic [ref=e258]: "\""
+              - generic [ref=e259]: 我们把现场情绪、创作者表达和数据复盘放在同一条工作流里，让每一次合作都有可感知的审美和可追踪的结果。
+            - generic [ref=e260]:
+              - generic [ref=e261]:
+                - generic [ref=e262]: 酷力搏creeper
+                - generic [ref=e263]: 杨鼎
+                - generic [ref=e264]: 长沙项目总规划人
+              - generic [ref=e265]:
+                - button "←" [ref=e266] [cursor=pointer]
+                - button "→" [ref=e267] [cursor=pointer]
+      - generic [ref=e268]:
+        - generic [ref=e269]:
+          - heading "一起把下一次文化推广做成现场。" [level=2] [ref=e271]
+          - link "开始沟通" [ref=e272] [cursor=pointer]:
+            - /url: /contact
+        - generic [ref=e273]:
+          - paragraph [ref=e275]: Developed by Hinaw
+          - generic [ref=e276]:
+            - paragraph [ref=e277]: ( Socials )
+            - generic [ref=e278]:
+              - link "Bilibili" [ref=e279] [cursor=pointer]:
+                - /url: "#"
+              - link "Weibo" [ref=e280] [cursor=pointer]:
+                - /url: "#"
+              - link "Tiktok" [ref=e281] [cursor=pointer]:
+                - /url: "#"
+              - link "Instagram" [ref=e282] [cursor=pointer]:
+                - /url: "#"
+              - link "WeChat" [ref=e283] [cursor=pointer]:
+                - /url: "#"
+          - paragraph [ref=e285]: © 2026
+  - alert [ref=e286]

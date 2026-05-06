@@ -5,6 +5,17 @@ const socials = ["Bilibili", "Weibo", "Tiktok", "Instagram", "WeChat"];
 const StudioFooter = () => {
   return (
     <footer className="footer dify-blue-grid-surface">
+      <div className="footer-cta dify-layout-frame">
+        <div className="footer-cta-copy dify-layout-cell">
+          <h2>一起把下一次文化推广做成现场。</h2>
+        </div>
+        <a
+          className="footer-cta-link dify-layout-cell"
+          href="/contact"
+        >
+          开始沟通
+        </a>
+      </div>
       <div className="dify-layout-frame footer-frame">
         <div className="footer-brand dify-layout-cell">
           <p className="sm caps">Developed by Hinaw</p>

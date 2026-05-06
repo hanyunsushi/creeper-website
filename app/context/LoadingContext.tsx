@@ -22,12 +22,6 @@ export const useLoading = () => {
   return context;
 };
 
-// 导出一个便捷的导航Hook
-export const useNavigateWithLoading = () => {
-  const { navigateWithLoading } = useLoading();
-  return navigateWithLoading;
-};
-
 interface LoadingProviderProps {
   children: ReactNode;
 }
@@ -240,7 +234,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
         setTimeout(callback, 100); // 减少从300ms到100ms
       }
     } else {
-      // 对于非主页（包括数据库页面），启动加载动画并监听完成事件
+      // 对于非主页，启动加载动画并监听完成事件
       console.log('🚀 Starting loading animation for navigation to:', path);
       
       // 先设置事件监听器，然后再启动加载和导航

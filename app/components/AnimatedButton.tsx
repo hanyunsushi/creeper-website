@@ -1,6 +1,5 @@
 import React from 'react';
 import styled from 'styled-components';
-import { useLoading } from '../context/LoadingContext';
 import { useTransitionRouter } from "next-view-transitions";
 
 interface AnimatedButtonProps {
@@ -8,7 +7,6 @@ interface AnimatedButtonProps {
 }
 
 const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
-  const { navigateWithLoading } = useLoading();
   const router = useTransitionRouter();
 
   const slideInOut = () => {
@@ -65,7 +63,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 4px;
     padding: 8px 32px;
-    border: 1px solid rgba(47, 111, 78, 0.18);
+    border: 1px solid var(--sage-line);
     font-size: 14px;
     background: var(--sage-primary);
     border-radius: 100px;
@@ -76,7 +74,7 @@ const StyledWrapper = styled.div`
     transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     height: 36px;
     min-width: 90px;
-    box-shadow: 0 10px 30px rgba(23, 35, 27, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 51, 255, 0.12);
   }
 
   .animated-button svg {
@@ -116,7 +114,7 @@ const StyledWrapper = styled.div`
   }
 
   .animated-button:hover {
-    background: var(--sage-primary-deep);
+    background: var(--sage-primary);
     color: white;
     border-radius: 100px;
     transform: translateY(-1px);

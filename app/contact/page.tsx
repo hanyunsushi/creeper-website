@@ -37,7 +37,7 @@ const FixedSizeContainer = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #e6eef5;
+  background: var(--sage-page);
   cursor: default !important;
   
   /* 添加全局样式覆盖默认的聚焦样式 */
@@ -283,9 +283,9 @@ const AnimatedSendButton = ({ isSubmitting }: { isSubmitting: boolean }) => {
           align-items: center;
           gap: 4px;
           padding: 8px 32px;
-          border: 1px solid rgba(0, 0, 0, 0.2);
+          border: 1px solid var(--sage-line);
           font-size: 14px;
-          background: #000;
+          background: var(--sage-primary);
           border-radius: 100px;
           font-weight: 600;
           color: white;
@@ -333,9 +333,9 @@ const AnimatedSendButton = ({ isSubmitting }: { isSubmitting: boolean }) => {
         }
 
         .animated-send-button:hover {
-          background: #000;
+          background: var(--sage-primary);
           color: white;
-          border-radius: 12px;
+          border-radius: 100px;
           transform: translateY(-1px);
         }
 
@@ -384,14 +384,13 @@ export default function ContactPage() {
   // 页面加载完成后发出准备完成事件
   useEffect(() => {
     // 立即设置页面背景色，防止闪烁
-    document.documentElement.style.background = '#e6eef5';
-    document.body.style.background = '#e6eef5';
+    document.documentElement.style.background = 'var(--sage-page)';
+    document.body.style.background = 'var(--sage-page)';
     document.body.style.backgroundImage = 'none';
     
     // 重置可能被其他页面影响的全局样式
     document.body.style.cursor = '';
-    document.documentElement.style.backgroundColor = '#e6eef5';
-    document.body.classList.remove('arc-vision-dragging');
+    document.documentElement.style.backgroundColor = 'var(--sage-page)';
     
     // 添加全局样式来覆盖默认的聚焦样式和背景
     const style = document.createElement('style');
@@ -410,7 +409,7 @@ export default function ContactPage() {
         border-color: rgba(0, 0, 0, 0.2) !important;
       }
       html, body {
-        background: #e6eef5 !important;
+        background: var(--sage-page) !important;
         background-image: none !important;
       }
       html::before, body::before, 
@@ -464,8 +463,8 @@ export default function ContactPage() {
   // 屏幕分辨率缩放适配
   useEffect(() => {
     // 确保在调整窗口大小时保持背景色
-    document.documentElement.style.background = '#e6eef5';
-    document.body.style.background = '#e6eef5';
+    document.documentElement.style.background = 'var(--sage-page)';
+    document.body.style.background = 'var(--sage-page)';
     document.body.style.backgroundImage = 'none';
     
     const updateScale = () => {
@@ -518,7 +517,7 @@ export default function ContactPage() {
     preloadDiv.style.left = '0';
     preloadDiv.style.width = '100vw';
     preloadDiv.style.height = '100vh';
-    preloadDiv.style.background = '#e6eef5';
+    preloadDiv.style.background = 'var(--sage-page)';
     // 降低z-index，确保不会遮挡导航菜单(z-index: 100)的收缩动画
     preloadDiv.style.zIndex = '50';
     document.body.appendChild(preloadDiv);
@@ -660,9 +659,9 @@ export default function ContactPage() {
                               transition: 'all 0.2s ease',
                             }}
                             onFocus={(e) => {
-                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderColor = 'var(--sage-primary)';
                               e.target.style.borderWidth = '2px';
-                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                              e.target.style.boxShadow = '0 0 0 4px rgba(0, 51, 255, 0.16)';
                             }}
                             onBlur={(e) => {
                               e.target.style.borderColor = '';
@@ -690,9 +689,9 @@ export default function ContactPage() {
                               transition: 'all 0.2s ease',
                             }}
                             onFocus={(e) => {
-                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderColor = 'var(--sage-primary)';
                               e.target.style.borderWidth = '2px';
-                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                              e.target.style.boxShadow = '0 0 0 4px rgba(0, 51, 255, 0.16)';
                             }}
                             onBlur={(e) => {
                               e.target.style.borderColor = '';
@@ -720,9 +719,9 @@ export default function ContactPage() {
                               transition: 'all 0.2s ease',
                             }}
                             onFocus={(e) => {
-                              e.target.style.borderColor = '#3b82f6'; // blue-500
+                              e.target.style.borderColor = 'var(--sage-primary)';
                               e.target.style.borderWidth = '2px';
-                              e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.3)'; // blue-500 with opacity
+                              e.target.style.boxShadow = '0 0 0 4px rgba(0, 51, 255, 0.16)';
                             }}
                             onBlur={(e) => {
                               e.target.style.borderColor = '';
@@ -773,7 +772,7 @@ export default function ContactPage() {
           </RightSection>
       </ScaleContainer>
       ) : (
-        <div className="flex items-center justify-center w-full h-full bg-[#e6eef5]">
+        <div className="flex items-center justify-center w-full h-full bg-[var(--sage-page)]">
           {/* 空白占位，避免闪烁 */}
         </div>
       )}

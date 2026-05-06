@@ -1,23 +1,16 @@
 import "./globals.css"
-import type { FC, ReactNode } from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Geist } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import HeaderWrapper from "./components/HeaderWrapper"
 import { AudioProvider } from "./context/AudioContext"
 import BackgroundWrapper from "./components/BackgroundWrapper"
 import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
-import StagewiseToolbarWrapper from "./components/StagewiseToolbarWrapper"
 import { HeaderVisibilityProvider } from "./context/HeaderVisibilityContext"
 import { ViewTransitions } from "next-view-transitions"
 
-const inter = Inter({ subsets: ["latin"] })
-
-// Stagewise configuration
-const stagewiseConfig = {
-  plugins: []
-}
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 
 const logoIconPath = "/%E7%99%BD%E5%BA%95%E8%93%9D%E5%9D%97%E6%A0%87%E5%BF%97.png?v=1"
 
@@ -42,7 +35,7 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
           <HeaderVisibilityProvider>
             <HeaderWrapper />
             <BackgroundWrapper>
-              <main>{children}</main>
+              <main className="overflow-x-hidden w-full max-w-full">{children}</main>
             </BackgroundWrapper>
           </HeaderVisibilityProvider>
         </ThemeProvider>
@@ -59,11 +52,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen`} suppressHydrationWarning>
+      <body className={`${geist.className} ${geist.variable} min-h-screen`} suppressHydrationWarning>
         <RootLayoutContent>{children}</RootLayoutContent>
-        
-        {/* Stagewise Toolbar - Only in development */}
-        <StagewiseToolbarWrapper />
       </body>
     </html>
   )

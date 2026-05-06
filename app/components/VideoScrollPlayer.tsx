@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useHomepageContent } from "../lib/homepageContent";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const MIN_PLAYER_SCALE = 0.8;
+gsap.registerPlugin(ScrollTrigger);
 
 const VideoScrollPlayer = () => {
   const { video } = useHomepageContent();
@@ -15,34 +17,27 @@ const VideoScrollPlayer = () => {
     const player = playerRef.current;
     if (!section || !player) return;
 
-    let frame = 0;
-
-    const applyScale = () => {
-      frame = 0;
-      const playerRect = player.getBoundingClientRect();
-      const viewportCenter = window.innerHeight / 2;
-      const travel = window.innerHeight - viewportCenter;
-      const progress = (window.innerHeight - playerRect.top) / travel;
-      const scale = playerRect.top <= viewportCenter
-        ? 1
-        : MIN_PLAYER_SCALE + progress * (1 - MIN_PLAYER_SCALE);
-
-      player.style.transform = `scale(${Math.min(1, Math.max(MIN_PLAYER_SCALE, scale)).toFixed(4)})`;
-    };
-
-    const requestScale = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(applyScale);
-    };
-
-    applyScale();
-    window.addEventListener("scroll", requestScale, { passive: true });
-    window.addEventListener("resize", requestScale);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        player,
+        { scale: 0.9 },
+        {
+          scale: 1,
+          ease: "none",
+          force3D: true,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 92%",
+            end: "bottom 45%",
+            scrub: 1.8,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+    }, section);
 
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", requestScale);
-      window.removeEventListener("resize", requestScale);
+      ctx.revert();
     };
   }, []);
 
@@ -76,7 +71,7 @@ const VideoScrollPlayer = () => {
                 style={{
                   width: "100%",
                   aspectRatio: "16/9",
-                  background: "#000",
+                  background: "var(--sage-primary)",
                   display: "block",
                   objectFit: "cover",
                 }}
@@ -86,11 +81,11 @@ const VideoScrollPlayer = () => {
                 style={{
                   width: "100%",
                   aspectRatio: "16/9",
-                  background: "#000",
+                  background: "var(--sage-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#888",
+                  color: "rgba(255,255,255,0.72)",
                   fontSize: 14,
                   borderRadius: 0,
                 }}

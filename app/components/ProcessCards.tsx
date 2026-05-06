@@ -53,20 +53,23 @@ const ProcessCards = () => {
       const detailSticky = sectionRef.current.querySelector(
         ".process-detail-sticky"
       ) as HTMLElement | null;
-
       scrollTriggersRef.current.forEach((trigger) => trigger.kill());
       scrollTriggersRef.current = [];
 
       const triggers: ScrollTrigger[] = [];
+      const pinStart = "top top";
+      const pinEnd = "top top";
 
       if (detailSticky && cards.length > 0) {
         const detailPinTrigger = ScrollTrigger.create({
           trigger: sectionRef.current,
-          start: "top top",
+          start: pinStart,
           endTrigger: cards[cards.length - 1],
           end: "bottom bottom",
           pin: detailSticky,
           pinSpacing: false,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
           id: "process-detail-pin",
         });
         triggers.push(detailPinTrigger);
@@ -76,11 +79,13 @@ const ProcessCards = () => {
         if (index < cards.length - 1) {
           const pinTrigger = ScrollTrigger.create({
             trigger: card,
-            start: "top top",
+            start: pinStart,
             endTrigger: cards[cards.length - 1],
-            end: "top top",
+            end: pinEnd,
             pin: true,
             pinSpacing: false,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
             id: `process-inline-pin-${index}`,
           });
           triggers.push(pinTrigger);
@@ -94,27 +99,10 @@ const ProcessCards = () => {
           onEnterBack: () => setActiveIndex(index),
         });
         triggers.push(activeTrigger);
-
-        if (index < cards.length - 1) {
-          const animationTrigger = ScrollTrigger.create({
-            trigger: cards[index + 1],
-            start: "top bottom",
-            end: "top top",
-            onUpdate: (self) => {
-              const progress = self.progress;
-
-              gsap.set(card, {
-                scale: 1,
-                rotation: 0,
-                "--after-opacity": progress * 0.06,
-              });
-            },
-          });
-          triggers.push(animationTrigger);
-        }
       });
 
       scrollTriggersRef.current = triggers;
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
 
       return () => {
         scrollTriggersRef.current.forEach((trigger) => trigger.kill());

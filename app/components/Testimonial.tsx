@@ -5,7 +5,7 @@ const Testimonial = () => (
     <div
       className="testimonial-image-cell dify-layout-cell"
       style={{
-        background: "#050505",
+        background: "var(--sage-primary-deep)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -43,7 +43,7 @@ const Testimonial = () => (
             fontSize: 32,
             opacity: 0.6,
             marginBottom: 20,
-            fontFamily: "Georgia, serif",
+            fontFamily: "DM Mono, monospace",
           }}
         >
           "
@@ -55,7 +55,7 @@ const Testimonial = () => (
             opacity: 0.95,
           }}
         >
-          我是一条纯纯的狗大便
+          我们把现场情绪、创作者表达和数据复盘放在同一条工作流里，让每一次合作都有可感知的审美和可追踪的结果。
         </div>
       </div>
 

@@ -276,8 +276,8 @@ const TeamPage: React.FC = () => {
         position: 'relative',
         width: '100%',
         height: '100%',
-        backgroundColor: '#000',
-        color: '#e4e7df'
+        backgroundColor: 'var(--sage-page)',
+        color: 'var(--sage-primary-deep)'
       }}>
 
 
@@ -290,7 +290,7 @@ const TeamPage: React.FC = () => {
             justifyContent: 'center',
             alignItems: 'center',
             textAlign: 'center',
-            color: '#e4e7df',
+            color: 'var(--sage-primary-deep)',
             minHeight: '40vh'
           }}
         >
@@ -315,8 +315,8 @@ const TeamPage: React.FC = () => {
             width: '100%',
             height: '100svh',
             padding: '1.5rem',
-            backgroundColor: '#e6eef5',
-            color: '#000',
+            backgroundColor: 'var(--sage-panel)',
+            color: 'var(--sage-primary-deep)',
             display: 'flex',
             alignItems: 'center',
             gap: '3rem'
@@ -353,7 +353,7 @@ const TeamPage: React.FC = () => {
                 className="mission-link"
                 style={{ marginTop: '4.5rem' }}
               >
-                <BtnLink route="/ring" label="View Team" />
+                <BtnLink route="/team" label="View Team" />
               </div>
             </div>
           </div>
@@ -368,8 +368,8 @@ const TeamPage: React.FC = () => {
             width: '100%',
             height: '100svh',
             padding: '1.5rem',
-            backgroundColor: '#000',
-            color: '#e4e7df',
+            backgroundColor: 'var(--sage-primary)',
+            color: '#ffffff',
             overflow: 'hidden',
             display: 'flex',
             justifyContent: 'center',
@@ -389,7 +389,7 @@ const TeamPage: React.FC = () => {
             <Copy>
               <p 
                 className="sm caps"
-                style={{ color: '#666666' }}
+                style={{ color: 'rgba(255,255,255,0.72)' }}
               >
                 (Recognition)
               </p>

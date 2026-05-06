@@ -7,7 +7,7 @@
 
 .login-page-container {
   font-family: "PP Neue Montreal", sans-serif;
-  background-color: #e6eef5;
+  background-color: var(--sage-page, #f7faff);
   /* 允许内容滚动 */
   min-height: 100vh;
   width: 100vw;

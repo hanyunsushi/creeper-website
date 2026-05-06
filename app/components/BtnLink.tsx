@@ -15,11 +15,6 @@ const BtnLink = ({ label, route, dark = false }: BtnLinkProps) => {
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     
-    // 设置导航标记（如果是跳转到team页面）
-    if (route === "/ring") {
-      sessionStorage.setItem('team-navigation', 'true');
-    }
-    
     // 使用与主页hero图片相同的View Transitions动画
     const slideInOut = () => {
       document.documentElement.animate(
