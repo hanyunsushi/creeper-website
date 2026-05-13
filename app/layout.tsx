@@ -12,7 +12,7 @@ import { ViewTransitions } from "next-view-transitions"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 
-const logoIconPath = "/%E7%99%BD%E5%BA%95%E8%93%9D%E5%9D%97%E6%A0%87%E5%BF%97.png?v=1"
+const logoIconPath = "/site-logo.png?v=6"
 
 export const metadata: Metadata = {
   title: "Hinaw + Partners",

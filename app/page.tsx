@@ -18,18 +18,49 @@ import { useHomepageContent } from "./lib/homepageContent";
 
 export default function Page() {
   const { setHeaderVisible } = useHeaderVisibility();
+  const [introDecisionReady, setIntroDecisionReady] = useState(false);
   const [animationComplete, setAnimationComplete] = useState(false);
-  const { grid } = useHomepageContent();
+  const homepageContent = useHomepageContent();
+  const { grid } = homepageContent;
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const isHomePage = window.location.pathname === "/";
-      if (!isHomePage) {
-        setHeaderVisible(true);
-        setAnimationComplete(true);
-      }
+    if (typeof window === "undefined") return;
+
+    const isHomePage = window.location.pathname === "/";
+    if (!isHomePage) {
+      setHeaderVisible(true);
+      setAnimationComplete(true);
+      setIntroDecisionReady(true);
+      return;
     }
+
+    const replayIntro = new URLSearchParams(window.location.search).has(
+      "replayIntro",
+    );
+    const skipIntro = new URLSearchParams(window.location.search).has(
+      "skipIntro",
+    );
+    const hasPlayed = sessionStorage.getItem("intro-played");
+
+    if (skipIntro) {
+      sessionStorage.setItem("intro-played", "true");
+    }
+
+    setAnimationComplete(Boolean(skipIntro || (hasPlayed && !replayIntro)));
+    setIntroDecisionReady(true);
   }, [setHeaderVisible]);
+
+  useEffect(() => {
+    if (
+      !introDecisionReady ||
+      typeof window === "undefined" ||
+      window.location.pathname !== "/"
+    ) {
+      return;
+    }
+
+    setHeaderVisible(animationComplete);
+  }, [animationComplete, introDecisionReady, setHeaderVisible]);
 
   useEffect(() => {
     if (!animationComplete || typeof window === "undefined") return;
@@ -66,17 +97,15 @@ export default function Page() {
     setHeaderVisible(true);
   }, [setHeaderVisible]);
 
-  const shouldPlayAnimation =
-    typeof window !== "undefined"
-      ? !sessionStorage.getItem("intro-played") &&
-        window.location.pathname === "/"
-      : false;
+  if (!introDecisionReady) {
+    return null;
+  }
 
   if (!animationComplete) {
     return (
       <IntroAnimation
+        homepageContent={homepageContent}
         onComplete={handleAnimationComplete}
-        shouldPlayAnimation={shouldPlayAnimation}
       />
     );
   }

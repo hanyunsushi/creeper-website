@@ -8,8 +8,9 @@ import { usePathname } from 'next/navigation'
 import AnimatedButton from "./AnimatedButton"
 import { useLoading } from "../context/LoadingContext"
 import FullScreenMenu from "./FullScreenMenu"
+import ScrollTopButton from "./ScrollTopButton"
 
-const logoIconPath = "/%E7%99%BD%E5%BA%95%E8%93%9D%E5%9D%97%E6%A0%87%E5%BF%97.png"
+const logoIconPath = "/site-logo.png?v=6"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
@@ -73,8 +74,9 @@ export default function Header() {
         </header>
       )}
 
-      <div className="fixed top-4 right-4 z-[100] flex items-center gap-3.5">
+      <div className="header-actions">
         {mounted && isEllipticalCarouselPage && <MuteButton />}
+        <ScrollTopButton onClick={() => setIsSideMenuOpen(false)} />
         <AnimatedButton onClick={() => setIsSideMenuOpen(false)} />
       </div>
 
