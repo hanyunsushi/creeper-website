@@ -13,7 +13,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable pnpm && pnpm build
+RUN corepack enable && corepack prepare pnpm@10 --activate && pnpm build
 
 # Stage 3: Production server
 FROM base AS runner
