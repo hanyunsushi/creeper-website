@@ -91,6 +91,7 @@ export default function Page() {
   const [animationComplete, setAnimationComplete] = useState(false);
   const [pageAssetsReady, setPageAssetsReady] = useState(false);
   const homepageContent = useHomepageContent();
+  const { grid } = homepageContent;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -164,7 +165,7 @@ export default function Page() {
       aria-busy={!animationComplete}
       style={
         {
-          "--dify-frame-width": "100vw",
+          "--dify-frame-width": `min(calc(100vw - ${grid.pageGutter}px), ${grid.frameMaxWidth}px)`,
         } as React.CSSProperties
       }
     >
@@ -192,7 +193,7 @@ export default function Page() {
       <VideoScrollPlayer />
 
       <div
-        className="studio dify-blue-grid-surface"
+        className="studio dify-blue-grid-surface section-surface-fill"
         style={{
           position: "relative",
           width: "100%",
@@ -209,7 +210,7 @@ export default function Page() {
       </div>
 
       <section
-        className="homepage-section dify-grid-surface post-grid-section"
+        className="homepage-section dify-grid-surface post-grid-section section-surface-fill"
         style={{
           color: "var(--sage-primary-deep)",
         }}

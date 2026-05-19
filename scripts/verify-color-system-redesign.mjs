@@ -34,8 +34,11 @@ const checks = [
     pass: () => read("app/components/StudioFooter.tsx").includes('className="footer-pattern-bg"'),
   },
   {
-    name: "homepage frame fills the viewport width",
-    pass: () => !read("app/page.tsx").includes("calc(100vw - ${grid.pageGutter}px)"),
+    name: "homepage keeps framed components inset instead of forcing 100vw",
+    pass: () => {
+      const page = read("app/page.tsx");
+      return page.includes("--dify-frame-width") && !page.includes('"100vw"');
+    },
   },
   {
     name: "docs page exists",
@@ -57,8 +60,12 @@ const checks = [
     name: "docs page explicitly allows vertical scrolling",
     pass: () => {
       const css = read("app/globals.css");
-      return css.includes("body:has(.docs-page)") && css.includes("overflow-y: auto !important");
+      return css.includes("body:has(.docs-page)") && css.includes("body.docs-route") && css.includes("overflow-y: visible !important");
     },
+  },
+  {
+    name: "docs page removed the extra in-page brand button",
+    pass: () => !read("app/docs/page.tsx").includes("docs-sidebar-brand"),
   },
   {
     name: "global CSS uses the approved warm paper token",
@@ -82,6 +89,21 @@ const checks = [
   {
     name: "Guizang effect uses color-system warm paper instead of hardcoded blue-white",
     pass: () => !read("app/components/GuizangAsciiBackground.tsx").includes("rgba(255,255,255"),
+  },
+  {
+    name: "Guizang effect pauses when offscreen",
+    pass: () => {
+      const source = read("app/components/GuizangAsciiBackground.tsx");
+      return source.includes("IntersectionObserver") && source.includes("isVisibleRef");
+    },
+  },
+  {
+    name: "footer fills at least one viewport like the hero",
+    pass: () => read("app/globals.css").includes("min-height: 100svh") && read("app/globals.css").includes(".footer"),
+  },
+  {
+    name: "middle sections paint full-bleed matching side gutters",
+    pass: () => read("app/globals.css").includes("section-surface-fill") && read("app/page.tsx").includes("section-surface-fill"),
   },
   {
     name: "fullscreen menu stylesheet uses the guide palette",

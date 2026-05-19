@@ -128,16 +128,17 @@ export default function DocsPage() {
   );
 
   useEffect(() => {
+    document.body.classList.add("docs-route");
     window.dispatchEvent(new Event("page-component-ready"));
+
+    return () => {
+      document.body.classList.remove("docs-route");
+    };
   }, []);
 
   return (
     <section className="docs-page" aria-label="Creeper & Co documents">
       <aside className="docs-sidebar">
-        <a className="docs-sidebar-brand" href="/">
-          <span>Ø</span>
-          <strong>Creeper & Co</strong>
-        </a>
         <nav aria-label="文档列表">
           {documents.map((document) => (
             <button

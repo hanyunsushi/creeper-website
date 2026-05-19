@@ -78,6 +78,7 @@ export default function GuizangAsciiBackground({
   className = "",
 }: GuizangAsciiBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const metricsRef = useRef<CanvasMetrics>({
     width: 0,
     height: 0,
@@ -87,10 +88,12 @@ export default function GuizangAsciiBackground({
   });
   const lastDrawRef = useRef(0);
   const lastScrollAtRef = useRef(0);
+  const isVisibleRef = useRef(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const root = rootRef.current;
+    if (!canvas || !root) return;
 
     let frameId = 0;
     let resizeFrameId = 0;
@@ -109,8 +112,13 @@ export default function GuizangAsciiBackground({
     };
 
     const render = (now: number) => {
+      if (!isVisibleRef.current) {
+        frameId = requestAnimationFrame(render);
+        return;
+      }
+
       const isScrolling = now - lastScrollAtRef.current < 160;
-      const frameInterval = isScrolling ? 1000 / 18 : 1000 / 30;
+      const frameInterval = isScrolling ? 1000 / 12 : 1000 / 24;
 
       if (now - lastDrawRef.current >= frameInterval) {
         drawGuizangField(canvas, ((now - start) / 1000) * 0.58, metricsRef.current);
@@ -137,6 +145,24 @@ export default function GuizangAsciiBackground({
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(handleResize);
     observer?.observe(canvas);
+    const visibilityObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            ([entry]) => {
+              isVisibleRef.current = Boolean(entry?.isIntersecting);
+              if (isVisibleRef.current) {
+                syncMetrics();
+                drawGuizangField(canvas, 1.8, metricsRef.current);
+              }
+            },
+            { rootMargin: "240px 0px" },
+          );
+    if (visibilityObserver) {
+      visibilityObserver.observe(root);
+    } else {
+      isVisibleRef.current = true;
+    }
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
 
@@ -144,13 +170,14 @@ export default function GuizangAsciiBackground({
       if (frameId) cancelAnimationFrame(frameId);
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
       observer?.disconnect();
+      visibilityObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
   return (
-    <div className={`guizang-site-background ${className}`} aria-hidden="true">
+    <div ref={rootRef} className={`guizang-site-background ${className}`} aria-hidden="true">
       <canvas ref={canvasRef} className="guizang-site-background__canvas" />
       <div className="guizang-site-background__grid" />
       <div className="guizang-site-background__dots" />
