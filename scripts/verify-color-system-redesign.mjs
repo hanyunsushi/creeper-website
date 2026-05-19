@@ -22,6 +22,22 @@ const checks = [
     pass: () => read("app/components/FullScreenMenu.tsx").includes('href: "/docs"'),
   },
   {
+    name: "homepage imports the Guizang effect for the first module",
+    pass: () => read("app/page.tsx").includes('import GuizangAsciiBackground from "./components/GuizangAsciiBackground"'),
+  },
+  {
+    name: "homepage renders the Guizang effect in the hero only",
+    pass: () => read("app/page.tsx").includes('className="hero-pattern-bg"'),
+  },
+  {
+    name: "footer renders the Guizang effect in the last module",
+    pass: () => read("app/components/StudioFooter.tsx").includes('className="footer-pattern-bg"'),
+  },
+  {
+    name: "homepage frame fills the viewport width",
+    pass: () => !read("app/page.tsx").includes("calc(100vw - ${grid.pageGutter}px)"),
+  },
+  {
     name: "docs page exists",
     pass: () => existsSync(path.join(root, "app/docs/page.tsx")),
   },
@@ -31,6 +47,17 @@ const checks = [
       if (!existsSync(path.join(root, "app/docs/page.tsx"))) return false;
       const docs = read("app/docs/page.tsx");
       return docs.includes("Color System") && docs.includes("#002FA7") && docs.includes("Klein Blue");
+    },
+  },
+  {
+    name: "docs page signals page readiness for client navigation",
+    pass: () => read("app/docs/page.tsx").includes('window.dispatchEvent(new Event("page-component-ready"))'),
+  },
+  {
+    name: "docs page explicitly allows vertical scrolling",
+    pass: () => {
+      const css = read("app/globals.css");
+      return css.includes("body:has(.docs-page)") && css.includes("overflow-y: auto !important");
     },
   },
   {
@@ -51,6 +78,21 @@ const checks = [
       const css = read("app/globals.css");
       return css.includes("--font-sans-guide") && css.includes("--font-serif-guide") && css.includes("--font-mono-guide");
     },
+  },
+  {
+    name: "Guizang effect uses color-system warm paper instead of hardcoded blue-white",
+    pass: () => !read("app/components/GuizangAsciiBackground.tsx").includes("rgba(255,255,255"),
+  },
+  {
+    name: "fullscreen menu stylesheet uses the guide palette",
+    pass: () => {
+      const css = read("app/components/FullScreenMenu.css");
+      return css.includes("var(--paper") && css.includes("var(--ikb") && css.includes("var(--butter");
+    },
+  },
+  {
+    name: "fullscreen menu no longer uses the old black overlay",
+    pass: () => !read("app/components/FullScreenMenu.css").includes("rgba(0, 0, 0, 0.85)"),
   },
 ];
 

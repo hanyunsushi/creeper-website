@@ -13,6 +13,7 @@ import DataShowcase from "./components/DataShowcase";
 import WhoWeAre from "./components/WhoWeAre";
 import ProcessCards from "./components/ProcessCards";
 import StudioFooter from "./components/StudioFooter";
+import GuizangAsciiBackground from "./components/GuizangAsciiBackground";
 import { useHomepageContent } from "./lib/homepageContent";
 
 const waitForNextPaint = () =>
@@ -90,7 +91,6 @@ export default function Page() {
   const [animationComplete, setAnimationComplete] = useState(false);
   const [pageAssetsReady, setPageAssetsReady] = useState(false);
   const homepageContent = useHomepageContent();
-  const { grid } = homepageContent;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -164,7 +164,7 @@ export default function Page() {
       aria-busy={!animationComplete}
       style={
         {
-          "--dify-frame-width": `min(calc(100vw - ${grid.pageGutter}px), ${grid.frameMaxWidth}px)`,
+          "--dify-frame-width": "100vw",
         } as React.CSSProperties
       }
     >
@@ -185,6 +185,7 @@ export default function Page() {
           justifyContent: "center",
         }}
       >
+        <GuizangAsciiBackground className="hero-pattern-bg" />
         <HeroSection />
       </section>
 

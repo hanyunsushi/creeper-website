@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type ColorToken = {
   id: string;
@@ -126,6 +126,10 @@ export default function DocsPage() {
     () => documents.find((document) => document.id === activeDocumentId) ?? documents[0],
     [activeDocumentId],
   );
+
+  useEffect(() => {
+    window.dispatchEvent(new Event("page-component-ready"));
+  }, []);
 
   return (
     <section className="docs-page" aria-label="Creeper & Co documents">

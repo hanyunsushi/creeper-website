@@ -1,10 +1,13 @@
 "use client";
 
+import GuizangAsciiBackground from "./GuizangAsciiBackground";
+
 const socials = ["Bilibili", "Weibo", "Tiktok", "Instagram", "WeChat"];
 
 const StudioFooter = () => {
   return (
     <footer className="footer dify-blue-grid-surface">
+      <GuizangAsciiBackground className="footer-pattern-bg" />
       <div className="footer-cta dify-layout-frame">
         <div className="footer-cta-copy dify-layout-cell">
           <h2>一起把下一次文化推广做成现场。</h2>
