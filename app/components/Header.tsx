@@ -10,7 +10,7 @@ import { useLoading } from "../context/LoadingContext"
 import FullScreenMenu from "./FullScreenMenu"
 import ScrollTopButton from "./ScrollTopButton"
 
-const logoIconPath = "/site-logo.png?v=6"
+const logoIconPath = "/site-logo.png?v=9"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
@@ -21,7 +21,8 @@ export default function Header() {
 
   const navItems = [
     { href: "/", label: "首页" },
-    { href: "/team", label: "团队" },
+    { href: "/team", label: "方法" },
+    { href: "/docs", label: "文档" },
   ]
 
   useEffect(() => {
@@ -46,9 +47,9 @@ export default function Header() {
           <a href="/" className="premium-header-logo" onClick={handleNavClick("/")}>
             <img
               src={logoIconPath}
-              alt="Hinaw + Partners"
+              alt="creeper & co"
             />
-            <span>Hinaw + Partners</span>
+            <span>creeper & co</span>
           </a>
           <nav className="premium-header-nav" aria-label="Primary">
             {navItems.map((item) => (

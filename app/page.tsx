@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useHeaderVisibility } from "./context/HeaderVisibilityContext";
 import IntroAnimation from "./components/IntroAnimation";
 import HeroSection from "./components/HeroSection";
-import LogoBar from "./components/LogoBar";
 import VideoScrollPlayer from "./components/VideoScrollPlayer";
 import StatsSection from "./components/StatsSection";
 import Testimonial from "./components/Testimonial";
@@ -16,10 +15,80 @@ import ProcessCards from "./components/ProcessCards";
 import StudioFooter from "./components/StudioFooter";
 import { useHomepageContent } from "./lib/homepageContent";
 
+const waitForNextPaint = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
+const waitForDocumentComplete = () => {
+  if (document.readyState === "complete") {
+    return Promise.resolve();
+  }
+
+  return new Promise<void>((resolve) => {
+    window.addEventListener("load", () => resolve(), { once: true });
+  });
+};
+
+const waitForImage = (image: HTMLImageElement) => {
+  if (image.complete) {
+    return Promise.resolve();
+  }
+
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      image.removeEventListener("load", finish);
+      image.removeEventListener("error", finish);
+      resolve();
+    };
+
+    image.addEventListener("load", finish, { once: true });
+    image.addEventListener("error", finish, { once: true });
+  });
+};
+
+const waitForVideo = (video: HTMLVideoElement) => {
+  if (!video.currentSrc && !video.src) {
+    return Promise.resolve();
+  }
+
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    return Promise.resolve();
+  }
+
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      video.removeEventListener("loadeddata", finish);
+      video.removeEventListener("canplaythrough", finish);
+      video.removeEventListener("error", finish);
+      resolve();
+    };
+
+    video.addEventListener("loadeddata", finish, { once: true });
+    video.addEventListener("canplaythrough", finish, { once: true });
+    video.addEventListener("error", finish, { once: true });
+  });
+};
+
+const waitForHomepageReady = async () => {
+  await waitForNextPaint();
+
+  const fontReady = document.fonts?.ready?.catch(() => undefined) ?? Promise.resolve();
+  const mediaReady = Promise.all([
+    ...Array.from(document.images, waitForImage),
+    ...Array.from(document.querySelectorAll("video"), waitForVideo),
+  ]);
+
+  await Promise.all([waitForDocumentComplete(), fontReady, mediaReady]);
+  await waitForNextPaint();
+};
+
 export default function Page() {
   const { setHeaderVisible } = useHeaderVisibility();
-  const [introDecisionReady, setIntroDecisionReady] = useState(false);
   const [animationComplete, setAnimationComplete] = useState(false);
+  const [pageAssetsReady, setPageAssetsReady] = useState(false);
   const homepageContent = useHomepageContent();
   const { grid } = homepageContent;
 
@@ -30,37 +99,30 @@ export default function Page() {
     if (!isHomePage) {
       setHeaderVisible(true);
       setAnimationComplete(true);
-      setIntroDecisionReady(true);
+      setPageAssetsReady(true);
       return;
     }
 
-    const replayIntro = new URLSearchParams(window.location.search).has(
-      "replayIntro",
-    );
-    const skipIntro = new URLSearchParams(window.location.search).has(
-      "skipIntro",
-    );
-    const hasPlayed = sessionStorage.getItem("intro-played");
+    let cancelled = false;
 
-    if (skipIntro) {
-      sessionStorage.setItem("intro-played", "true");
-    }
+    setHeaderVisible(false);
+    setAnimationComplete(false);
+    setPageAssetsReady(false);
 
-    setAnimationComplete(Boolean(skipIntro || (hasPlayed && !replayIntro)));
-    setIntroDecisionReady(true);
+    waitForHomepageReady().then(() => {
+      if (!cancelled) {
+        setPageAssetsReady(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [setHeaderVisible]);
 
   useEffect(() => {
-    if (
-      !introDecisionReady ||
-      typeof window === "undefined" ||
-      window.location.pathname !== "/"
-    ) {
-      return;
-    }
-
     setHeaderVisible(animationComplete);
-  }, [animationComplete, introDecisionReady, setHeaderVisible]);
+  }, [animationComplete, setHeaderVisible]);
 
   useEffect(() => {
     if (!animationComplete || typeof window === "undefined") return;
@@ -97,29 +159,25 @@ export default function Page() {
     setHeaderVisible(true);
   }, [setHeaderVisible]);
 
-  if (!introDecisionReady) {
-    return null;
-  }
-
-  if (!animationComplete) {
-    return (
-      <IntroAnimation
-        homepageContent={homepageContent}
-        onComplete={handleAnimationComplete}
-      />
-    );
-  }
-
   return (
     <div
+      aria-busy={!animationComplete}
       style={
         {
           "--dify-frame-width": `min(calc(100vw - ${grid.pageGutter}px), ${grid.frameMaxWidth}px)`,
         } as React.CSSProperties
       }
     >
+      {!animationComplete && (
+        <IntroAnimation
+          homepageContent={homepageContent}
+          pageReady={pageAssetsReady}
+          onComplete={handleAnimationComplete}
+        />
+      )}
+
       <section
-        className="homepage-section dify-grid-surface"
+        className="homepage-section dify-grid-surface hero-home-section"
         style={{
           color: "var(--sage-primary-deep)",
           display: "flex",
@@ -128,7 +186,6 @@ export default function Page() {
         }}
       >
         <HeroSection />
-        <LogoBar />
       </section>
 
       <VideoScrollPlayer />

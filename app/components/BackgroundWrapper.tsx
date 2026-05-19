@@ -1,20 +1,10 @@
 "use client"
 
-import { usePathname } from 'next/navigation'
-import React, { useEffect } from 'react'
+import React from 'react'
 
 export default function BackgroundWrapper({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  
-  // 调试信息
-  useEffect(() => {
-    console.log('BackgroundWrapper Path:', pathname)
-  }, [pathname])
-
   return (
     <>
-      {/* 移除背景层，因为每个页面都有自己的背景 */}
-      
       {/* 主内容层 */}
       <div 
         id="main-content-wrapper" 
@@ -31,4 +21,4 @@ export default function BackgroundWrapper({ children }: { children: React.ReactN
       </div>
     </>
   )
-} 
+}

@@ -105,14 +105,14 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
 
   // Define navigation data here
   const internalLinks: NavLink[] = [
-    { href: "/", label: "HOME", img: "/fullscreen-sidebar/家图片.png" },
-    { href: "/team", label: "TEAM", img: "/fullscreen-sidebar/家图片.png" },
-    { href: "/elliptical-carousel", label: "CINEMA", img: "/fullscreen-sidebar/电影院图片.png" },
-    { href: "/contact", label: "CONTACT", img: "/fullscreen-sidebar/联系人图片.png" },
+    { href: "/", label: "HOME", img: "/images/generated/brand-workbench.jpg" },
+    { href: "/team", label: "METHOD", img: "/images/generated/digital-installation.jpg" },
+    { href: "/docs", label: "DOCS", img: "/images/generated/interface-layers.jpg" },
+    { href: "/elliptical-carousel", label: "SIGNAL", img: "/images/generated/data-radar.jpg" },
+    { href: "/contact", label: "CONTACT", img: "/images/generated/office-cocreation.jpg" },
   ];
 
   const externalLinks = [
-    { href: "http://172.31.192.1/signin", label: "Dify" },
     { href: "https://apass.ftid.com.cn/std/03011401/08dc5cec-6593-4af6-8de4-8bf200fca00a#/custom-page?nav_code=de83215f-ba61-11ee-b8a4-fa163e0f0e33", label: "明源" },
     { href: "https://www.halo.run/", label: "Halo" },
   ];
@@ -126,8 +126,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
       window.open(path, '_blank');
       onClose(); // 关闭菜单
     } else {
-      // 如果是导航到主页，直接跳转到团队页面
-      const navigatePath = path === '/' ? '/team' : path;
+      const navigatePath = path;
       
       // 如果是导航到team页面，设置标记避免误判为刷新
       if (navigatePath === '/team') {
