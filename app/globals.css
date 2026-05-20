@@ -4793,7 +4793,7 @@ body:not(:has(.admin-page)) main::-webkit-scrollbar {
     border: 1px solid var(--ink);
     border-radius: 8px;
     overflow: hidden;
-    background: var(--ink) !important;
+    background: var(--paper-2) !important;
     box-shadow: 0 28px 80px rgba(23, 21, 18, 0.16);
   }
 
@@ -4921,7 +4921,8 @@ body:not(:has(.admin-page)) main::-webkit-scrollbar {
 
   .dify-media-section {
     background:
-      linear-gradient(90deg, var(--ink) 0 12px, transparent 12px calc(100% - 12px), var(--ink) calc(100% - 12px)),
+      radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--ikb) 8%, transparent), transparent 26vw),
+      radial-gradient(circle at 84% 72%, color-mix(in srgb, var(--butter) 10%, transparent), transparent 24vw),
       var(--paper-2) !important;
   }
 
@@ -4933,10 +4934,11 @@ body:not(:has(.admin-page)) main::-webkit-scrollbar {
   .media-scale-target {
     border-color: var(--ink) !important;
     border-radius: 8px !important;
+    background: var(--paper-2) !important;
     box-shadow:
       0 0 0 10px var(--paper),
-      0 0 0 11px var(--ink),
-      0 28px 80px rgba(23, 21, 18, 0.18) !important;
+      0 0 0 11px var(--line-strong),
+      0 28px 80px rgba(23, 21, 18, 0.14) !important;
   }
 
   .data-showcase-shell {

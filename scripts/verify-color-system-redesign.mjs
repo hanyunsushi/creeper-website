@@ -121,10 +121,15 @@ const checks = [
     },
   },
   {
-    name: "Guizang effect is event-driven instead of running a perpetual animation loop",
+    name: "Guizang effect auto-plays at a capped rate while visible",
     pass: () => {
       const source = read("app/components/GuizangAsciiBackground.tsx");
-      return !source.includes("requestAnimationFrame(render)") && source.includes("scheduleDraw");
+      return (
+        source.includes("scheduleAutoFrame") &&
+        source.includes("autoFrameTimeoutRef") &&
+        source.includes("animationInterval") &&
+        source.includes("document.hidden")
+      );
     },
   },
   {
@@ -144,6 +149,20 @@ const checks = [
         css.includes(".process-integrated-frame") &&
         css.includes("width: 100vw !important") &&
         css.includes("max-width: none !important")
+      );
+    },
+  },
+  {
+    name: "video player section does not add black side rails",
+    pass: () => {
+      const css = read("app/globals.css");
+      const mediaBlock = css.match(/\.dify-media-section\s*\{[\s\S]*?\n  \}/)?.[0] ?? "";
+      const targetBlock = css.match(/\.media-scale-target\s*\{[\s\S]*?\n  \}/)?.[0] ?? "";
+      return (
+        !mediaBlock.includes("var(--ink) 0 12px") &&
+        !mediaBlock.includes("var(--ink) calc(100% - 12px)") &&
+        !targetBlock.includes("background: var(--ink) !important") &&
+        !targetBlock.includes("0 0 0 11px var(--ink)")
       );
     },
   },

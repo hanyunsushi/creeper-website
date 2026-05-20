@@ -36,7 +36,7 @@ function drawGuizangField(
   context.clearRect(0, 0, metrics.width, metrics.height);
 
   const compact = metrics.width < 760;
-  const cell = compact ? 16 : 21;
+  const cell = compact ? 18 : 24;
   const fontSize = compact ? 10 : 13;
   const columns = Math.ceil(metrics.width / cell);
   const rows = Math.ceil(metrics.height / cell);
@@ -55,14 +55,14 @@ function drawGuizangField(
         Math.sin(radial * 0.16 - time * 0.62);
       const value = (wave / 4 + 1) / 2;
 
-      if (value < 0.29) continue;
+      if (value < 0.32) continue;
 
       const index = Math.min(chars.length - 1, Math.floor(value * chars.length));
       const char = chars[index];
       if (char === " ") continue;
 
       const pulse = 0.7 + Math.sin(time * 1.4 + column * 0.08) * 0.08;
-      const alpha = Math.max(0, Math.min(0.54, 0.06 + (value - 0.28) * pulse));
+      const alpha = Math.max(0, Math.min(0.5, 0.05 + (value - 0.31) * pulse));
       context.fillStyle = `rgba(${metrics.glyphRgb},${alpha.toFixed(3)})`;
       context.fillText(char, column * cell, row * cell);
 
@@ -88,6 +88,7 @@ export default function GuizangAsciiBackground({
   });
   const lastDrawRef = useRef(0);
   const isVisibleRef = useRef(false);
+  const autoFrameTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -96,6 +97,7 @@ export default function GuizangAsciiBackground({
 
     let drawFrameId = 0;
     let resizeFrameId = 0;
+    let autoFrameTimeoutId = 0;
     const start = performance.now();
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -105,7 +107,7 @@ export default function GuizangAsciiBackground({
       metricsRef.current = {
         width: rect.width,
         height: rect.height,
-        dpr: Math.min(window.devicePixelRatio || 1, rect.width < 900 ? 1 : 1.35),
+        dpr: Math.min(window.devicePixelRatio || 1, rect.width < 900 ? 1 : 1.2),
         glyphRgb: styles.getPropertyValue("--guizang-glyph-rgb").trim() || "255,250,240",
         sparkRgb: styles.getPropertyValue("--guizang-spark-rgb").trim() || "199,154,58",
       };
@@ -127,6 +129,30 @@ export default function GuizangAsciiBackground({
       });
     };
 
+    const clearAutoFrame = () => {
+      if (autoFrameTimeoutId) {
+        window.clearTimeout(autoFrameTimeoutId);
+        autoFrameTimeoutId = 0;
+      }
+      autoFrameTimeoutRef.current = null;
+    };
+
+    const scheduleAutoFrame = () => {
+      clearAutoFrame();
+      if (!isVisibleRef.current || document.hidden) return;
+
+      const compact = metricsRef.current.width < 760;
+      const animationInterval = prefersReducedMotion ? 520 : compact ? 220 : 180;
+
+      autoFrameTimeoutId = window.setTimeout(() => {
+        autoFrameTimeoutId = 0;
+        autoFrameTimeoutRef.current = null;
+        scheduleDraw(animationInterval);
+        scheduleAutoFrame();
+      }, animationInterval);
+      autoFrameTimeoutRef.current = autoFrameTimeoutId;
+    };
+
     const handleResize = () => {
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
       resizeFrameId = requestAnimationFrame(() => {
@@ -136,6 +162,14 @@ export default function GuizangAsciiBackground({
     };
     const handleScroll = () => {
       scheduleDraw(prefersReducedMotion ? 360 : 140);
+    };
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearAutoFrame();
+      } else if (isVisibleRef.current) {
+        scheduleDraw();
+        scheduleAutoFrame();
+      }
     };
 
     syncMetrics();
@@ -152,6 +186,9 @@ export default function GuizangAsciiBackground({
               if (isVisibleRef.current) {
                 syncMetrics();
                 scheduleDraw();
+                scheduleAutoFrame();
+              } else {
+                clearAutoFrame();
               }
             },
             { rootMargin: "96px 0px", threshold: 0.01 },
@@ -161,17 +198,21 @@ export default function GuizangAsciiBackground({
     } else {
       isVisibleRef.current = true;
       scheduleDraw();
+      scheduleAutoFrame();
     }
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       if (drawFrameId) cancelAnimationFrame(drawFrameId);
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
+      clearAutoFrame();
       observer?.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
