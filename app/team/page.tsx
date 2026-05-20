@@ -300,7 +300,7 @@ const TeamPage: React.FC = () => {
           >
             <Copy>
               <h2>
-                Hinaw + Partners is a dynamic venture by young entrepreneurs redefining lifestyle and entertainment. With expertise across film post-production, variety content, transportation services, themed cafés, wellness dining, life-planning tech, and auto customization — we bring creativity, speed, and quality to every project.
+                creeper & co 是一家文化科技创意公司。我们服务企业、创业者、创作者与空间项目，把文化理解、技术落地和创意执行放进同一条共创路径。
               </h2>
             </Copy>
           </div>
@@ -341,11 +341,11 @@ const TeamPage: React.FC = () => {
             >
               <Copy>
                 <h3>
-                  Hinaw + Partners is a dynamic startup founded by passionate young entrepreneurs. Guided by innovation and creativity, we aim to connect with modern consumers through fresh ideas and deep market insights.
+                  真正有效的品牌方案，通常先来自一次安静而深入的潜伏。我们先理解文化语境、业务问题、用户心理和技术路径，再一起把创意做成可上线、可传播、可复用的系统。
                 </h3>
                 <br />
                 <h3>
-                  We operate across industries — entertainment, lifestyle, tech, and automotive — offering unique, forward-thinking services tailored to today's fast-changing world.
+                  从 Brand Ignition Sprint 到年度共创伙伴，我们不是交付一个文件，而是与伙伴共建一套能持续使用的品牌资产。
                 </h3>
               </Copy>
 
@@ -353,7 +353,7 @@ const TeamPage: React.FC = () => {
                 className="mission-link"
                 style={{ marginTop: '4.5rem' }}
               >
-                <BtnLink route="/team" label="View Team" />
+                <BtnLink route="/contact" label="Start Co-brief" />
               </div>
             </div>
           </div>
@@ -391,11 +391,11 @@ const TeamPage: React.FC = () => {
                 className="sm caps"
                 style={{ color: 'rgba(255,255,255,0.72)' }}
               >
-                (Recognition)
+                (WILL makes it happen)
               </p>
               <br />
               <h2>
-                Hinaw + Partners combines youth, teamwork, and quality. Our flexible, cross-sector model helps us deliver modern solutions in entertainment, transport, lifestyle, and auto services — fast, fresh, and reliable.
+                文化给品牌根，技术让创意落地，创意让结果被记住。与有志向的伙伴共创，安静做事，爆发交付。
               </h2>
             </Copy>
           </div>

@@ -141,7 +141,7 @@ export default function AdminPage() {
     <main className="admin-page">
       <header className="admin-topbar">
         <div>
-          <p>Hinaw Admin</p>
+          <p>creeper & co Admin</p>
           <h1>首页快捷编辑</h1>
         </div>
         <nav>

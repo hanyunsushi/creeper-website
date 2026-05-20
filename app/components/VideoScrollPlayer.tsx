@@ -1,15 +1,52 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useHomepageContent } from "../lib/homepageContent";
 import { IntroVideoPreview } from "./IntroAnimation";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const VideoScrollPlayer = () => {
   const homepageContent = useHomepageContent();
   const { video } = homepageContent;
+  const sectionRef = useRef<HTMLElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const player = playerRef.current;
+    if (!section || !player) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        player,
+        { scale: 0.9 },
+        {
+          scale: 1,
+          ease: "none",
+          force3D: true,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 92%",
+            end: "bottom 45%",
+            scrub: 1.8,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+    }, section);
+
+    return () => {
+      ctx.revert();
+    };
+  }, []);
 
   return (
     <section
-      className="homepage-section dify-grid-surface"
+      ref={sectionRef}
+      className="homepage-section dify-grid-surface dify-media-section"
       style={{
         width: "100%",
         position: "relative",
@@ -26,7 +63,7 @@ const VideoScrollPlayer = () => {
       >
         <div className="dify-layout-cell media-top-cell" />
         <div className="dify-layout-cell media-player-cell">
-          <div className="media-scale-target">
+          <div ref={playerRef} className="media-scale-target">
             {video.src ? (
               <video
                 controls

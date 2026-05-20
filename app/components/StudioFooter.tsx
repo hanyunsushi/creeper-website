@@ -10,18 +10,18 @@ const StudioFooter = () => {
       <GuizangAsciiBackground className="footer-pattern-bg" />
       <div className="footer-cta dify-layout-frame">
         <div className="footer-cta-copy dify-layout-cell">
-          <h2>一起把下一次文化推广做成现场。</h2>
+          <h2>让有志向的品牌，被真正做成。</h2>
         </div>
         <a
           className="footer-cta-link dify-layout-cell"
           href="/contact"
         >
-          开始沟通
+          开始共创
         </a>
       </div>
       <div className="dify-layout-frame footer-frame">
         <div className="footer-brand dify-layout-cell">
-          <p className="sm caps">Developed by Hinaw</p>
+          <p className="sm caps">creeper & co / WILL makes it happen</p>
         </div>
         <div className="footer-socials-cell dify-layout-cell">
           <p className="sm caps footer-muted">( Socials )</p>

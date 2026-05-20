@@ -34,14 +34,12 @@ const WhoWeAre = () => {
     gsap.set(".whoweare-container", { clipPath: "none" });
     gsap.set(whoweareScroll, { opacity: 1, scale: 1 });
 
-    // 创建主要滚动动画的ScrollTrigger
-    const mainScrollTrigger = ScrollTrigger.create({
+    const scrollTrigger = ScrollTrigger.create({
       trigger: section,
       start: "top top",
       end: `+=${window.innerHeight * 6}`,
       pin: true,
       pinSpacing: true,
-      scrub: 1,
       anticipatePin: 0.5,
       invalidateOnRefresh: true,
       onUpdate: (self: any) => {
@@ -51,31 +49,16 @@ const WhoWeAre = () => {
         gsap.set(whoweareScroll, {
           x: translateX,
         });
-      },
-    });
 
-    // 保存主要的ScrollTrigger实例
-    scrollTriggersRef.current.push(mainScrollTrigger);
-
-    // 为每个图片创建ScrollTrigger
-    const imageScrollTriggers = images.map((img) => {
-      return ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: `+=${window.innerHeight * 6}`,
-        scrub: 1,
-        onUpdate: (self: any) => {
-          const progress = self.progress;
-
+        images.forEach((img) => {
           gsap.set(img.id, {
             x: `${img.endTranslateX * progress}px`,
           });
-        },
-      });
+        });
+      },
     });
 
-    // 保存图片ScrollTrigger实例
-    scrollTriggersRef.current.push(...imageScrollTriggers);
+    scrollTriggersRef.current.push(scrollTrigger);
 
     // 清理函数
     return () => {
@@ -89,38 +72,38 @@ const WhoWeAre = () => {
       <div className="dify-layout-frame whoweare-frame">
         <aside className="whoweare-copy dify-layout-cell">
           <p className="process-detail-kicker stacked-label">
-            <span>我们的团队</span>
-            <small>Our Team</small>
+            <span>我们的方式</span>
+            <small>Our Method</small>
           </p>
           <h2 className="whoweare-brand">
-            <span>酷力搏</span>
-            <small>creeper</small>
+            <span>creeper</span>
+            <small>& co</small>
           </h2>
           <p>
-            Young founders building across lifestyle, entertainment, mobility,
-            wellness, technology, and custom services.
+            A culture-tech creative partner for brands, spaces, creators and
+            founders with quiet ambition and a need for precise impact.
           </p>
         </aside>
         <div className="whoweare-container dify-layout-cell">
           <div className="whoweare-scroll">
             <div className="whoweare-header">
-              <h1>酷力搏CREEPER</h1>
+              <h1>creeper & co</h1>
             </div>
 
             <div className="whoweare-img" id="whoweare-img-1">
-              <img src="/images/who-we-are/team-1.jpg" alt="" />
+              <img src="/images/generated/brand-workbench.jpg" alt="" />
             </div>
             <div className="whoweare-img" id="whoweare-img-2">
-              <img src="/images/who-we-are/team-2.jpg" alt="" />
+              <img src="/images/generated/interface-layers.jpg" alt="" />
             </div>
             <div className="whoweare-img" id="whoweare-img-3">
-              <img src="/images/who-we-are/team-3.jpg" alt="" />
+              <img src="/images/generated/culture-data.jpg" alt="" />
             </div>
             <div className="whoweare-img" id="whoweare-img-4">
-              <img src="/images/who-we-are/team-4.jpg" alt="" />
+              <img src="/images/generated/spatial-model.jpg" alt="" />
             </div>
             <div className="whoweare-img" id="whoweare-img-5">
-              <img src="/images/who-we-are/team-5.jpg" alt="" />
+              <img src="/images/generated/content-studio.jpg" alt="" />
             </div>
           </div>
         </div>

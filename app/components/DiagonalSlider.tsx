@@ -14,12 +14,21 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
   const [mounted, setMounted] = useState(false);
 
   const sliderContent = [
-    "cinema",
-    "rental", 
-    "garage",
-    "Healthy Café",
-    "maid Café",
-    "software",
+    "cultural",
+    "tech",
+    "creative",
+    "co-brief",
+    "co-build",
+    "co-grow",
+  ];
+
+  const sliderImages = [
+    ["/images/generated/culture-data.jpg", "/images/generated/brand-workbench.jpg"],
+    ["/images/generated/interface-layers.jpg", "/images/generated/data-radar.jpg"],
+    ["/images/generated/digital-installation.jpg", "/images/generated/material-detail.jpg"],
+    ["/images/generated/workshop-table.jpg", "/images/generated/office-cocreation.jpg"],
+    ["/images/generated/spatial-model.jpg", "/images/generated/launch-projection.jpg"],
+    ["/images/generated/klein-architecture.jpg", "/images/generated/content-studio.jpg"],
   ];
 
   useEffect(() => {
@@ -69,11 +78,11 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     const newSlideImg1 = document.createElement("div");
     newSlideImg1.className = "slide-img slide-img-1";
     const img1 = document.createElement("img");
-    img1.src = `/x-slider/slider-${nextIndex + 1}-1.jpg`;
+    img1.src = sliderImages[nextIndex][0];
     img1.style.top = "100%";
     img1.alt = `Slider image ${nextIndex + 1}-1`;
     img1.onerror = () => {
-      console.warn(`Image not found: /x-slider/slider-${nextIndex + 1}-1.jpg`);
+      console.warn(`Image not found: ${sliderImages[nextIndex][0]}`);
     };
     newSlideImg1.appendChild(img1);
     newSlide.appendChild(newSlideImg1);
@@ -86,11 +95,11 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     const newSlideImg2 = document.createElement("div");
     newSlideImg2.className = "slide-img slide-img-2";
     const img2 = document.createElement("img");
-    img2.src = `/x-slider/slider-${nextIndex + 1}-2.jpg`;
+    img2.src = sliderImages[nextIndex][1];
     img2.style.top = "100%";
     img2.alt = `Slider image ${nextIndex + 1}-2`;
     img2.onerror = () => {
-      console.warn(`Image not found: /x-slider/slider-${nextIndex + 1}-2.jpg`);
+      console.warn(`Image not found: ${sliderImages[nextIndex][1]}`);
     };
     newSlideImg2.appendChild(img2);
     newSlide.appendChild(newSlideImg2);
@@ -153,13 +162,13 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
     >
       <div className="slide dark" data-slide-index="0">
         <div className="slide-img slide-img-1">
-          <img src="/x-slider/slider-1-1.jpg" alt="Slider image 1-1" />
+          <img src={sliderImages[0][0]} alt="Slider image 1-1" />
         </div>
         <div className="slide-content">
           <h1>{sliderContent[0]}</h1>
         </div>
         <div className="slide-img slide-img-2">
-          <img src="/x-slider/slider-1-2.jpg" alt="Slider image 1-2" />
+          <img src={sliderImages[0][1]} alt="Slider image 1-2" />
         </div>
       </div>
 
@@ -168,7 +177,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
           .diagonal-slider {
             position: relative;
             width: 100%;
-            background: rgb(211, 216, 203);
+            background: #002fa7;
             cursor: pointer;
             overflow: hidden;
           }
@@ -180,12 +189,12 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
             width: 100%;
             height: 100%;
             z-index: 2;
-            background: #dbdbdb;
+            background: #f4f7ff;
             overflow: hidden;
           }
 
           .diagonal-slider .slide.dark {
-            background: #000;
+            background: #05070d;
           }
 
           .diagonal-slider .slide-content {
@@ -259,4 +268,4 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
   );
 };
 
-export default DiagonalSlider; 
+export default DiagonalSlider;

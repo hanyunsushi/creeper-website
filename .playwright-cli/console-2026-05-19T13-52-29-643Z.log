@@ -1,0 +1,8 @@
+[     863ms] [LOG] 📄 Document complete - stopping loader @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[     863ms] [LOG] 🔄 Loading state already inactive, skipping @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[     863ms] [LOG] 📦 All 1 resources loaded - stopping loader @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[     863ms] [LOG] 🔄 Loading state already inactive, skipping @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[     864ms] [LOG] 🔄 Setting loading state: true @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[     864ms] [LOG] 📈 Loading operation count: 1 @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[    1865ms] [LOG] 🔄 Setting loading state: false @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0
+[    1865ms] [LOG] 📉 Loading operation count: 0 @ http://127.0.0.1:3000/_next/static/chunks/app/layout-68c4f609a654289c.js:0

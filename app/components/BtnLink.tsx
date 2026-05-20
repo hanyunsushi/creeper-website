@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import type { ComponentType, MouseEvent } from "react";
 import { IoMdArrowForward } from "react-icons/io";
 import { useTransitionRouter } from "next-view-transitions";
 
@@ -11,8 +11,9 @@ interface BtnLinkProps {
 
 const BtnLink = ({ label, route, dark = false }: BtnLinkProps) => {
   const router = useTransitionRouter();
+  const ArrowIcon = IoMdArrowForward as ComponentType<{ color?: string }>;
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: MouseEvent) => {
     e.preventDefault();
     
     // 使用与主页hero图片相同的View Transitions动画
@@ -87,7 +88,7 @@ const BtnLink = ({ label, route, dark = false }: BtnLinkProps) => {
             zIndex: 1
           }}
         >
-          <IoMdArrowForward color={dark ? "#000" : "#000"} />
+          <ArrowIcon color="#000" />
         </div>
       </div>
     </a>

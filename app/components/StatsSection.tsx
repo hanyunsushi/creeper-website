@@ -7,10 +7,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const statsData = [
-  { value: "10K+", label: "团队" },
-  { value: "60+", label: "行业" },
-  { value: "150+", label: "国家" },
-  { value: "1M+", label: "应用" },
+  { value: "3", label: "核心支柱" },
+  { value: "5", label: "共创机制" },
+  { value: "7-14D", label: "启动冲刺" },
+  { value: "12M", label: "年度伙伴" },
 ];
 
 const StatsSection = () => {

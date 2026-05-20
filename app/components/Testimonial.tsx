@@ -14,8 +14,8 @@ const Testimonial = () => (
       }}
     >
       <img
-        src="/images/testimonial/will-frame.png"
-        alt="我们定义帧像 WILL makes it happen"
+        src="/images/generated/launch-projection.jpg"
+        alt="creeper & co culture-tech creative launch projection"
         style={{
           width: "100%",
           height: "100%",
@@ -56,6 +56,7 @@ const Testimonial = () => (
           }}
         >
           我们把现场情绪、创作者表达和数据复盘放在同一条工作流里，让每一次合作都有可感知的审美和可追踪的结果。
+          真正有效的品牌不是更吵，而是更准：进入问题、打磨系统、集中爆发。
         </div>
       </div>
 
@@ -75,11 +76,11 @@ const Testimonial = () => (
               marginBottom: 8,
             }}
           >
-            酷力搏creeper
+            creeper & co
           </div>
-          <div style={{ fontSize: 14, fontWeight: 500 }}>杨鼎</div>
+          <div style={{ fontSize: 14, fontWeight: 500 }}>WILL makes it happen</div>
           <div style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>
-            长沙项目总规划人
+            Cultural × Tech × Creative
           </div>
         </div>
 

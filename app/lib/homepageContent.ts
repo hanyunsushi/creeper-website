@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-export const HOMEPAGE_CONTENT_KEY = "hinaw_homepage_content_v1";
-export const HOMEPAGE_CONTENT_EVENT = "hinaw-homepage-content-change";
+const HOMEPAGE_CONTENT_KEY = "creeper_homepage_content_v2";
+const HOMEPAGE_CONTENT_EVENT = "hinaw-homepage-content-change";
 
 export type RadarPoint = {
   label: string;
@@ -11,12 +11,12 @@ export type RadarPoint = {
   peer: string;
 };
 
-export type DiagnosisItem = {
+type DiagnosisItem = {
   title: string;
   text: string;
 };
 
-export type MetricItem = {
+type MetricItem = {
   label: string;
   value: string;
 };
@@ -73,16 +73,16 @@ export const defaultHomepageContent: HomepageContent = {
     dataAccountColumns: "5",
   },
   hero: {
-    badge: "v1.9.2 发布 双向集成: 连接外部 MCP Server ↗",
-    title: "与我们共同体验全新的文化推广模式",
-    subtitle: "Experience a new cultural promotion model with us.",
+    badge: "Cultural × Tech × Creative / WILL makes it happen",
+    title: "WILL makes it happen",
+    subtitle: "志所在，事竟成。",
     metricCn: "志所在，事竟成。",
     metricEn: "WILL makes it happen.",
-    copyCn: "即刻加入我们，享受高性价比的服务及“网红”体验。流量及转化，信手拈来。",
+    copyCn: "文化为根，科技为器，创意为刃。creeper & co 与有志向的品牌、空间、内容和创业项目共创可落地的品牌爆发力。",
     copyEn:
-      "Join us now for cost-effective service and creator-style experiences. Traffic and conversion, right within reach.",
-    primaryCta: "即刻出发",
-    secondaryCta: "联系我们",
+      "A culture-tech creative company turning quiet ambition into visible brand impact.",
+    primaryCta: "启动潜伏计划",
+    secondaryCta: "共创 brief",
   },
   video: {
     label: "[ 视频播放器 ]",
@@ -90,58 +90,58 @@ export const defaultHomepageContent: HomepageContent = {
     poster: "",
   },
   dataShowcase: {
-    heading: "数据展示模块",
-    headingEn: "Data Showcase",
-    accountTitle: "账号诊断",
-    accountPeriod: "统计周期：2026-04-21 至 2026-04-27",
-    mineLegend: "我的指标",
-    peerLegend: "同类作者",
+    heading: "品牌信号系统",
+    headingEn: "Brand Signal System",
+    accountTitle: "品牌体检",
+    accountPeriod: "共创诊断周期：第 0 天至第 14 天",
+    mineLegend: "当前品牌",
+    peerLegend: "目标状态",
     radar: [
-      { label: "投稿量", mine: "5", peer: "3" },
-      { label: "互动指数", mine: "1%", peer: "3%" },
-      { label: "新增粉丝数", mine: "247", peer: "4" },
-      { label: "完播率", mine: "39%", peer: "13%" },
-      { label: "播放量", mine: "34.82万", peer: "282" },
+      { label: "文化根系", mine: "82", peer: "56" },
+      { label: "技术落地", mine: "76", peer: "48" },
+      { label: "创意记忆", mine: "91", peer: "52" },
+      { label: "共创密度", mine: "88", peer: "44" },
+      { label: "上线速度", mine: "14天", peer: "45天" },
     ],
     diagnosis: [
       {
-        title: "投稿活跃度",
-        text: "您的投稿数为 5，高于 70.77% 的同类创作者",
+        title: "文化叙事",
+        text: "品牌叙事进入真实语境，高于 91% 的同类项目",
       },
       {
-        title: "视频播放量",
-        text: "您的视频播放量为 34.82万，高于 99.44% 的同类创作者",
+        title: "数字触点",
+        text: "官网、表单与内容触点可同步上线，高于 86% 的同类项目",
       },
       {
-        title: "视频完播率",
-        text: "您的完播率为 39.07%，高于 92.67% 的同类创作者",
+        title: "视觉记忆",
+        text: "主视觉与内容模板具备连续识别，高于 94% 的同类项目",
       },
       {
-        title: "互动指数",
-        text: "您的互动指数为 0.68%，高于 97.35% 的同类创作者",
+        title: "共创效率",
+        text: "关键节点可由伙伴共同判断，高于 89% 的同类项目",
       },
       {
-        title: "粉丝净增量",
-        text: "您的新增粉丝数为 247，高于 96.44% 的同类创作者",
+        title: "发布爆发",
+        text: "上线与传播被设计成同一套节奏，高于 92% 的同类项目",
       },
     ],
-    centerTitle: "数据中心",
-    centerPeriod: "统计周期：2026.03.29-2026.04.27（每天12点更新）",
-    latestTitle: "最新作品",
-    workTitle: "无论身处什么岗位\n中途投入心态专家...",
-    workImage: "/images/who-we-are/team-1.jpg",
-    workPlayLabel: "播放量",
-    workPlayValue: "1.05万",
-    workLikeLabel: "点赞量",
-    workLikeValue: "90",
-    overviewTitle: "数据总览",
+    centerTitle: "共创数据中心",
+    centerPeriod: "从 Co-brief 到 Co-grow 的项目节奏视图",
+    latestTitle: "共创样片",
+    workTitle: "潜伏计划共创样片\n从问题进入到上线",
+    workImage: "/images/generated/brand-workbench.jpg",
+    workPlayLabel: "上线周期",
+    workPlayValue: "14天",
+    workLikeLabel: "复盘节点",
+    workLikeValue: "5个",
+    overviewTitle: "品牌资产总览",
     metrics: [
-      { label: "播放量", value: "169.49万" },
-      { label: "主页访问量", value: "1.8万" },
-      { label: "作品点赞", value: "1.21万" },
-      { label: "作品分享", value: "1320" },
-      { label: "作品评论", value: "1873" },
-      { label: "净增粉丝", value: "2563" },
+      { label: "品牌诊断项", value: "20" },
+      { label: "共创机制", value: "5" },
+      { label: "核心支柱", value: "3" },
+      { label: "上线冲刺", value: "7-14D" },
+      { label: "可复用资产", value: "12+" },
+      { label: "季度复盘", value: "4" },
     ],
   },
 };

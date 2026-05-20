@@ -10,31 +10,31 @@ gsap.registerPlugin(ScrollTrigger);
 const processCardsData = [
   {
     index: "01",
-    title: "Principles",
-    image: "/images/process/process_001.jpeg",
+    title: "Cultural",
+    image: "/images/generated/culture-data.jpg",
     description:
-      "We are young entrepreneurs driven by innovation, teamwork, and quality, creating fresh experiences across entertainment, lifestyle, and tech.",
+      "先进入文化语境、用户心理和业务现场，找到品牌真正能站住的根。",
   },
   {
     index: "02",
-    title: "Approach",
-    image: "/images/process/process_002.jpeg",
+    title: "Tech",
+    image: "/images/generated/interface-layers.jpg",
     description:
-      "Our approach blends creativity with action, shaping fresh solutions in entertainment, lifestyle, and tech for today's dynamic world.",
+      "用 AI 工作流、网页体验、互动技术和数据复盘，让创意可上线、可延展、可量化。",
   },
   {
     index: "03",
-    title: "Practice",
-    image: "/images/process/process_003.jpeg",
+    title: "Creative",
+    image: "/images/generated/digital-installation.jpg",
     description:
-      "Our practice is rooted in real-world needs, shaping smart, creative solutions across entertainment, lifestyle, and digital experiences.",
+      "把策略压缩成视觉系统、内容栏目、空间触点和发布 campaign，让结果被记住。",
   },
   {
     index: "04",
-    title: "Vision",
-    image: "/images/process/process_004.jpeg",
+    title: "& co",
+    image: "/images/generated/workshop-table.jpg",
     description:
-      "Our vision is to shape the future through bold ideas, meaningful experiences, and cross-industry creativity that connects with today's world.",
+      "合作不是交易。我们共同定义问题、判断方向、完成系统、发布引爆并持续复盘增长。",
   },
 ];
 
@@ -68,6 +68,7 @@ const ProcessCards = () => {
           end: "bottom bottom",
           pin: detailSticky,
           pinSpacing: false,
+          pinType: "transform",
           anticipatePin: 1,
           invalidateOnRefresh: true,
           id: "process-detail-pin",
@@ -148,8 +149,8 @@ const ProcessCards = () => {
                 aria-hidden={index !== activeIndex}
               >
                 <p className="process-detail-kicker stacked-label">
-                  <span>我们的理念</span>
-                  <small>Our Principles</small>
+                  <span>共创方法</span>
+                  <small>Our Method</small>
                 </p>
                 <div className="process-detail-index">{card.index}</div>
                 <h2>{card.title}</h2>

@@ -1,4 +1,14 @@
-const partners = ["酷力搏creeper", "Yum!", "RICOH", "天职国际", "bakertilly", "ANKER", "佰格.com"];
+const partners = [
+  "Cultural",
+  "Tech",
+  "Creative",
+  "Co-brief",
+  "Co-create",
+  "Co-build",
+  "Co-launch",
+  "Co-grow",
+  "WILL makes it happen",
+];
 
 const LogoBar = () => (
   <div className="dify-layout-frame logo-grid">

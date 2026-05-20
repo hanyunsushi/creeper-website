@@ -8,12 +8,14 @@ import {
   staticFile,
 } from "remotion";
 import { defaultHomepageContent, type HomepageContent } from "../lib/homepageContent";
+import GuizangAsciiBackground from "./GuizangAsciiBackground";
 import "./IntroAnimation.css";
 
 interface IntroAnimationProps {
   onComplete: () => void;
   shouldPlayAnimation?: boolean;
   homepageContent?: HomepageContent;
+  pageReady?: boolean;
 }
 
 interface IntroVideoPreviewProps {
@@ -30,7 +32,9 @@ const INTRO_TIMELINE_FPS = 30;
 const INTRO_TIMELINE_FRAMES = INTRO_DURATION_SECONDS * INTRO_TIMELINE_FPS;
 const LOADER_DURATION_SECONDS = 1.8;
 const LOADER_DURATION_FRAMES = Math.round(LOADER_DURATION_SECONDS * INTRO_FPS);
+const LOADER_COMPLETE_MS = 260;
 const LOADER_FADE_MS = 160;
+const LOADER_HOLD_PROGRESS = 0.94;
 const PLAYER_WIDTH = 1920;
 const PLAYER_HEIGHT = 1080;
 
@@ -43,41 +47,41 @@ const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
 const easeInOut = Easing.bezier(0.76, 0, 0.24, 1);
 
 const kineticScenes = [
-  { start: 0, duration: 44, text: "Are you", tone: "light", size: "mid", mode: "letter" },
-  { start: 38, duration: 46, text: "ready", tone: "dark", size: "massive", mode: "impact" },
-  { start: 82, duration: 34, text: "to", tone: "light", size: "small", mode: "micro" },
-  { start: 112, duration: 52, text: "Grab more", tone: "light", size: "wide", mode: "track" },
-  { start: 154, duration: 58, text: "attention", tone: "dark", size: "massive", mode: "impact" },
+  { start: 0, duration: 44, text: "Quiet", tone: "light", size: "mid", mode: "letter" },
+  { start: 38, duration: 46, text: "build", tone: "dark", size: "massive", mode: "impact" },
+  { start: 82, duration: 34, text: "for", tone: "light", size: "small", mode: "micro" },
+  { start: 112, duration: 52, text: "precise", tone: "light", size: "wide", mode: "track" },
+  { start: 154, duration: 58, text: "impact", tone: "dark", size: "massive", mode: "impact" },
   { start: 214, duration: 50, text: "Introducing", tone: "light", size: "mid", mode: "slice" },
   { start: 260, duration: 78, text: INTRO_COPY, tone: "dark", size: "brand", mode: "resolve" },
   { start: 1016, duration: 62, text: "Turn", tone: "light", size: "massive", mode: "impact" },
   { start: 1072, duration: 66, text: "scroll", tone: "dark", size: "wide", mode: "track" },
   { start: 1140, duration: 64, text: "into", tone: "light", size: "small", mode: "micro" },
-  { start: 1210, duration: 92, text: "signal", tone: "dark", size: "massive", mode: "slice" },
+  { start: 1210, duration: 92, text: "impact", tone: "dark", size: "massive", mode: "slice" },
   { start: 1330, duration: 102, text: INTRO_COPY, tone: "light", size: "brand", mode: "resolve" },
 ] as const;
 
-const partnerNames = ["CREEPER", "Yum!", "RICOH", "天职国际", "Baker Tilly", "ANKER", "佰格.com"];
+const partnerNames = ["CULTURAL", "TECH", "CREATIVE", "CO-BRIEF", "CO-BUILD", "CO-LAUNCH", "CO-GROW"];
 const teamImages = [
-  "images/who-we-are/team-1.jpg",
-  "images/who-we-are/team-2.jpg",
-  "images/who-we-are/team-3.jpg",
-  "images/who-we-are/team-4.jpg",
-  "images/who-we-are/team-5.jpg",
+  "images/generated/brand-workbench.jpg",
+  "images/generated/interface-layers.jpg",
+  "images/generated/culture-data.jpg",
+  "images/generated/spatial-model.jpg",
+  "images/generated/content-studio.jpg",
 ];
 const processImages = [
-  "images/process/process_001.jpeg",
-  "images/process/process_002.jpeg",
-  "images/process/process_003.jpeg",
+  "images/generated/digital-installation.jpg",
+  "images/generated/data-radar.jpg",
+  "images/generated/workshop-table.jpg",
 ];
 const presentationBeats = [
   {
     start: 1460,
     end: 1588,
     label: "01",
-    title: "Stop the scroll",
-    text: "用一个清晰的视觉钩子让用户先停下来。",
-    metric: "3s",
+    title: "Find the root",
+    text: "先进入文化语境、业务问题和用户心理。",
+    metric: "C",
     mode: "hook",
     bars: [0.42, 0.72, 0.54],
   },
@@ -85,9 +89,9 @@ const presentationBeats = [
     start: 1588,
     end: 1732,
     label: "02",
-    title: "Show the operation",
-    text: "把网页操作压缩成看得懂的路径，而不是堆页面截图。",
-    metric: "4 steps",
+    title: "Build the system",
+    text: "把品牌、网页、内容和技术触点同步推进。",
+    metric: "5 steps",
     mode: "flow",
     bars: [0.34, 0.58, 0.84],
   },
@@ -95,9 +99,9 @@ const presentationBeats = [
     start: 1732,
     end: 1926,
     label: "03",
-    title: "Prove with signal",
-    text: "把播放、互动、粉丝和完播率放进同一张可复盘视图。",
-    metric: "169.49万",
+    title: "Launch with signal",
+    text: "让上线、传播和数据复盘进入同一条节奏。",
+    metric: "14D",
     mode: "proof",
     bars: [0.86, 0.64, 0.76],
   },
@@ -105,8 +109,8 @@ const presentationBeats = [
     start: 1926,
     end: 2116,
     label: "04",
-    title: "Close the loop",
-    text: "从内容生产回到数据反馈，再把反馈推回下一次创作。",
+    title: "Keep co-growing",
+    text: "从交付回到复盘，再进入下一轮共创增长。",
     metric: "loop",
     mode: "loop",
     bars: [0.52, 0.82, 0.66],
@@ -290,7 +294,7 @@ const KineticWord = ({
             transform: `translate3d(0, ${interpolate(subtitle, [0, 1], [18, 0], clamp)}px, 0)`,
           }}
         >
-          Culture promotion / content signal / growth systems
+          Cultural insight / tech delivery / creative impact
         </div>
         <div className="motion-brand-rule">
           <span style={{ transform: `scaleX(${rule * opacity})` }} />
@@ -374,15 +378,15 @@ const WebsiteScreen = ({
       >
         <section className="intro-site-hero">
           <header className="intro-site-nav">
-            <strong>Hinaw + Partners</strong>
+            <strong>creeper & co</strong>
             <nav>
               <span>首页</span>
-              <span>团队</span>
+              <span>方法</span>
               <span>联系</span>
             </nav>
           </header>
           <div className="intro-site-hero-grid">
-            <p className="intro-site-kicker">Culture Promotion</p>
+            <p className="intro-site-kicker">Cultural × Tech × Creative</p>
             <h1>
               {hero.title}
               <span>{hero.subtitle}</span>
@@ -392,8 +396,8 @@ const WebsiteScreen = ({
               <span>{hero.copyEn}</span>
             </p>
             <div className="intro-site-actions">
-              <button className={heroPulse > 0 ? "is-pressed" : ""}>即刻出发</button>
-              <button>联系我们</button>
+              <button className={heroPulse > 0 ? "is-pressed" : ""}>{hero.primaryCta}</button>
+              <button>{hero.secondaryCta}</button>
             </div>
           </div>
         </section>
@@ -416,7 +420,7 @@ const WebsiteScreen = ({
               transform: `scale(${interpolate(mediaReveal, [0, 1], [0.86, 1], clamp)})`,
             }}
           >
-            <span>[ 视频播放器 ]</span>
+              <span>[ WILL LAB PREVIEW ]</span>
             <div className="intro-site-playhead">
               <i style={{ transform: `scaleX(${interpolate(frame, [500, 568], [0.1, 0.86], clamp)})` }} />
             </div>
@@ -429,7 +433,7 @@ const WebsiteScreen = ({
           <div className="intro-site-data-grid">
             <article className="intro-site-radar-card">
               <div className="intro-site-card-title">
-                <span>Account Signal</span>
+                <span>Brand Signal</span>
                 <strong>{dataShowcase.accountTitle}</strong>
               </div>
               <svg viewBox="0 0 360 310" aria-hidden="true">
@@ -506,8 +510,8 @@ const WebsiteScreen = ({
         </section>
 
         <section className="intro-site-team">
-          <p className="intro-site-kicker">Who we are</p>
-          <h2>Creative operation team</h2>
+          <p className="intro-site-kicker">How we build</p>
+          <h2>Quiet presence. Deep build. Precise impact.</h2>
           <div className="intro-site-team-track" style={{ transform: `translate3d(${teamShift}px, 0, 0)` }}>
             {teamImages.map((src, index) => (
               <img key={src} src={staticFile(src)} alt="" />
@@ -518,8 +522,8 @@ const WebsiteScreen = ({
         <section className="intro-site-process">
           <div className="intro-site-process-copy">
             <p className="intro-site-kicker">Process</p>
-            <h2>Plan. Produce. Promote.</h2>
-            <p>把内容生产和数据复盘并在同一个节奏里推进。</p>
+            <h2>Co-brief. Co-build. Co-grow.</h2>
+            <p>把文化洞察、技术落地和创意执行放在同一个系统里推进。</p>
           </div>
           <div className="intro-site-process-images" style={{ transform: `translate3d(${processShift}px, 0, 0)` }}>
             {processImages.map((src) => (
@@ -597,7 +601,7 @@ const DeviceDemo = ({
             transform: `translate3d(${cameraX * -0.42}px, ${interpolate(intro, [0, 1], [28, 0], clamp) + cameraY * -0.34}px, 0)`,
           }}
         >
-          Website operations, compressed into signal.
+          Brand operations, compressed into signal.
         </div>
         <div
           className="device-shell"
@@ -643,9 +647,9 @@ const DeviceDemo = ({
             transform: `translate3d(${interpolate(callout, [0, 1], [70, 0], clamp) + cameraX * -0.16}px, ${cameraY * -0.18}px, 0)`,
           }}
         >
-          <span>DATA SHOWCASE</span>
-          <strong>169.49万</strong>
-          <small>近 30 天内容触达</small>
+          <span>BRAND SIGNAL</span>
+          <strong>14D</strong>
+          <small>启动冲刺上线节奏</small>
         </div>
         <div
           className="demo-metric-stack"
@@ -736,7 +740,7 @@ const SignalMontage = ({
             transform: `translate3d(${cameraX * -0.2}px, ${interpolate(enter, [0, 1], [24, 0], clamp) + cameraY * -0.24}px, 0)`,
           }}
         >
-          CONTENT SIGNAL SYSTEM
+          CULTURE-TECH BRAND SYSTEM
         </div>
         <div
           className="signal-title"
@@ -746,7 +750,7 @@ const SignalMontage = ({
             transform: `translate3d(${interpolate(title, [0, 1], [-72, 0], clamp) + cameraX * -0.16}px, ${cameraY * -0.12}px, 0)`,
           }}
         >
-          Scroll becomes proof.
+          Quiet work becomes visible impact.
         </div>
         <div className="signal-beat-stage">
           {presentationBeats.map((beat) => {
@@ -774,7 +778,7 @@ const SignalMontage = ({
                     <div className="signal-hook-visual">
                       <i style={{ transform: `scale(${0.7 + beatDraw * 0.72})`, opacity: beatDraw }} />
                       <strong>{beat.metric}</strong>
-                      <small>attention window</small>
+                      <small>cultural anchor</small>
                     </div>
                   ) : null}
                   {beat.mode === "flow" ? (
@@ -895,9 +899,9 @@ const FinalResolve = ({ frame }: { frame: number }) => {
           transform: `translate3d(0, ${interpolate(details, [0, 1], [20, 0], clamp)}px, 0)`,
         }}
       >
-        <span>Culture promotion</span>
-        <span>Creator operations</span>
-        <span>Data loop</span>
+        <span>Cultural insight</span>
+        <span>Tech delivery</span>
+        <span>Creative impact</span>
       </div>
     </AbsoluteFill>
   );
@@ -934,6 +938,7 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   loop = true,
 }) => {
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
   const [previewScale, setPreviewScale] = useState<number | null>(null);
   const frameRef = useRef(0);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -968,7 +973,28 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   }, [currentFrame]);
 
   useEffect(() => {
-    if (!autoPlay) return;
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setIsPreviewVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsPreviewVisible(entry.isIntersecting);
+      },
+      { rootMargin: "160px 0px" },
+    );
+
+    observer.observe(shell);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!autoPlay || !isPreviewVisible) return;
 
     let startTime = performance.now() - (frameRef.current / INTRO_FPS) * 1000;
 
@@ -986,8 +1012,10 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
         setCurrentFrame(0);
         frameRef.current = 0;
       } else {
-        setCurrentFrame(nextFrame);
-        frameRef.current = nextFrame;
+        if (nextFrame !== frameRef.current) {
+          setCurrentFrame(nextFrame);
+          frameRef.current = nextFrame;
+        }
       }
 
       animationFrameRef.current = window.requestAnimationFrame(tick);
@@ -996,7 +1024,7 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
     animationFrameRef.current = window.requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(animationFrameRef.current);
-  }, [autoPlay, loop]);
+  }, [autoPlay, isPreviewVisible, loop]);
 
   return (
     <div className="intro-video-preview" ref={shellRef}>
@@ -1019,8 +1047,16 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   );
 };
 
-const VaulkStyleLoader = ({ frame }: { frame: number }) => {
-  const progress = interpolate(
+const VaulkStyleLoader = ({
+  frame,
+  pageReady,
+  completionProgress,
+}: {
+  frame: number;
+  pageReady: boolean;
+  completionProgress: number;
+}) => {
+  const timedProgress = interpolate(
     frame,
     [
       0,
@@ -1029,27 +1065,27 @@ const VaulkStyleLoader = ({ frame }: { frame: number }) => {
       LOADER_DURATION_FRAMES * 0.86,
       LOADER_DURATION_FRAMES - 3,
     ],
-    [0, 0.03, 0.52, 0.94, 1],
+    [0, 0.03, 0.52, 0.86, LOADER_HOLD_PROGRESS],
     { ...clamp, easing: easeInOut },
   );
-  const reveal = interpolate(
-    frame,
-    [LOADER_DURATION_FRAMES * 0.62, LOADER_DURATION_FRAMES * 0.92],
-    [0, 1],
-    { ...clamp, easing: easeInOut },
-  );
-  const backdropOpacity = interpolate(reveal, [0, 1], [1, 0.56], clamp);
-  const percent = Math.min(100, Math.round(progress * 100));
+  const heldProgress = Math.min(timedProgress, LOADER_HOLD_PROGRESS);
+  const displayedProgress = pageReady
+    ? interpolate(
+        completionProgress,
+        [0, 1],
+        [heldProgress, 1],
+        { ...clamp, easing: easeOut },
+      )
+    : heldProgress;
+  const percent = Math.min(100, Math.round(displayedProgress * 100));
+  const progressClip = `${Math.max(0, 100 - displayedProgress * 100).toFixed(3)}%`;
 
   return (
-    <div
-      className="vaulk-loader"
-      aria-hidden="true"
-      style={{ backgroundColor: `rgba(17, 19, 18, ${backdropOpacity})` }}
-    >
+    <div className="vaulk-loader" aria-hidden="true">
+      <GuizangAsciiBackground className="vaulk-loader-bg" />
       <div className="vaulk-loader-panel">
         <div className="vaulk-progress-frame">
-          <i style={{ transform: `scaleX(${progress})` }} />
+          <i style={{ clipPath: `inset(0 ${progressClip} 0 0)` }} />
         </div>
         <div className="vaulk-loader-meta">
           <span>LOADING</span>
@@ -1063,65 +1099,102 @@ const VaulkStyleLoader = ({ frame }: { frame: number }) => {
 const IntroAnimation: React.FC<IntroAnimationProps> = ({
   onComplete,
   shouldPlayAnimation = true,
+  pageReady = true,
 }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [completionProgress, setCompletionProgress] = useState(0);
   const completionStartedRef = useRef(false);
+  const fadeStartedRef = useRef(false);
+  const loaderFinishedRef = useRef(false);
+  const pageReadyRef = useRef(pageReady);
+  const currentFrameRef = useRef(0);
   const animationFrameRef = useRef(0);
+  const completionFrameRef = useRef(0);
 
   const completeIntro = useCallback(() => {
-    if (completionStartedRef.current) {
+    if (fadeStartedRef.current) {
       return;
     }
 
-    completionStartedRef.current = true;
+    fadeStartedRef.current = true;
     setIsFadingOut(true);
 
     window.setTimeout(() => {
-      sessionStorage.setItem("intro-played", "true");
       setIsVisible(false);
       onComplete();
     }, LOADER_FADE_MS);
   }, [onComplete]);
 
-  useEffect(() => {
-    const replayIntro = new URLSearchParams(window.location.search).has(
-      "replayIntro",
-    );
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (replayIntro) {
-      sessionStorage.removeItem("intro-played");
-    }
-
-    const hasPlayed = sessionStorage.getItem("intro-played");
-
-    if ((hasPlayed && !replayIntro) || !shouldPlayAnimation) {
-      setIsVisible(false);
-      onComplete();
+  const startCompletion = useCallback(() => {
+    if (completionStartedRef.current) {
       return;
     }
 
-    if (reduceMotion && !replayIntro) {
-      sessionStorage.setItem("intro-played", "true");
-      setIsVisible(false);
-      onComplete();
+    completionStartedRef.current = true;
+    const startTime = performance.now();
+
+    const tickCompletion = (now: number) => {
+      const rawProgress = Math.min(1, (now - startTime) / LOADER_COMPLETE_MS);
+      const easedProgress = easeOut(rawProgress);
+
+      setCompletionProgress(easedProgress);
+
+      if (rawProgress >= 1) {
+        setCompletionProgress(1);
+        completeIntro();
+        return;
+      }
+
+      completionFrameRef.current = window.requestAnimationFrame(tickCompletion);
+    };
+
+    completionFrameRef.current = window.requestAnimationFrame(tickCompletion);
+  }, [completeIntro]);
+
+  useEffect(() => {
+    pageReadyRef.current = pageReady;
+
+    if (pageReady && loaderFinishedRef.current) {
+      startCompletion();
+    }
+  }, [pageReady, startCompletion]);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!shouldPlayAnimation) {
+      loaderFinishedRef.current = true;
+      if (pageReadyRef.current) {
+        startCompletion();
+      }
       return;
     }
 
     const startTime = performance.now();
     const tick = () => {
       const elapsedSeconds = (performance.now() - startTime) / 1000;
-      const nextFrame = Math.min(
-        LOADER_DURATION_FRAMES - 1,
-        Math.floor(elapsedSeconds * INTRO_FPS),
-      );
+      const nextFrame = reduceMotion
+        ? LOADER_DURATION_FRAMES - 2
+        : Math.min(
+            LOADER_DURATION_FRAMES - 1,
+            Math.floor(elapsedSeconds * INTRO_FPS),
+          );
 
-      setCurrentFrame(nextFrame);
+      if (nextFrame !== currentFrameRef.current) {
+        setCurrentFrame(nextFrame);
+        currentFrameRef.current = nextFrame;
+      }
 
       if (nextFrame >= LOADER_DURATION_FRAMES - 2) {
-        completeIntro();
+        loaderFinishedRef.current = true;
+        if (pageReadyRef.current) {
+          startCompletion();
+          return;
+        }
+
+        animationFrameRef.current = window.requestAnimationFrame(tick);
         return;
       }
 
@@ -1129,18 +1202,25 @@ const IntroAnimation: React.FC<IntroAnimationProps> = ({
     };
 
     setCurrentFrame(0);
+    currentFrameRef.current = 0;
+    setCompletionProgress(0);
     animationFrameRef.current = window.requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(animationFrameRef.current);
+      cancelAnimationFrame(completionFrameRef.current);
     };
-  }, [completeIntro, onComplete, shouldPlayAnimation]);
+  }, [shouldPlayAnimation, startCompletion]);
 
   if (!isVisible) return null;
 
   return (
     <div className={`intro-overlay ${isFadingOut ? "fade-out" : ""}`}>
-      <VaulkStyleLoader frame={currentFrame} />
+      <VaulkStyleLoader
+        frame={currentFrame}
+        pageReady={pageReady}
+        completionProgress={completionProgress}
+      />
     </div>
   );
 };

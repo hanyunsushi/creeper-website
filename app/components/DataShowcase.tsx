@@ -118,14 +118,14 @@ const DataShowcase = () => {
           <p className="data-kicker">{dataShowcase.headingEn}</p>
           <h2>{dataShowcase.heading}</h2>
           <p className="data-showcase-summary">
-            把内容表现、账号健康度和作品反馈放在同一个视图里，用可复盘的数据校准每一次文化推广。
+            把文化根系、数字触点、视觉记忆和发布节奏放进同一个视图，让每一次共创都能被复盘。
           </p>
         </div>
 
         <article className="account-panel">
           <div className="panel-title-row">
             <div>
-              <p className="data-kicker">Account Signal</p>
+              <p className="data-kicker">Brand Signal</p>
               <h2>{dataShowcase.accountTitle}</h2>
               <p>{dataShowcase.accountPeriod}</p>
             </div>
@@ -137,7 +137,7 @@ const DataShowcase = () => {
           <div className="account-panel-body">
             <div className="radar-stage">
               <div className="radar-score">
-                <span>Account Health</span>
+                <span>Brand Readiness</span>
                 <strong>{healthScore}</strong>
               </div>
               <RadarGraphic radar={dataShowcase.radar} />
@@ -176,7 +176,7 @@ const DataShowcase = () => {
         <article className="center-panel">
           <div className="panel-title-row">
             <div>
-              <p className="data-kicker">Content Loop</p>
+              <p className="data-kicker">Co-creation Loop</p>
               <h2>{dataShowcase.centerTitle}</h2>
               <p>{dataShowcase.centerPeriod}</p>
             </div>
@@ -217,7 +217,7 @@ const DataShowcase = () => {
             <div className="data-primary-metric">
               <span>{dataShowcase.metrics[0]?.label}</span>
               <strong>{dataShowcase.metrics[0]?.value}</strong>
-              <small>近 30 天内容触达主指标</small>
+              <small>共创前置诊断的关键入口</small>
             </div>
           </div>
         </article>

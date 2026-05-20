@@ -8,7 +8,7 @@ const CinemaNavBar: React.FC = () => {
     <div className="cinema-navbar">
       <div className="logo">
         <p>
-          <span>Hinaw</span> + Partners
+          <span>creeper</span> & co
         </p>
       </div>
       <div className="cinema-nav-links">
@@ -21,4 +21,4 @@ const CinemaNavBar: React.FC = () => {
   );
 };
 
-export default CinemaNavBar; 
+export default CinemaNavBar;
