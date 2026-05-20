@@ -3577,6 +3577,7 @@ body.docs-route {
   max-height: none !important;
   overflow-y: auto !important;
   overflow-x: clip !important;
+  overscroll-behavior: auto !important;
 }
 
 body:has(.docs-page) #main-content-wrapper,
