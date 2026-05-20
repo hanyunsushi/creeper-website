@@ -3570,13 +3570,21 @@ body:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) main {
   max-height: none !important;
 }
 
+html:has(.docs-page) {
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: auto !important;
+}
+
 body:has(.docs-page),
 body.docs-route {
   min-height: 100svh !important;
   height: auto !important;
   max-height: none !important;
-  overflow-y: auto !important;
-  overflow-x: clip !important;
+  overflow: visible !important;
   overscroll-behavior: auto !important;
 }
 

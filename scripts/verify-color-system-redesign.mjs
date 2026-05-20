@@ -71,7 +71,9 @@ const checks = [
         css.includes("body.docs-route #main-content-wrapper > main") &&
         css.includes("overflow: visible !important") &&
         css.includes("body.docs-route main.overflow-x-hidden") &&
-        css.includes("overscroll-behavior: auto !important")
+        css.includes("overscroll-behavior: auto !important") &&
+        css.includes("html:has(.docs-page)") &&
+        css.includes("body.docs-route {")
       );
     },
   },
