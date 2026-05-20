@@ -133,6 +133,19 @@ const checks = [
     },
   },
   {
+    name: "Guizang effect preserves the original visual density and contrast",
+    pass: () => {
+      const source = read("app/components/GuizangAsciiBackground.tsx");
+      return (
+        source.includes("compact ? 13 : 16") &&
+        source.includes("value < 0.23") &&
+        source.includes("Math.min(0.62") &&
+        source.includes("value - 0.22") &&
+        source.includes("Math.min(window.devicePixelRatio || 1, 2)")
+      );
+    },
+  },
+  {
     name: "footer fills at least one viewport like the hero",
     pass: () => read("app/globals.css").includes("min-height: 100svh") && read("app/globals.css").includes(".footer"),
   },

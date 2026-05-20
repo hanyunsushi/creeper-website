@@ -36,7 +36,7 @@ function drawGuizangField(
   context.clearRect(0, 0, metrics.width, metrics.height);
 
   const compact = metrics.width < 760;
-  const cell = compact ? 18 : 24;
+  const cell = compact ? 13 : 16;
   const fontSize = compact ? 10 : 13;
   const columns = Math.ceil(metrics.width / cell);
   const rows = Math.ceil(metrics.height / cell);
@@ -55,14 +55,14 @@ function drawGuizangField(
         Math.sin(radial * 0.16 - time * 0.62);
       const value = (wave / 4 + 1) / 2;
 
-      if (value < 0.32) continue;
+      if (value < 0.23) continue;
 
       const index = Math.min(chars.length - 1, Math.floor(value * chars.length));
       const char = chars[index];
       if (char === " ") continue;
 
-      const pulse = 0.7 + Math.sin(time * 1.4 + column * 0.08) * 0.08;
-      const alpha = Math.max(0, Math.min(0.5, 0.05 + (value - 0.31) * pulse));
+      const pulse = 0.72 + Math.sin(time * 1.8 + column * 0.08) * 0.12;
+      const alpha = Math.max(0, Math.min(0.62, 0.07 + (value - 0.22) * pulse));
       context.fillStyle = `rgba(${metrics.glyphRgb},${alpha.toFixed(3)})`;
       context.fillText(char, column * cell, row * cell);
 
@@ -87,6 +87,7 @@ export default function GuizangAsciiBackground({
     sparkRgb: "199,154,58",
   });
   const lastDrawRef = useRef(0);
+  const lastScrollAtRef = useRef(0);
   const isVisibleRef = useRef(false);
   const autoFrameTimeoutRef = useRef<number | null>(null);
 
@@ -107,7 +108,7 @@ export default function GuizangAsciiBackground({
       metricsRef.current = {
         width: rect.width,
         height: rect.height,
-        dpr: Math.min(window.devicePixelRatio || 1, rect.width < 900 ? 1 : 1.2),
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
         glyphRgb: styles.getPropertyValue("--guizang-glyph-rgb").trim() || "255,250,240",
         sparkRgb: styles.getPropertyValue("--guizang-spark-rgb").trim() || "199,154,58",
       };
@@ -115,7 +116,7 @@ export default function GuizangAsciiBackground({
 
     const drawNow = (now: number) => {
       if (!isVisibleRef.current) return;
-      drawGuizangField(canvas, ((now - start) / 1000) * 0.42, metricsRef.current);
+      drawGuizangField(canvas, ((now - start) / 1000) * 0.58, metricsRef.current);
       lastDrawRef.current = now;
     };
 
@@ -141,13 +142,13 @@ export default function GuizangAsciiBackground({
       clearAutoFrame();
       if (!isVisibleRef.current || document.hidden) return;
 
-      const compact = metricsRef.current.width < 760;
-      const animationInterval = prefersReducedMotion ? 520 : compact ? 220 : 180;
+      const isScrolling = performance.now() - lastScrollAtRef.current < 160;
+      const animationInterval = prefersReducedMotion ? 520 : isScrolling ? 1000 / 12 : 1000 / 24;
 
       autoFrameTimeoutId = window.setTimeout(() => {
         autoFrameTimeoutId = 0;
         autoFrameTimeoutRef.current = null;
-        scheduleDraw(animationInterval);
+        scheduleDraw();
         scheduleAutoFrame();
       }, animationInterval);
       autoFrameTimeoutRef.current = autoFrameTimeoutId;
@@ -161,7 +162,8 @@ export default function GuizangAsciiBackground({
       });
     };
     const handleScroll = () => {
-      scheduleDraw(prefersReducedMotion ? 360 : 140);
+      lastScrollAtRef.current = performance.now();
+      scheduleDraw(prefersReducedMotion ? 360 : 1000 / 12);
     };
     const handleVisibilityChange = () => {
       if (document.hidden) {
