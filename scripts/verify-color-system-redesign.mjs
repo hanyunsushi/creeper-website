@@ -190,6 +190,62 @@ const checks = [
     name: "fullscreen menu no longer uses the old black overlay",
     pass: () => !read("app/components/FullScreenMenu.css").includes("rgba(0, 0, 0, 0.85)"),
   },
+  {
+    name: "homepage keeps all existing primary components while adding Atelier Zero treatment",
+    pass: () => {
+      const page = read("app/page.tsx");
+      return [
+        "<HeroSection />",
+        "<VideoScrollPlayer />",
+        "<DataShowcase />",
+        "<WhoWeAre />",
+        "<ProcessCards />",
+        "<StatsSection />",
+        "<Testimonial />",
+        "<StudioFooter />",
+        "<AtelierZeroRooms />",
+      ].every((snippet) => page.includes(snippet));
+    },
+  },
+  {
+    name: "hero includes Atelier Zero index and abstract plate language",
+    pass: () => {
+      const hero = read("app/components/HeroSection.tsx");
+      return (
+        hero.includes("hero-atelier-panel") &&
+        hero.includes("atelier-index-card") &&
+        hero.includes("atelier-plate hero-atelier-plate") &&
+        hero.includes("atelier-shape")
+      );
+    },
+  },
+  {
+    name: "Atelier Zero rooms component exists with filters and glyphs",
+    pass: () => {
+      if (!existsSync(path.join(root, "app/components/AtelierZeroRooms.tsx"))) return false;
+      const source = read("app/components/AtelierZeroRooms.tsx");
+      return (
+        source.includes("atelier-zero-rooms") &&
+        source.includes("atelier-room-filter") &&
+        source.includes("atelier-glyph-grid") &&
+        source.includes("setActiveFilter")
+      );
+    },
+  },
+  {
+    name: "Atelier Zero styling uses guide palette and no coral token",
+    pass: () => {
+      const css = read("app/globals.css");
+      const hasAtelierCss =
+        css.includes(".atelier-zero-rooms") &&
+        css.includes(".atelier-plate") &&
+        css.includes(".atelier-section-label") &&
+        css.includes("var(--ikb)") &&
+        css.includes("var(--butter)") &&
+        css.includes("var(--paper)");
+      return hasAtelierCss && !css.includes("--coral");
+    },
+  },
 ];
 
 const failures = checks.filter((check) => !check.pass());

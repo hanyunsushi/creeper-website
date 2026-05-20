@@ -10,6 +10,7 @@ import VideoScrollPlayer from "./components/VideoScrollPlayer";
 import StatsSection from "./components/StatsSection";
 import Testimonial from "./components/Testimonial";
 import DataShowcase from "./components/DataShowcase";
+import AtelierZeroRooms from "./components/AtelierZeroRooms";
 import WhoWeAre from "./components/WhoWeAre";
 import ProcessCards from "./components/ProcessCards";
 import StudioFooter from "./components/StudioFooter";
@@ -203,6 +204,8 @@ export default function Page() {
         }}
       >
         <DataShowcase />
+
+        <AtelierZeroRooms />
 
         <WhoWeAre />
 
