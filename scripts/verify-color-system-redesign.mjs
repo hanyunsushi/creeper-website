@@ -64,6 +64,25 @@ const checks = [
     },
   },
   {
+    name: "docs route leaves wrapper and main overflow visible for mouse-wheel document scroll",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes("body.docs-route #main-content-wrapper > main") &&
+        css.includes("overflow: visible !important") &&
+        css.includes("body.docs-route main.overflow-x-hidden")
+      );
+    },
+  },
+  {
+    name: "docs sidebar has a full-height rail with an inner sticky navigation",
+    pass: () => {
+      const docs = read("app/docs/page.tsx");
+      const css = read("app/globals.css");
+      return docs.includes("docs-sidebar-inner") && css.includes(".docs-sidebar-inner");
+    },
+  },
+  {
     name: "docs page removed the extra in-page brand button",
     pass: () => !read("app/docs/page.tsx").includes("docs-sidebar-brand"),
   },
@@ -98,12 +117,31 @@ const checks = [
     },
   },
   {
+    name: "Guizang effect is event-driven instead of running a perpetual animation loop",
+    pass: () => {
+      const source = read("app/components/GuizangAsciiBackground.tsx");
+      return !source.includes("requestAnimationFrame(render)") && source.includes("scheduleDraw");
+    },
+  },
+  {
     name: "footer fills at least one viewport like the hero",
     pass: () => read("app/globals.css").includes("min-height: 100svh") && read("app/globals.css").includes(".footer"),
   },
   {
     name: "middle sections paint full-bleed matching side gutters",
     pass: () => read("app/globals.css").includes("section-surface-fill") && read("app/page.tsx").includes("section-surface-fill"),
+  },
+  {
+    name: "horizontal gallery and process module keep their original full-viewport frames",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes(".whoweare-frame,") &&
+        css.includes(".process-integrated-frame") &&
+        css.includes("width: 100vw !important") &&
+        css.includes("max-width: none !important")
+      );
+    },
   },
   {
     name: "fullscreen menu stylesheet uses the guide palette",

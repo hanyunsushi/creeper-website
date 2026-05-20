@@ -36,7 +36,7 @@ function drawGuizangField(
   context.clearRect(0, 0, metrics.width, metrics.height);
 
   const compact = metrics.width < 760;
-  const cell = compact ? 13 : 16;
+  const cell = compact ? 16 : 21;
   const fontSize = compact ? 10 : 13;
   const columns = Math.ceil(metrics.width / cell);
   const rows = Math.ceil(metrics.height / cell);
@@ -55,14 +55,14 @@ function drawGuizangField(
         Math.sin(radial * 0.16 - time * 0.62);
       const value = (wave / 4 + 1) / 2;
 
-      if (value < 0.23) continue;
+      if (value < 0.29) continue;
 
       const index = Math.min(chars.length - 1, Math.floor(value * chars.length));
       const char = chars[index];
       if (char === " ") continue;
 
-      const pulse = 0.72 + Math.sin(time * 1.8 + column * 0.08) * 0.12;
-      const alpha = Math.max(0, Math.min(0.62, 0.07 + (value - 0.22) * pulse));
+      const pulse = 0.7 + Math.sin(time * 1.4 + column * 0.08) * 0.08;
+      const alpha = Math.max(0, Math.min(0.54, 0.06 + (value - 0.28) * pulse));
       context.fillStyle = `rgba(${metrics.glyphRgb},${alpha.toFixed(3)})`;
       context.fillText(char, column * cell, row * cell);
 
@@ -87,7 +87,6 @@ export default function GuizangAsciiBackground({
     sparkRgb: "199,154,58",
   });
   const lastDrawRef = useRef(0);
-  const lastScrollAtRef = useRef(0);
   const isVisibleRef = useRef(false);
 
   useEffect(() => {
@@ -95,9 +94,10 @@ export default function GuizangAsciiBackground({
     const root = rootRef.current;
     if (!canvas || !root) return;
 
-    let frameId = 0;
+    let drawFrameId = 0;
     let resizeFrameId = 0;
     const start = performance.now();
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const syncMetrics = () => {
       const rect = canvas.getBoundingClientRect();
@@ -105,42 +105,40 @@ export default function GuizangAsciiBackground({
       metricsRef.current = {
         width: rect.width,
         height: rect.height,
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        dpr: Math.min(window.devicePixelRatio || 1, rect.width < 900 ? 1 : 1.35),
         glyphRgb: styles.getPropertyValue("--guizang-glyph-rgb").trim() || "255,250,240",
         sparkRgb: styles.getPropertyValue("--guizang-spark-rgb").trim() || "199,154,58",
       };
     };
 
-    const render = (now: number) => {
-      if (!isVisibleRef.current) {
-        frameId = requestAnimationFrame(render);
-        return;
-      }
+    const drawNow = (now: number) => {
+      if (!isVisibleRef.current) return;
+      drawGuizangField(canvas, ((now - start) / 1000) * 0.42, metricsRef.current);
+      lastDrawRef.current = now;
+    };
 
-      const isScrolling = now - lastScrollAtRef.current < 160;
-      const frameInterval = isScrolling ? 1000 / 12 : 1000 / 24;
-
-      if (now - lastDrawRef.current >= frameInterval) {
-        drawGuizangField(canvas, ((now - start) / 1000) * 0.58, metricsRef.current);
-        lastDrawRef.current = now;
-      }
-
-      frameId = requestAnimationFrame(render);
+    const scheduleDraw = (minInterval = 0) => {
+      if (!isVisibleRef.current || drawFrameId) return;
+      const now = performance.now();
+      if (minInterval > 0 && now - lastDrawRef.current < minInterval) return;
+      drawFrameId = requestAnimationFrame((frameNow) => {
+        drawFrameId = 0;
+        drawNow(frameNow);
+      });
     };
 
     const handleResize = () => {
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
       resizeFrameId = requestAnimationFrame(() => {
         syncMetrics();
-        drawGuizangField(canvas, 1.8, metricsRef.current);
+        scheduleDraw();
       });
     };
     const handleScroll = () => {
-      lastScrollAtRef.current = performance.now();
+      scheduleDraw(prefersReducedMotion ? 360 : 140);
     };
 
     syncMetrics();
-    frameId = requestAnimationFrame(render);
 
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(handleResize);
@@ -153,21 +151,22 @@ export default function GuizangAsciiBackground({
               isVisibleRef.current = Boolean(entry?.isIntersecting);
               if (isVisibleRef.current) {
                 syncMetrics();
-                drawGuizangField(canvas, 1.8, metricsRef.current);
+                scheduleDraw();
               }
             },
-            { rootMargin: "240px 0px" },
+            { rootMargin: "96px 0px", threshold: 0.01 },
           );
     if (visibilityObserver) {
       visibilityObserver.observe(root);
     } else {
       isVisibleRef.current = true;
+      scheduleDraw();
     }
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
-      if (frameId) cancelAnimationFrame(frameId);
+      if (drawFrameId) cancelAnimationFrame(drawFrameId);
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
       observer?.disconnect();
       visibilityObserver?.disconnect();

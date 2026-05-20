@@ -139,20 +139,22 @@ export default function DocsPage() {
   return (
     <section className="docs-page" aria-label="Creeper & Co documents">
       <aside className="docs-sidebar">
-        <nav aria-label="文档列表">
-          {documents.map((document) => (
-            <button
-              key={document.id}
-              type="button"
-              className={document.id === activeDocument.id ? "is-active" : ""}
-              onClick={() => setActiveDocumentId(document.id)}
-            >
-              <span>{document.label}</span>
-              <strong>{document.title}</strong>
-              <small>{document.cn}</small>
-            </button>
-          ))}
-        </nav>
+        <div className="docs-sidebar-inner">
+          <nav aria-label="文档列表">
+            {documents.map((document) => (
+              <button
+                key={document.id}
+                type="button"
+                className={document.id === activeDocument.id ? "is-active" : ""}
+                onClick={() => setActiveDocumentId(document.id)}
+              >
+                <span>{document.label}</span>
+                <strong>{document.title}</strong>
+                <small>{document.cn}</small>
+              </button>
+            ))}
+          </nav>
+        </div>
       </aside>
 
       <main className="docs-main">
