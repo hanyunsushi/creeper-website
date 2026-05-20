@@ -73,7 +73,8 @@ const checks = [
         css.includes("body.docs-route main.overflow-x-hidden") &&
         css.includes("overscroll-behavior: auto !important") &&
         css.includes("html:has(.docs-page)") &&
-        css.includes("body.docs-route {")
+        css.includes("body.docs-route {") &&
+        css.includes("body.docs-route:not(:has(.elliptical-carousel-page))")
       );
     },
   },
