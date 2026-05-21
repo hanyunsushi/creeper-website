@@ -41,6 +41,7 @@ const processCardsData = [
 const ProcessCards = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
+  const activeIndexRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useGSAP(
@@ -59,6 +60,11 @@ const ProcessCards = () => {
       const triggers: ScrollTrigger[] = [];
       const pinStart = "top top";
       const pinEnd = "top top";
+      const updateActiveIndex = (index: number) => {
+        if (activeIndexRef.current === index) return;
+        activeIndexRef.current = index;
+        setActiveIndex(index);
+      };
 
       if (detailSticky && cards.length > 0) {
         const detailPinTrigger = ScrollTrigger.create({
@@ -96,8 +102,8 @@ const ProcessCards = () => {
           trigger: card,
           start: "top center",
           end: "bottom center",
-          onEnter: () => setActiveIndex(index),
-          onEnterBack: () => setActiveIndex(index),
+          onEnter: () => updateActiveIndex(index),
+          onEnterBack: () => updateActiveIndex(index),
         });
         triggers.push(activeTrigger);
       });

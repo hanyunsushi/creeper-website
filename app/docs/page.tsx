@@ -128,12 +128,7 @@ export default function DocsPage() {
   );
 
   useEffect(() => {
-    document.body.classList.add("docs-route");
     window.dispatchEvent(new Event("page-component-ready"));
-
-    return () => {
-      document.body.classList.remove("docs-route");
-    };
   }, []);
 
   return (

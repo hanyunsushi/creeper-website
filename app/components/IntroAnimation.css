@@ -18,11 +18,11 @@
   opacity: 0;
 }
 
-body:has(.intro-overlay) nextjs-portal {
+body.home-route:has(.intro-overlay) nextjs-portal {
   display: none !important;
 }
 
-body:has(.intro-overlay) {
+body.home-route:has(.intro-overlay) {
   overflow: hidden;
 }
 

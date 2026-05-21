@@ -79,7 +79,7 @@ const VideoScrollPlayer = () => {
                 }}
               />
             ) : (
-              <IntroVideoPreview homepageContent={homepageContent} />
+              <IntroVideoPreview homepageContent={homepageContent} playbackFps={24} />
             )}
           </div>
         </div>

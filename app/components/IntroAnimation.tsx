@@ -22,6 +22,7 @@ interface IntroVideoPreviewProps {
   homepageContent?: HomepageContent;
   autoPlay?: boolean;
   loop?: boolean;
+  playbackFps?: number;
 }
 
 const INTRO_COPY = "Creeper & Co";
@@ -936,6 +937,7 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   homepageContent = defaultHomepageContent,
   autoPlay = true,
   loop = true,
+  playbackFps = INTRO_FPS,
 }) => {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
@@ -996,11 +998,14 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   useEffect(() => {
     if (!autoPlay || !isPreviewVisible) return;
 
+    const frameRate = Math.max(12, Math.min(INTRO_FPS, playbackFps));
     let startTime = performance.now() - (frameRef.current / INTRO_FPS) * 1000;
+    let lastRenderedFrame = -1;
 
     const tick = () => {
       const elapsedSeconds = (performance.now() - startTime) / 1000;
-      const nextFrame = Math.floor(elapsedSeconds * INTRO_FPS);
+      const sampledFrame = Math.floor(elapsedSeconds * frameRate);
+      const nextFrame = Math.floor((sampledFrame / frameRate) * INTRO_FPS);
 
       if (nextFrame >= INTRO_DURATION_FRAMES) {
         if (!loop) {
@@ -1009,10 +1014,12 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
         }
 
         startTime = performance.now();
+        lastRenderedFrame = -1;
         setCurrentFrame(0);
         frameRef.current = 0;
       } else {
-        if (nextFrame !== frameRef.current) {
+        if (sampledFrame !== lastRenderedFrame && nextFrame !== frameRef.current) {
+          lastRenderedFrame = sampledFrame;
           setCurrentFrame(nextFrame);
           frameRef.current = nextFrame;
         }
@@ -1024,7 +1031,7 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
     animationFrameRef.current = window.requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(animationFrameRef.current);
-  }, [autoPlay, isPreviewVisible, loop]);
+  }, [autoPlay, isPreviewVisible, loop, playbackFps]);
 
   return (
     <div className="intro-video-preview" ref={shellRef}>

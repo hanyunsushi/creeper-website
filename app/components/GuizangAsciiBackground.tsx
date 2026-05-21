@@ -12,6 +12,52 @@ type CanvasMetrics = {
   dpr: number;
   glyphRgb: string;
   sparkRgb: string;
+  compact: boolean;
+  cell: number;
+  fontSize: number;
+  columns: number;
+  rows: number;
+  backingWidth: number;
+  backingHeight: number;
+  points: GuizangPoint[];
+};
+
+type GuizangPoint = {
+  x: number;
+  y: number;
+  columnPhase: number;
+  rowPhase: number;
+  diagonalPhase: number;
+  radialPhase: number;
+  pulsePhase: number;
+  spark: boolean;
+};
+
+const buildGuizangPoints = (width: number, height: number) => {
+  const compact = width < 760;
+  const cell = compact ? 13 : 16;
+  const fontSize = compact ? 10 : 13;
+  const columns = Math.ceil(width / cell);
+  const rows = Math.ceil(height / cell);
+  const points: GuizangPoint[] = [];
+
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const radial = Math.hypot(column - columns * 0.54, row - rows * 0.48);
+      points.push({
+        x: column * cell,
+        y: row * cell,
+        columnPhase: column * 0.18,
+        rowPhase: row * 0.25,
+        diagonalPhase: (column + row) * 0.11,
+        radialPhase: radial * 0.16,
+        pulsePhase: column * 0.08,
+        spark: (row + column) % 5 === 0,
+      });
+    }
+  }
+
+  return { compact, cell, fontSize, columns, rows, points };
 };
 
 function drawGuizangField(
@@ -21,12 +67,9 @@ function drawGuizangField(
 ) {
   if (metrics.width < 4 || metrics.height < 4) return;
 
-  const backingWidth = Math.round(metrics.width * metrics.dpr);
-  const backingHeight = Math.round(metrics.height * metrics.dpr);
-
-  if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
-    canvas.width = backingWidth;
-    canvas.height = backingHeight;
+  if (canvas.width !== metrics.backingWidth || canvas.height !== metrics.backingHeight) {
+    canvas.width = metrics.backingWidth;
+    canvas.height = metrics.backingHeight;
   }
 
   const context = canvas.getContext("2d");
@@ -35,41 +78,33 @@ function drawGuizangField(
   context.setTransform(metrics.dpr, 0, 0, metrics.dpr, 0, 0);
   context.clearRect(0, 0, metrics.width, metrics.height);
 
-  const compact = metrics.width < 760;
-  const cell = compact ? 13 : 16;
-  const fontSize = compact ? 10 : 13;
-  const columns = Math.ceil(metrics.width / cell);
-  const rows = Math.ceil(metrics.height / cell);
   const chars = "   ...:::---+++***ooo0011";
 
-  context.font = `500 ${fontSize}px "JetBrains Mono", "DM Mono", ui-monospace, monospace`;
+  context.font = `500 ${metrics.fontSize}px "JetBrains Mono", "DM Mono", ui-monospace, monospace`;
   context.textBaseline = "top";
 
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const radial = Math.hypot(column - columns * 0.54, row - rows * 0.48);
-      const wave =
-        Math.sin(column * 0.18 + time) +
-        Math.sin(row * 0.25 - time * 0.78) +
-        Math.sin((column + row) * 0.11 + time * 0.42) +
-        Math.sin(radial * 0.16 - time * 0.62);
-      const value = (wave / 4 + 1) / 2;
+  for (const point of metrics.points) {
+    const wave =
+      Math.sin(point.columnPhase + time) +
+      Math.sin(point.rowPhase - time * 0.78) +
+      Math.sin(point.diagonalPhase + time * 0.42) +
+      Math.sin(point.radialPhase - time * 0.62);
+    const value = (wave / 4 + 1) / 2;
 
-      if (value < 0.23) continue;
+    if (value < 0.23) continue;
 
-      const index = Math.min(chars.length - 1, Math.floor(value * chars.length));
-      const char = chars[index];
-      if (char === " ") continue;
+    const index = Math.min(chars.length - 1, Math.floor(value * chars.length));
+    const char = chars[index];
+    if (char === " ") continue;
 
-      const pulse = 0.72 + Math.sin(time * 1.8 + column * 0.08) * 0.12;
-      const alpha = Math.max(0, Math.min(0.62, 0.07 + (value - 0.22) * pulse));
-      context.fillStyle = `rgba(${metrics.glyphRgb},${alpha.toFixed(3)})`;
-      context.fillText(char, column * cell, row * cell);
+    const pulse = 0.72 + Math.sin(time * 1.8 + point.pulsePhase) * 0.12;
+    const alpha = Math.max(0, Math.min(0.62, 0.07 + (value - 0.22) * pulse));
+    context.fillStyle = `rgba(${metrics.glyphRgb},${alpha.toFixed(3)})`;
+    context.fillText(char, point.x, point.y);
 
-      if (value > 0.78 && (row + column) % 5 === 0) {
-        context.fillStyle = `rgba(${metrics.sparkRgb},${(alpha * 0.38).toFixed(3)})`;
-        context.fillRect(column * cell + cell * 0.64, row * cell + cell * 0.36, 2, 2);
-      }
+    if (value > 0.78 && point.spark) {
+      context.fillStyle = `rgba(${metrics.sparkRgb},${(alpha * 0.38).toFixed(3)})`;
+      context.fillRect(point.x + metrics.cell * 0.64, point.y + metrics.cell * 0.36, 2, 2);
     }
   }
 }
@@ -85,6 +120,14 @@ export default function GuizangAsciiBackground({
     dpr: 1,
     glyphRgb: "255,250,240",
     sparkRgb: "199,154,58",
+    compact: false,
+    cell: 16,
+    fontSize: 13,
+    columns: 0,
+    rows: 0,
+    backingWidth: 0,
+    backingHeight: 0,
+    points: [],
   });
   const lastDrawRef = useRef(0);
   const lastScrollAtRef = useRef(0);
@@ -105,12 +148,19 @@ export default function GuizangAsciiBackground({
     const syncMetrics = () => {
       const rect = canvas.getBoundingClientRect();
       const styles = getComputedStyle(canvas);
+      const width = rect.width;
+      const height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const field = buildGuizangPoints(width, height);
       metricsRef.current = {
-        width: rect.width,
-        height: rect.height,
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        width,
+        height,
+        dpr,
         glyphRgb: styles.getPropertyValue("--guizang-glyph-rgb").trim() || "255,250,240",
         sparkRgb: styles.getPropertyValue("--guizang-spark-rgb").trim() || "199,154,58",
+        backingWidth: Math.round(width * dpr),
+        backingHeight: Math.round(height * dpr),
+        ...field,
       };
     };
 

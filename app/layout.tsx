@@ -9,6 +9,7 @@ import { LoadingProvider } from "./context/LoadingContext"
 import LoadingManager from "@/components/LoadingManager"
 import { HeaderVisibilityProvider } from "./context/HeaderVisibilityContext"
 import { ViewTransitions } from "next-view-transitions"
+import RouteClassManager from "./components/RouteClassManager"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 const interTight = Inter_Tight({
@@ -59,6 +60,7 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransitions>
     <LoadingProvider>
+      <RouteClassManager />
       <LoadingManager />
       <AudioProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>

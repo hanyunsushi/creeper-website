@@ -2077,10 +2077,10 @@ header:not(.premium-header) nav {
 }
 
 /* 更强的规则覆盖所有可能的header背景 */
-body:has(.elliptical-carousel-page) header,
-body:has(.elliptical-carousel-page) header *,
-body:has(.elliptical-carousel-page) motion.header,
-body:has(.elliptical-carousel-page) motion.header * {
+body.cinema-route header,
+body.cinema-route header *,
+body.cinema-route motion.header,
+body.cinema-route motion.header * {
   background-color: transparent !important;
   background: transparent !important;
   backdrop-filter: none !important;
@@ -2097,10 +2097,10 @@ body:has(.elliptical-carousel-page) motion.header * {
 }
 
 /* 针对Header中的具体背景类 */
-body:has(.elliptical-carousel-page) header .bg-white\/20,
-body:has(.elliptical-carousel-page) header .backdrop-blur-md,
-body:has(.elliptical-carousel-page) motion.header .bg-white\/20,
-body:has(.elliptical-carousel-page) motion.header .backdrop-blur-md {
+body.cinema-route header .bg-white\/20,
+body.cinema-route header .backdrop-blur-md,
+body.cinema-route motion.header .bg-white\/20,
+body.cinema-route motion.header .backdrop-blur-md {
   background-color: transparent !important;
   background: transparent !important;
   backdrop-filter: none !important;
@@ -2121,23 +2121,23 @@ body:has(.elliptical-carousel-page) motion.header .backdrop-blur-md {
   overflow: hidden !important;
 }
 
-body:has(.elliptical-carousel-page),
-html:has(.elliptical-carousel-page) {
+body.cinema-route,
+html.cinema-route {
   height: 100vh !important;
   max-height: 100vh !important;
   overflow: hidden !important;
   min-height: unset !important;
 }
 
-body:has(.elliptical-carousel-page) main {
+body.cinema-route main {
   height: 100vh !important;
   max-height: 100vh !important;
   overflow: hidden !important;
 }
 
 /* 椭圆轮播页面星空背景 - 最高优先级 */
-html:has(.elliptical-carousel-page),
-body:has(.elliptical-carousel-page) {
+html.cinema-route,
+body.cinema-route {
   background: black !important;
   background-color: black !important;
   color: white !important;
@@ -3552,24 +3552,25 @@ section {
 }
 
 /* 确保普通页面（非特殊页面）可以正常滚动 */
-html:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) {
+html.standard-route {
   overflow-y: auto !important;
   height: auto !important;
   max-height: none !important;
 }
 
-body:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) {
+body.standard-route {
   overflow-y: auto !important;
   height: auto !important;
   max-height: none !important;
 }
 
-body:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) main {
+body.standard-route main {
   overflow-y: visible !important;
   height: auto !important;
   max-height: none !important;
 }
 
+html.docs-route,
 html:has(.docs-page) {
   min-height: 100svh !important;
   height: auto !important;
@@ -3589,7 +3590,8 @@ body.docs-route {
 }
 
 body:has(.docs-page):not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)),
-body.docs-route:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) {
+body.docs-route:not(:has(.elliptical-carousel-page)),
+body.docs-route {
   min-height: 100svh !important;
   height: auto !important;
   max-height: none !important;
@@ -3597,23 +3599,23 @@ body.docs-route:not(:has(.elliptical-carousel-page)):not(:has(.cinema-page)) {
   overscroll-behavior: auto !important;
 }
 
-body:has(.docs-page) #main-content-wrapper,
-body:has(.docs-page) #main-content-wrapper > main,
-body:has(.docs-page) main.overflow-x-hidden,
 body.docs-route #main-content-wrapper,
 body.docs-route #main-content-wrapper > main,
-body.docs-route main.overflow-x-hidden {
+body.docs-route main.overflow-x-hidden,
+body:has(.docs-page) #main-content-wrapper,
+body:has(.docs-page) #main-content-wrapper > main,
+body:has(.docs-page) main.overflow-x-hidden {
   min-height: 100svh !important;
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
 }
 
-body:has(.footer) {
+body.home-route {
   background: var(--sage-primary);
 }
 
-body:has(.footer) main {
+body.home-route main {
   background: var(--sage-page);
 }
 
@@ -3649,16 +3651,16 @@ body:has(.footer) main {
   border: 3px solid var(--sage-page);
 }
 
-html:has(.admin-page),
-body:has(.admin-page) {
+html.admin-route,
+body.admin-route {
   height: 100% !important;
   min-height: 100% !important;
   max-height: 100% !important;
   overflow: hidden !important;
 }
 
-body:has(.admin-page) #main-content-wrapper,
-body:has(.admin-page) #main-content-wrapper > main {
+body.admin-route #main-content-wrapper,
+body.admin-route #main-content-wrapper > main {
   height: 100svh !important;
   min-height: 100svh !important;
   max-height: 100svh !important;
@@ -4500,18 +4502,18 @@ body.has-guizang-background .process-detail-panel {
   }
 }
 
-html:not(:has(.admin-page)),
-body:not(:has(.admin-page)),
-body:not(:has(.admin-page)) #main-content-wrapper,
-body:not(:has(.admin-page)) main {
+html:not(.admin-route),
+body:not(.admin-route),
+body:not(.admin-route) #main-content-wrapper,
+body:not(.admin-route) main {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 
-html:not(:has(.admin-page))::-webkit-scrollbar,
-body:not(:has(.admin-page))::-webkit-scrollbar,
-body:not(:has(.admin-page)) #main-content-wrapper::-webkit-scrollbar,
-body:not(:has(.admin-page)) main::-webkit-scrollbar {
+html:not(.admin-route)::-webkit-scrollbar,
+body:not(.admin-route)::-webkit-scrollbar,
+body:not(.admin-route) #main-content-wrapper::-webkit-scrollbar,
+body:not(.admin-route) main::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
