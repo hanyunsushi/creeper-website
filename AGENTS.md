@@ -1,21 +1,21 @@
-# Agent Instructions
+# Agent 执行规则
 
-This project has a canonical state document that must be read before any work:
+本项目有一份必须优先阅读的权威状态文档：
 
 `/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/creeper-website-project-state.md`
 
-Required workflow for every task in `/Users/hinaw/website`:
+在 `/Users/hinaw/website` 中执行任何任务时，必须遵守以下流程：
 
-1. Read the canonical state document before inspecting or editing project files.
-2. Follow its design, functionality, performance, deployment, git, and verification rules.
-3. Check `git status -sb` before edits. The local worktree may contain unrelated dirty files; never run destructive cleanup or broad staging.
-4. Do not remove existing homepage components unless the user explicitly asks.
-5. Preserve the hero/footer Guizang dot effect, its autoplay, and its visual intensity.
-6. Keep Guizang/dot backgrounds only in the first and last homepage modules unless the user explicitly changes that rule.
-7. Keep `/docs` as the document entry in the header and fullscreen menu.
-8. Keep the docs page scrollable and preserve its sidebar behavior.
-9. Keep the color system aligned with warm paper, editorial ink, IKB, butter ochre, dusty blue, and the guide font stacks.
-10. For performance work, prefer invisible main-thread reductions over visual simplification.
-11. For formal production changes, deploy the Dockerized `website` service on host port `3000`; do not stop at a temporary local port.
-12. Run the documented verification commands before claiming completion.
-13. If project behavior, deployment state, design rules, or known risks change, update the canonical state document in the same task.
+1. 检查、编辑或运行项目文件之前，先阅读上述权威状态文档。
+2. 严格遵循文档中的设计、功能、性能、部署、Git 和验证规则。
+3. 编辑前运行 `git status -sb`。本地工作区可能包含与当前任务无关的脏文件；禁止破坏性清理，禁止大范围 stage。
+4. 除非用户明确要求，不要删除现有首页组件。
+5. 保留 hero/footer 的归藏点阵效果、自动播放和视觉强度。
+6. 除非用户明确改变规则，归藏/点阵背景只保留在首页第一个和最后一个模块。
+7. Header 和全屏菜单中的文档入口保持为 `/docs`。
+8. 保持 docs 页面可滚动，并保留侧边栏行为。
+9. 色彩系统必须与暖纸色、编辑墨色、IKB、黄油赭色、灰尘蓝和颜色指导字体栈一致。
+10. 性能工作优先做不可见的主线程减负，不要以削弱视觉为默认方案。
+11. 正式生产变更必须部署 Dockerized `website` 服务到宿主机 `3000` 端口；不要停在临时本地端口。
+12. 声称完成前，运行权威状态文档中对应的验证命令。
+13. 如果项目行为、部署状态、设计规则或已知风险发生变化，必须在同一任务中更新权威状态文档。
