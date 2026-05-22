@@ -7741,6 +7741,21 @@ body:not(.admin-route) main::-webkit-scrollbar {
     background: color-mix(in srgb, var(--paper) 94%, var(--warm-white)) !important;
   }
 
+  .color-guide-doc {
+    max-width: 1480px !important;
+    min-height: calc(100svh - 70px);
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .color-guide-source-frame {
+    display: block;
+    width: 100%;
+    height: max(760px, calc(100svh - 70px));
+    border: 0;
+    background: var(--paper);
+  }
+
   .color-pairing-columns,
   .color-discipline-grid {
     display: grid;
@@ -7771,10 +7786,68 @@ body:not(.admin-route) main::-webkit-scrollbar {
       grid-template-columns: 1fr;
     }
   }
+
+  @media (max-width: 720px) {
+    .color-guide-source-frame {
+      height: calc(100svh - 56px);
+      min-height: 720px;
+    }
+  }
 }
 
 @layer components {
   /* Component motion layer: color-guide aligned, transform/opacity only. */
+  .card-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.992);
+    transition:
+      opacity 720ms var(--ease),
+      transform 720ms var(--ease),
+      border-color 240ms var(--ease),
+      box-shadow 240ms var(--ease),
+      background 240ms var(--ease);
+    transition-delay: calc(var(--reveal-order, 0) * 52ms);
+    will-change: transform, opacity;
+  }
+
+  .card-reveal.is-in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .color-token-card.card-reveal,
+  .atelier-lab-card.card-reveal,
+  .docs-application-grid article.card-reveal,
+  .stat-item.card-reveal {
+    transform: translate3d(0, 28px, 0) rotate(0.35deg) scale(0.985);
+  }
+
+  .color-token-card.card-reveal.is-in,
+  .atelier-lab-card.card-reveal.is-in,
+  .docs-application-grid article.card-reveal.is-in,
+  .stat-item.card-reveal.is-in {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+
+  .color-token-card.card-reveal::after,
+  .docs-application-grid article.card-reveal::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ikb), var(--butter), var(--dust));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 820ms var(--ease);
+    transition-delay: calc(var(--reveal-order, 0) * 52ms + 160ms);
+    pointer-events: none;
+  }
+
+  .color-token-card.card-reveal.is-in::after,
+  .docs-application-grid article.card-reveal.is-in::after {
+    transform: scaleX(1);
+  }
+
   .hero-atelier-plate {
     transform-origin: 48% 56%;
     animation: creeper-plate-float 12s cubic-bezier(0.45, 0, 0.2, 1) infinite;
@@ -8131,6 +8204,22 @@ body:not(.admin-route) main::-webkit-scrollbar {
     z-index: 0;
   }
 
+  .card-reveal,
+  .data-showcase-shell .diagnosis-item.card-reveal,
+  .data-showcase-shell .radar-readout.card-reveal,
+  .data-showcase-shell .metric-item.card-reveal,
+  .atelier-lab-card.card-reveal,
+  .stat-item.card-reveal,
+  .docs-application-grid article.card-reveal {
+    transition:
+      opacity 720ms var(--ease),
+      transform 720ms var(--ease),
+      border-color 240ms var(--ease),
+      box-shadow 240ms var(--ease),
+      background 240ms var(--ease);
+    transition-delay: calc(var(--reveal-order, 0) * 52ms);
+  }
+
   @keyframes creeper-plate-float {
     0%,
     100% {
@@ -8329,6 +8418,8 @@ body:not(.admin-route) main::-webkit-scrollbar {
 
   @media (prefers-reduced-motion: reduce) {
     .hero-atelier-plate,
+    .card-reveal,
+    .card-reveal.is-in,
     .hero-atelier-plate .atelier-shape,
     .atelier-rings div,
     .media-scale-target::after,
@@ -8346,6 +8437,9 @@ body:not(.admin-route) main::-webkit-scrollbar {
     .testimonial-copy-cell::before,
     .footer-cta-link::after {
       animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
     }
   }
 }

@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creeper & Co — Color System · Klein Blue Edition</title>
+<meta name="description" content="Atelier Zero 风格的 Creeper & Co 克莱因蓝配色规格表。">
+<style>
+:root{
+  --paper:#f3efe5;
+  --paper-2:#e9e1d2;
+  --ink:#171512;
+  --muted:#70685c;
+  --line:rgba(23,21,18,.18);
+  --line-strong:rgba(23,21,18,.36);
+  --ikb:#002FA7;
+  --ikb-dark:#001E6E;
+  --butter:#c79a3a;
+  --dust:#4f6a8c;
+  --white:#fffaf0;
+  --serif:"Playfair Display","Iowan Old Style","Charter",Georgia,serif;
+  --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --mono:"SFMono-Regular","IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --max:1480px;
+  --gutter:clamp(18px,3vw,48px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font-family:var(--sans);scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 14% 16%, rgba(0,47,167,.06), transparent 26rem),
+    radial-gradient(circle at 88% 8%, rgba(199,154,58,.07), transparent 24rem),
+    linear-gradient(90deg, rgba(23,21,18,.035) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(23,21,18,.025) 1px, transparent 1px),
+    var(--paper);
+  background-size:auto,auto,32px 32px,32px 32px,auto;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+
+.site{position:relative;isolation:isolate}
+.site:before,.site:after{
+  content:"";position:fixed;top:0;bottom:0;width:1px;
+  background:repeating-linear-gradient(to bottom,var(--line),var(--line) 2px,transparent 2px,transparent 8px);
+  z-index:-1;pointer-events:none;
+}
+.site:before{left:var(--gutter)}
+.site:after{right:var(--gutter)}
+
+.topbar{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;
+  padding:9px var(--gutter);border-bottom:1px dotted var(--line-strong);
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+}
+.topbar span:nth-child(2){color:var(--ink)}
+.topbar span:last-child{text-align:right}
+
+.masthead{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px;
+  padding:22px var(--gutter);border-bottom:1px solid var(--line);
+}
+.brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{
+  width:38px;height:38px;border:1px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:21px;
+  background:var(--paper-2);
+}
+.brand-name{font-family:var(--serif);font-size:clamp(22px,2vw,30px);letter-spacing:-.035em;white-space:nowrap}
+.masthead-meta{
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+}
+.masthead-meta b{color:var(--ink);font-weight:500}
+.masthead-action{
+  justify-self:end;display:inline-flex;align-items:center;gap:10px;
+  border:1px solid var(--ink);border-radius:999px;padding:10px 16px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--paper);
+}
+.masthead-action i{width:7px;height:7px;background:var(--ikb);border-radius:50%;display:inline-block}
+
+.section{max-width:var(--max);margin:0 auto;padding:clamp(64px,8vw,128px) var(--gutter);position:relative}
+.section + .section{border-top:1px dotted var(--line-strong)}
+.section-label{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;margin-bottom:clamp(28px,4vw,52px);
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;
+}
+.section-label:before{
+  content:"";height:1px;
+  background:repeating-linear-gradient(to right,var(--line-strong),var(--line-strong) 2px,transparent 2px,transparent 8px);
+}
+
+.display{font-family:var(--sans);font-size:clamp(54px,8.6vw,148px);line-height:.86;letter-spacing:-.075em;margin:0;text-wrap:balance}
+.display em,.serif{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.055em}
+.dot:after{content:".";color:var(--ikb);font-family:var(--serif);font-style:italic;margin-left:.02em}
+
+.lead{font-size:clamp(20px,1.95vw,32px);line-height:1.16;letter-spacing:-.03em;color:var(--ink);margin:0;text-wrap:pretty}
+.body{font-size:clamp(15px,1.15vw,18px);line-height:1.5;color:var(--muted);margin:0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.title-block{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.7fr);gap:clamp(28px,5vw,72px);
+  align-items:end;
+}
+.title-meta{display:grid;gap:18px}
+
+.index-card{border-top:1px solid var(--ink)}
+.index-row{
+  display:grid;grid-template-columns:54px 1fr auto;gap:16px;align-items:baseline;padding:13px 0;
+  border-bottom:1px dotted var(--line-strong);font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+}
+.index-row b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;color:var(--ikb)}
+
+/* ───────── Specimen grid ───────── */
+.specimen{
+  display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(14px,1.6vw,22px);
+}
+.chip{
+  grid-column:span 4;
+  position:relative;
+  border:1px solid var(--ink);
+  background:var(--paper);
+  padding:0;
+  display:flex;flex-direction:column;
+  min-height:380px;
+  overflow:hidden;
+}
+.chip .swatch{
+  flex:1 1 auto;min-height:200px;position:relative;
+  border-bottom:1px solid var(--ink);
+}
+.chip .swatch:before{
+  content:attr(data-id);
+  position:absolute;top:14px;left:14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--swatch-fg,rgba(255,255,255,.78));
+  mix-blend-mode:normal;
+}
+.chip .swatch:after{
+  content:attr(data-hex);
+  position:absolute;right:14px;bottom:14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  color:var(--swatch-fg,rgba(255,255,255,.92));
+}
+.chip .meta{
+  padding:18px 18px 20px;display:grid;gap:8px;
+}
+.chip .meta h3{
+  font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;letter-spacing:-.035em;
+  margin:0;color:var(--ink);
+}
+.chip .meta .cn{
+  font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;letter-spacing:0;
+  color:var(--ikb);margin:-2px 0 4px;line-height:1.1;
+}
+.chip .meta .role{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip .meta .role-cn{font-family:var(--sans);font-size:12px;letter-spacing:.04em;color:var(--ink);margin-top:-4px}
+.chip .specs{
+  margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;
+  font-family:var(--mono);font-size:11px;color:var(--ink);
+}
+.chip .specs span:nth-child(odd){color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+.chip.span-6{grid-column:span 6}
+.chip.span-12{grid-column:span 12}
+
+/* per-chip swatch fill */
+.chip[data-c="paper"] .swatch{background:#f3efe5;--swatch-fg:#171512}
+.chip[data-c="paper-2"] .swatch{background:#e9e1d2;--swatch-fg:#171512}
+.chip[data-c="ink"] .swatch{background:#171512;--swatch-fg:#f3efe5}
+.chip[data-c="muted"] .swatch{background:#70685c;--swatch-fg:#fffaf0}
+.chip[data-c="ikb"] .swatch{background:#002FA7;--swatch-fg:#fffaf0}
+.chip[data-c="ikb-dark"] .swatch{background:#001E6E;--swatch-fg:#fffaf0}
+.chip[data-c="butter"] .swatch{background:#c79a3a;--swatch-fg:#171512}
+.chip[data-c="dust"] .swatch{background:#4f6a8c;--swatch-fg:#fffaf0}
+
+/* hero IKB feature */
+.feature{
+  grid-column:span 12;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  border:1px solid var(--ink);min-height:460px;overflow:hidden;
+}
+.feature .swatch{
+  background:var(--ikb);
+  position:relative;
+  display:grid;
+  align-content:space-between;
+  padding:28px 32px;
+  color:var(--white);
+  border-right:1px solid var(--ink);
+}
+.feature .swatch .pin{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,250,240,.72);
+}
+.feature .swatch .word{
+  font-family:var(--serif);font-style:italic;font-size:clamp(80px,10vw,168px);line-height:.86;letter-spacing:-.06em;color:var(--white);
+}
+.feature .swatch .word small{
+  display:block;font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,250,240,.72);margin-top:18px;
+}
+.feature .meta{padding:32px;display:grid;gap:18px;align-content:start;background:var(--paper)}
+.feature .meta h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(28px,2.4vw,40px);letter-spacing:-.035em;margin:0}
+.feature .meta .cn{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(18px,1.5vw,24px);color:var(--ikb);margin:-4px 0 0}
+.feature .meta .role{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.feature .meta .role-cn{font-family:var(--sans);font-size:13px;letter-spacing:.04em;color:var(--ink);margin-top:-12px}
+.feature .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-family:var(--mono);font-size:12px}
+.feature .specs span:nth-child(odd){color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.feature .blurb{font-size:15px;line-height:1.55;color:var(--ink);max-width:46ch}
+.feature .blurb em{font-family:var(--serif);font-style:italic}
+
+/* ───────── Hierarchy ───────── */
+.hierarchy{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.6vw,22px)}
+.layer{
+  border:1px solid var(--ink);background:var(--paper);padding:22px 22px 24px;display:grid;gap:14px;align-content:start;min-height:280px;
+}
+.layer .num{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--ikb)}
+.layer h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;letter-spacing:-.03em;margin:0}
+.layer h4 .cn{display:block;font-family:var(--sans);font-style:normal;font-size:13px;letter-spacing:.04em;color:var(--ikb);margin-top:2px}
+.layer p{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
+.layer p.cn{color:var(--ink);margin-top:-6px}
+.layer .strip{
+  height:14px;display:flex;border:1px solid var(--ink);overflow:hidden;
+}
+.layer .strip span{flex:1}
+
+/* ───────── Pairing rules ───────── */
+.pairings{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,1.6vw,22px)}
+.pair-col h4{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  margin:0 0 16px;color:var(--ink);display:flex;align-items:center;gap:10px;
+}
+.pair-col.do h4 .glyph{color:var(--ikb)}
+.pair-col.dont h4 .glyph{color:var(--ink);text-decoration:line-through}
+.pair-row{
+  display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center;
+  padding:14px 0;border-top:1px dotted var(--line-strong);
+}
+.pair-row:last-child{border-bottom:1px dotted var(--line-strong)}
+.pair-row .swatch-pair{
+  height:54px;display:flex;border:1px solid var(--ink);overflow:hidden;
+}
+.pair-row .swatch-pair span{flex:1}
+.pair-row p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.pair-row p .cn{display:block;font-family:var(--sans);font-size:13px;color:var(--ikb);margin-top:2px;letter-spacing:0}
+.pair-row p em{color:var(--muted);font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-top:4px}
+.pair-row p em .cn{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--ink);margin-top:2px}
+
+/* ───────── Semantic table ───────── */
+.semantic{
+  border-top:1px solid var(--ink);
+}
+.sem-row{
+  display:grid;grid-template-columns:1.1fr 1.4fr 1fr 1.6fr;gap:18px;align-items:center;
+  padding:16px 0;border-bottom:1px dotted var(--line-strong);
+}
+.sem-row.head{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  padding:12px 0;border-bottom:1px solid var(--ink);
+}
+.sem-row .name{font-family:var(--serif);font-style:italic;font-size:20px;letter-spacing:-.03em}
+.sem-row .name .cn{display:block;font-family:var(--sans);font-style:normal;font-size:13px;letter-spacing:.02em;color:var(--ikb);margin-top:2px}
+.sem-row .swatch-mini{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px}
+.sem-row .swatch-mini i{width:18px;height:18px;border:1px solid var(--ink);display:inline-block}
+.sem-row .token{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sem-row .token .cn{display:block;font-family:var(--sans);font-size:12px;color:var(--ink);margin-top:2px;letter-spacing:0;text-transform:none}
+.sem-row .ex{font-size:14px;line-height:1.4;color:var(--ink)}
+.sem-row .ex .cn{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* ───────── Discipline ───────── */
+.discipline{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:start;
+}
+.discipline .pull{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:clamp(34px,4vw,62px);line-height:1.04;letter-spacing:-.03em;margin:0;color:var(--ink);
+  text-wrap:balance;
+}
+.discipline .pull em{color:var(--ikb)}
+.discipline .pull-cn{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:clamp(20px,2.1vw,30px);line-height:1.35;letter-spacing:.01em;margin:18px 0 0;color:var(--muted);
+  text-wrap:balance;
+}
+.discipline .pull-cn em{font-style:italic;color:var(--ikb)}
+.rules{display:grid;gap:22px}
+.rule{
+  display:grid;grid-template-columns:54px 1fr;gap:18px;border-top:1px solid var(--ink);padding-top:20px;
+}
+.rule b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:30px;color:var(--ikb);line-height:1}
+.rule h5{font-family:var(--sans);font-size:18px;letter-spacing:-.02em;margin:0 0 8px}
+.rule h5 .cn{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;letter-spacing:0;color:var(--ikb);margin-top:4px}
+.rule p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.rule p.cn{color:var(--ink);margin-top:6px;font-size:13.5px}
+
+/* ───────── Print/Screen ───────── */
+.print-table{border-top:1px solid var(--ink)}
+.pt-row{
+  display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:24px;align-items:center;
+  padding:16px 0;border-bottom:1px dotted var(--line-strong);
+}
+.pt-row.head{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  padding:12px 0;border-bottom:1px solid var(--ink);
+}
+.pt-row .medium{font-family:var(--serif);font-style:italic;font-size:22px;letter-spacing:-.03em}
+.pt-row .medium .cn{display:block;font-family:var(--sans);font-style:normal;font-size:13px;letter-spacing:.02em;color:var(--ikb);margin-top:2px}
+.pt-row .value{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.pt-row .note{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pt-row .note .cn{display:block;font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink);margin-top:2px}
+
+/* ───────── Footer ───────── */
+.footer{
+  border-top:1px solid var(--ink);padding:64px var(--gutter) 28px;max-width:var(--max);margin:0 auto;
+  display:grid;gap:48px;
+}
+.footer .mega{
+  font-family:var(--sans);font-size:clamp(72px,12vw,180px);line-height:.86;letter-spacing:-.075em;margin:0;
+}
+.footer .mega em{font-family:var(--serif);font-style:italic;letter-spacing:-.055em;color:var(--ikb)}
+.footer .colophon{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px;
+  border-top:1px dotted var(--line-strong);padding-top:24px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+}
+.footer .colophon b{display:block;color:var(--ink);font-weight:500;margin-bottom:8px}
+
+/* ───────── Reveal ───────── */
+[data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+[data-reveal].is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  [data-reveal]{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* ───────── Responsive ───────── */
+@media (max-width: 1080px){
+  .chip{grid-column:span 6}
+  .feature{grid-template-columns:1fr;min-height:auto}
+  .feature .swatch{border-right:0;border-bottom:1px solid var(--ink)}
+  .hierarchy{grid-template-columns:repeat(2,1fr)}
+  .title-block{grid-template-columns:1fr}
+  .sem-row{grid-template-columns:1fr 1fr}
+  .sem-row .ex{grid-column:1/-1}
+  .pt-row{grid-template-columns:1fr 1fr}
+  .pt-row .note{grid-column:1/-1}
+}
+@media (max-width: 720px){
+  .specimen{grid-template-columns:repeat(6,1fr)}
+  .chip{grid-column:span 6}
+  .pairings{grid-template-columns:1fr}
+  .hierarchy{grid-template-columns:1fr}
+  .discipline{grid-template-columns:1fr}
+  .footer .colophon{grid-template-columns:repeat(2,1fr)}
+  .masthead{grid-template-columns:auto auto;gap:12px}
+  .masthead-meta{grid-column:1/-1;text-align:left}
+  .masthead-action{display:none}
+}
+</style>
+</head>
+<body>
+<div class="site">
+
+<div class="topbar">
+  <span>Vol. I · No. 02 — Color System · 配色规格表</span>
+  <span>Creeper &amp; Co</span>
+  <span>中文 / EN — Klein Blue Edition · 克莱因蓝特辑</span>
+</div>
+
+<header class="masthead">
+  <div class="brand-lockup">
+    <span class="mark">Ø</span>
+    <span class="brand-name">Creeper &amp; Co</span>
+  </div>
+  <div class="masthead-meta">
+    Specimen Sheet · 样张 — <b>2026 / 05</b> — IKB · Butter · Dust<br>
+    <span style="color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--sans)">克莱因蓝 · 黄油赭石 · 落尘蓝</span>
+  </div>
+  <a class="masthead-action" href="#chips">
+    <i></i> Specimen · 样张
+  </a>
+</header>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>I — Cover · 封面</span></div>
+  <div class="title-block">
+    <h1 class="display">Color in <em>three</em> registers<span class="dot"></span></h1>
+    <div class="title-meta">
+      <p class="lead">A specimen sheet for the <em class="serif">Klein Blue</em> edition of the Creeper &amp; Co editorial system — one warm canvas, one cold protagonist, one quiet ochre echo.</p>
+      <p class="lead" style="font-size:clamp(17px,1.5vw,22px);color:var(--muted);margin-top:-8px">Creeper &amp; Co 编辑系统的 <em class="serif" style="color:var(--ikb)">克莱因蓝</em> 特辑 —— 一张暖纸为底，一抹冷蓝主角，一笔赭石回响。</p>
+      <div class="index-card" aria-label="Index">
+        <div class="index-row"><b>I.</b><span>Specimen — 样张：六个色块，完整规格</span><span>§ II</span></div>
+        <div class="index-row"><b>II.</b><span>Hierarchy — 层级：四层克制</span><span>§ III</span></div>
+        <div class="index-row"><b>III.</b><span>Pairings — 配对：什么允许，什么禁止</span><span>§ IV</span></div>
+        <div class="index-row"><b>IV.</b><span>Semantics — 语义：作为语言的色彩</span><span>§ V</span></div>
+        <div class="index-row"><b>V.</b><span>Discipline — 纪律：三条铁律，无例外</span><span>§ VI</span></div>
+        <div class="index-row"><b>VI.</b><span>Output — 输出：印刷与屏幕一致性</span><span>§ VII</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="chips" data-reveal>
+  <div class="section-label"><span>II — Specimen · 样张</span><span>Eight tokens · OKLch &amp; CMYK — 八个 token</span></div>
+  <div class="specimen">
+
+    <article class="chip feature" data-c="ikb">
+      <div class="swatch" style="background:#002FA7">
+        <span class="pin">I — Protagonist · 6–8% page coverage</span>
+        <div class="word">Klein<small>International Klein Blue · IKB</small></div>
+      </div>
+      <div class="meta">
+        <div class="role">— Protagonist · Accent</div>
+        <div class="role-cn">主角色 · 强调</div>
+        <h3>International <span class="serif">Klein</span> Blue</h3>
+        <div class="cn">国际克莱因蓝</div>
+        <div class="specs">
+          <span>HEX</span><span>#002FA7</span>
+          <span>RGB</span><span>0 · 47 · 167</span>
+          <span>OKLch</span><span>33% / 0.22 / 268</span>
+          <span>CMYK</span><span>100 / 88 / 0 / 5</span>
+          <span>Pantone</span><span>Reflex Blue C (近似)</span>
+          <span>Token</span><span>--ikb</span>
+        </div>
+        <p class="blurb">It speaks once per moment, never per pixel. Use it for the <em>terminating dot</em>, the italic emphasis word, the load-bearing slab — never the navigation chrome.<br><span style="display:block;margin-top:10px;color:var(--muted)">每页只发声三次，不是每个像素都用：终止圆点、斜体强调字、承重大色块。绝不用于导航边框。</span></p>
+      </div>
+    </article>
+
+    <article class="chip" data-c="paper">
+      <div class="swatch" data-id="II — Canvas" data-hex="#f3efe5"></div>
+      <div class="meta">
+        <div class="role">— Canvas · Background</div>
+        <div class="role-cn">画布 · 背景</div>
+        <h3>Warm <span class="serif">Paper</span></h3>
+        <div class="cn">暖纸</div>
+        <div class="specs">
+          <span>HEX</span><span>#f3efe5</span>
+          <span>RGB</span><span>243 · 239 · 229</span>
+          <span>OKLch</span><span>95% / 0.012 / 85</span>
+          <span>Token</span><span>--paper</span>
+          <span>Use</span><span>60–65% page · 占版 60–65%</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="ink">
+      <div class="swatch" data-id="III — Skeleton" data-hex="#171512"></div>
+      <div class="meta">
+        <div class="role">— Skeleton · Type &amp; Rule</div>
+        <div class="role-cn">骨架 · 文字与分隔</div>
+        <h3>Editorial <span class="serif">Ink</span></h3>
+        <div class="cn">编辑墨</div>
+        <div class="specs">
+          <span>HEX</span><span>#171512</span>
+          <span>RGB</span><span>23 · 21 · 18</span>
+          <span>OKLch</span><span>16% / 0.005 / 65</span>
+          <span>Token</span><span>--ink</span>
+          <span>Use</span><span>18–22% page · 占版 18–22%</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="butter">
+      <div class="swatch" data-id="IV — Counterweight" data-hex="#c79a3a"></div>
+      <div class="meta">
+        <div class="role">— Counterweight · Collage Only</div>
+        <div class="role-cn">暖性对位 · 仅限拼贴</div>
+        <h3>Butter <span class="serif">Ochre</span></h3>
+        <div class="cn">黄油赭石</div>
+        <div class="specs">
+          <span>HEX</span><span>#c79a3a</span>
+          <span>RGB</span><span>199 · 154 · 58</span>
+          <span>OKLch</span><span>71% / 0.13 / 85</span>
+          <span>Token</span><span>--butter</span>
+          <span>Use</span><span>3–4% · plates only · 仅拼贴</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="ikb-dark">
+      <div class="swatch" data-id="V — Pressed" data-hex="#001E6E"></div>
+      <div class="meta">
+        <div class="role">— Hover · Pressed State</div>
+        <div class="role-cn">悬停 · 按下态</div>
+        <h3>Klein <span class="serif">Deep</span></h3>
+        <div class="cn">深克莱因</div>
+        <div class="specs">
+          <span>HEX</span><span>#001E6E</span>
+          <span>RGB</span><span>0 · 30 · 110</span>
+          <span>OKLch</span><span>24% / 0.18 / 268</span>
+          <span>Token</span><span>--ikb-dark</span>
+          <span>Use</span><span>1–2% · interactive · 仅交互</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="dust">
+      <div class="swatch" data-id="VI — Echo" data-hex="#4f6a8c"></div>
+      <div class="meta">
+        <div class="role">— Secondary Cool · Plate Echo</div>
+        <div class="role-cn">次级冷色 · 拼贴回响</div>
+        <h3>Dusty <span class="serif">Blue</span></h3>
+        <div class="cn">落尘蓝</div>
+        <div class="specs">
+          <span>HEX</span><span>#4f6a8c</span>
+          <span>RGB</span><span>79 · 106 · 140</span>
+          <span>OKLch</span><span>52% / 0.06 / 248</span>
+          <span>Token</span><span>--dust</span>
+          <span>Use</span><span>2–3% · leaf forms · 仅叶片</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="paper-2">
+      <div class="swatch" data-id="VII — Tone" data-hex="#e9e1d2"></div>
+      <div class="meta">
+        <div class="role">— Surface · Card Plane</div>
+        <div class="role-cn">表面 · 卡片层</div>
+        <h3>Paper <span class="serif">Tone</span></h3>
+        <div class="cn">次纸面</div>
+        <div class="specs">
+          <span>HEX</span><span>#e9e1d2</span>
+          <span>RGB</span><span>233 · 225 · 210</span>
+          <span>OKLch</span><span>91% / 0.022 / 85</span>
+          <span>Token</span><span>--paper-2</span>
+          <span>Use</span><span>8–10% · cards · 卡片</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="chip" data-c="muted">
+      <div class="swatch" data-id="VIII — Voice" data-hex="#70685c"></div>
+      <div class="meta">
+        <div class="role">— Meta · Caption Voice</div>
+        <div class="role-cn">元数据 · 说明音</div>
+        <h3>Muted <span class="serif">Stone</span></h3>
+        <div class="cn">石灰</div>
+        <div class="specs">
+          <span>HEX</span><span>#70685c</span>
+          <span>RGB</span><span>112 · 104 · 92</span>
+          <span>OKLch</span><span>50% / 0.012 / 80</span>
+          <span>Token</span><span>--muted</span>
+          <span>Use</span><span>5–7% · captions · 说明文字</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>III — Hierarchy · 层级</span><span>Four layers of restraint — 四层克制</span></div>
+  <p class="lead" style="max-width:42ch;margin-bottom:14px">Each layer earns its presence by what the previous layer leaves unsaid<span class="dot"></span></p>
+  <p class="lead" style="font-size:clamp(17px,1.5vw,22px);color:var(--muted);max-width:46ch;margin-bottom:42px">每一层的存在感，都来自上一层的留白。</p>
+  <div class="hierarchy">
+    <div class="layer">
+      <span class="num">01</span>
+      <div class="strip"><span style="background:#f3efe5"></span><span style="background:#171512"></span></div>
+      <h4>Skeleton<span class="cn">骨架</span></h4>
+      <p>Warm paper + ink. The newspaper itself. Always present, never up for debate.</p>
+      <p class="cn">暖纸 + 墨色。这就是报纸本身，永远在场，不容讨论。</p>
+    </div>
+    <div class="layer">
+      <span class="num">02</span>
+      <div class="strip"><span style="background:#002FA7"></span></div>
+      <h4>Protagonist<span class="cn">主角</span></h4>
+      <p>IKB. Three moments per page maximum: the terminating dot, italic emphasis, the slab.</p>
+      <p class="cn">IKB。每页最多三处：终止圆点、斜体强调、大色块。</p>
+    </div>
+    <div class="layer">
+      <span class="num">03</span>
+      <div class="strip"><span style="background:#c79a3a"></span></div>
+      <h4>Counterweight<span class="cn">暖性对位</span></h4>
+      <p>Butter ochre — strictly inside collage plates. Never on UI, never on text.</p>
+      <p class="cn">黄油赭石——严格只在拼贴 plate 内部。绝不用于 UI，绝不用于文字。</p>
+    </div>
+    <div class="layer">
+      <span class="num">04</span>
+      <div class="strip"><span style="background:#4f6a8c"></span></div>
+      <h4>Echo<span class="cn">回响</span></h4>
+      <p>Dusty blue. A diluted IKB so the page is never one-blue. Plate forms only.</p>
+      <p class="cn">落尘蓝。稀释版的 IKB，避免画面只有一种蓝。仅限拼贴形状。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>IV — Pairings · 配对</span><span>The grammar of the system — 系统的语法</span></div>
+  <div class="pairings">
+
+    <div class="pair-col do">
+      <h4><span class="glyph">●</span> Allowed combinations · 允许的组合</h4>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#f3efe5"></span><span style="background:#171512"></span><span style="background:#002FA7"></span></div>
+        <p>Paper + ink + IKB<span class="cn">暖纸 + 墨色 + 克莱因蓝</span><em>The standard chord. Use everywhere.<span class="cn">标准三和弦，全场通用。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#002FA7"></span><span style="background:#fffaf0"></span><span style="background:#c79a3a"></span></div>
+        <p>IKB slab + warm white + butter accent<span class="cn">IKB 大色块 + 暖白文字 + 黄油赭石点缀</span><em>The featured "dark room" lab card.<span class="cn">用于 featured "暗房"卡片那种重量级时刻。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#f3efe5"></span><span style="background:#c79a3a"></span><span style="background:#171512"></span></div>
+        <p>Paper + butter disk + ink stem<span class="cn">暖纸 + 赭石圆盘 + 墨色线茎</span><em>The collage standard. Plates only.<span class="cn">拼贴的标准式，仅限 plate 内。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#002FA7"></span><span style="background:#4f6a8c"></span></div>
+        <p>IKB + dusty blue (deep / dilute)<span class="cn">克莱因蓝 + 落尘蓝（深 / 稀释）</span><em>Same family, two depths. Plate interiors.<span class="cn">同色系两种深度，仅用于 plate 内部。</span></em></p>
+      </div>
+    </div>
+
+    <div class="pair-col dont">
+      <h4><span class="glyph">✕</span> Forbidden combinations · 禁止的组合</h4>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#002FA7"></span><span style="background:#000000"></span></div>
+        <p>IKB on pure black<span class="cn">克莱因蓝配纯黑</span><em>Reads as cheap navigation blue. Always pair with warm paper.<span class="cn">会变成廉价导航蓝。永远要配暖纸。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#c79a3a"></span><span style="background:#c79a3a"></span></div>
+        <p>Butter ochre as background field<span class="cn">黄油赭石做大背景</span><em>Drifts into 1970s nostalgia. Keep it inside plates.<span class="cn">会跑成 1970s 复古怀旧。只能在 plate 内活动。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#4f6a8c"></span><span style="background:#f3efe5"></span></div>
+        <p>Dusty blue as body text<span class="cn">落尘蓝做正文</span><em>Contrast too low; steals attention from IKB.<span class="cn">对比度不够，且会抢 IKB 的戏。</span></em></p>
+      </div>
+      <div class="pair-row">
+        <div class="swatch-pair"><span style="background:#002FA7"></span><span style="background:#d9634f"></span><span style="background:#fffaf0"></span></div>
+        <p>IKB beside coral / red<span class="cn">克莱因蓝旁配珊瑚红 / 红色</span><em>French-flag effect. Instantly looks generic.<span class="cn">法国国旗效应，立刻变俗。</span></em></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>V — Semantics · 语义</span><span>Color as language — 作为语言的色彩</span></div>
+  <div class="semantic">
+    <div class="sem-row head">
+      <span>Meaning · 含义</span><span>Token / Color · 颜色</span><span>Coverage · 用量</span><span>Example · 实例</span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Primary action<span class="cn">主操作</span></span>
+      <span class="swatch-mini"><i style="background:#002FA7"></i> --ikb · #002FA7</span>
+      <span class="token">≤ 3 moments<span class="cn">每页 ≤ 3 处</span></span>
+      <span class="ex">CTA button · ribbon · feature slab<span class="cn">CTA 按钮 · 丝带 · 重点色块</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Body text<span class="cn">正文</span></span>
+      <span class="swatch-mini"><i style="background:#171512"></i> --ink · #171512</span>
+      <span class="token">All paragraphs<span class="cn">所有段落</span></span>
+      <span class="ex">Headings, paragraphs, rules<span class="cn">标题、段落、分隔线</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Meta / labels<span class="cn">元数据 / 标签</span></span>
+      <span class="swatch-mini"><i style="background:#70685c"></i> --muted · #70685c</span>
+      <span class="token">Captions only<span class="cn">仅说明文字</span></span>
+      <span class="ex">Mono caps eyebrows, page numbers<span class="cn">等宽小字、页码</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Hover / pressed<span class="cn">悬停 / 按下</span></span>
+      <span class="swatch-mini"><i style="background:#001E6E"></i> --ikb-dark · #001E6E</span>
+      <span class="token">Interactive only<span class="cn">仅交互</span></span>
+      <span class="ex">Link hover, pressed button states<span class="cn">链接悬停、按钮按下态</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Accent dot<span class="cn">终止圆点</span></span>
+      <span class="swatch-mini"><i style="background:#002FA7"></i> --ikb · #002FA7</span>
+      <span class="token">End of headline<span class="cn">标题尾</span></span>
+      <span class="ex">Terminating period after every display<span class="cn">每个 display 标题尾的那一颗点</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Surface<span class="cn">表面 / 卡片</span></span>
+      <span class="swatch-mini"><i style="background:#e9e1d2"></i> --paper-2 · #e9e1d2</span>
+      <span class="token">Cards / plates<span class="cn">卡片 / 拼贴底</span></span>
+      <span class="ex">Nav mark, plate base, info card<span class="cn">导航 mark、plate 底、信息卡</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Inverse surface<span class="cn">反色色块</span></span>
+      <span class="swatch-mini"><i style="background:#002FA7"></i> --slab · #002FA7</span>
+      <span class="token">One per page<span class="cn">每页一处</span></span>
+      <span class="ex">Selected Work block<span class="cn">"Selected Work" 大色块</span></span>
+    </div>
+    <div class="sem-row">
+      <span class="name">Inverse text<span class="cn">反色文字</span></span>
+      <span class="swatch-mini"><i style="background:#fffaf0;border-color:#c0baad"></i> --white · #fffaf0</span>
+      <span class="token">Inside slab<span class="cn">仅 slab 内部</span></span>
+      <span class="ex">Type set on IKB block<span class="cn">IKB 大色块上的反白文字</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>VI — Discipline · 纪律</span><span>Three rules, no exceptions — 三条铁律，无例外</span></div>
+  <div class="discipline">
+    <div>
+      <p class="pull">Yves Klein's IKB is not a <em>color</em>. It is a declaration of purity — its strength comes from <em>isolation</em>, not from saturation.</p>
+      <p class="pull-cn">伊夫·克莱因的 IKB 不是一种<em>颜色</em>，而是一份纯度宣言——它的力量来自<em>孤立</em>，不是饱和度。</p>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <b>I.</b>
+        <div>
+          <h5>Three IKB moments per page. No more.<span class="cn">每页 IKB 不超过三处。</span></h5>
+          <p>Not three pixels — three semantic events: one slab, one ribbon, the terminating-dot system. Anything beyond dilutes the chord.</p>
+          <p class="cn">不是三个像素，是三个语义事件：一个大色块、一条丝带、终止圆点系列。再多就稀释了和弦。</p>
+        </div>
+      </div>
+      <div class="rule">
+        <b>II.</b>
+        <div>
+          <h5>Always warm paper. Never cold white.<span class="cn">永远配暖纸，绝不配冷白。</span></h5>
+          <p>The 5% warmth in <span class="serif" style="color:var(--ink)">#f3efe5</span> gives IKB its painterly tension. On pure <span class="serif" style="color:var(--ink)">#ffffff</span>, IKB collapses into hyperlink blue.</p>
+          <p class="cn"><span class="serif" style="color:var(--ink)">#f3efe5</span> 中那 5% 的暖度，给 IKB 一种画布张力。一旦换成纯 <span class="serif" style="color:var(--ink)">#ffffff</span>，IKB 就会塌成超链接蓝。</p>
+        </div>
+      </div>
+      <div class="rule">
+        <b>III.</b>
+        <div>
+          <h5>Butter is IKB's shadow — they never touch.<span class="cn">赭石是 IKB 的影子——两者永不接触。</span></h5>
+          <p>Ochre lives only in collage plates. IKB lives only in text, slabs, and dots. They speak across the paper, never share a frame.</p>
+          <p class="cn">赭石只在拼贴 plate 内活动，IKB 只在文字、大色块和圆点里出现。它们隔着纸张对话，但绝不同框。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-reveal>
+  <div class="section-label"><span>VII — Output · 输出</span><span>Print &amp; screen consistency — 印刷与屏幕一致性</span></div>
+  <div class="print-table">
+    <div class="pt-row head">
+      <span>Medium · 媒介</span><span>Standard value (IKB) · 标准值</span><span>Note · 备注</span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">Web — sRGB<span class="cn">网页</span></span>
+      <span class="value">#002FA7</span>
+      <span class="note">CSS / digital baseline<span class="cn">CSS / 数字基准</span></span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">OKLch — modern CSS<span class="cn">现代 CSS</span></span>
+      <span class="value">oklch(33% 0.22 268)</span>
+      <span class="note">Wide-gamut displays<span class="cn">广色域屏幕</span></span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">RGB — 8-bit<span class="cn">数字源文件</span></span>
+      <span class="value">0 · 47 · 167</span>
+      <span class="note">Adobe / Figma<span class="cn">设计软件取色</span></span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">CMYK — ISO Coated v2<span class="cn">印刷四色</span></span>
+      <span class="value">100 / 88 / 0 / 5</span>
+      <span class="note">Press-side; less violet than 100/100/0/0<span class="cn">印厂端；比 100/100/0/0 少一点紫</span></span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">Pantone — coated<span class="cn">潘通专色</span></span>
+      <span class="value">Reflex Blue C (近似)</span>
+      <span class="note">Spot-color approximation<span class="cn">专色近似匹配</span></span>
+    </div>
+    <div class="pt-row">
+      <span class="medium">Foil / vinyl<span class="cn">贴膜 / 标识</span></span>
+      <span class="value">3M 7725-87 Sapphire</span>
+      <span class="note">Signage, packaging<span class="cn">标识系统、包装</span></span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" data-reveal>
+  <h2 class="mega">One <em>blue</em>,<br>two <em>warmths</em>,<br>no <em>compromise</em><span class="dot"></span></h2>
+  <p class="lead" style="font-size:clamp(20px,2vw,30px);color:var(--muted);max-width:34ch;margin:-12px 0 0">一抹<em class="serif" style="color:var(--ikb)">蓝</em>，两层<em class="serif" style="color:var(--ikb)">暖</em>，<em class="serif" style="color:var(--ikb)">不妥协</em>。</p>
+  <div class="colophon">
+    <div><b>Issued by · 出版</b>Creeper &amp; Co Studio<br><span style="color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--sans)">Creeper &amp; Co 工作室</span></div>
+    <div><b>Edition · 版本</b>Vol. I · No. 02 — IKB<br><span style="color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--sans)">第一卷 · 第二期 — 克莱因蓝特辑</span></div>
+    <div><b>Domain · 网址</b>home.creeperxco.cn</div>
+    <div><b>Updated · 更新</b>2026 / 05 — Specimen Sheet<br><span style="color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--sans)">2026 年 5 月 — 配色样张</span></div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+  (function(){
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .04 });
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+  })();
+</script>
+</body>
+</html>

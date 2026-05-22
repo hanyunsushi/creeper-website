@@ -1,8 +1,12 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
 const read = (file) => readFileSync(path.join(root, file), "utf8");
+const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+const sourceColorGuide = "/Users/hinaw/Downloads/creeper-co-color-system.html";
+const projectColorGuide = path.join(root, "public/docs/creeper-co-color-system.html");
 
 const checks = [
   {
@@ -49,22 +53,42 @@ const checks = [
     pass: () => {
       if (!existsSync(path.join(root, "app/docs/page.tsx"))) return false;
       const docs = read("app/docs/page.tsx");
-      return docs.includes("Color System") && docs.includes("#002FA7") && docs.includes("Klein Blue");
+      const guide = read("public/docs/creeper-co-color-system.html");
+      return (
+        docs.includes("Color System") &&
+        docs.indexOf('id: "color-system"') < docs.indexOf('id: "site-application"') &&
+        docs.includes('src="/docs/creeper-co-color-system.html"') &&
+        guide.includes("#002FA7") &&
+        guide.includes("Klein Blue")
+      );
     },
   },
   {
-    name: "docs color guide includes complete latest guide sections",
+    name: "docs color guide is a byte-for-byte copy of the downloaded source",
     pass: () => {
-      const docs = read("app/docs/page.tsx");
+      return (
+        existsSync(sourceColorGuide) &&
+        existsSync(projectColorGuide) &&
+        hash(sourceColorGuide) === hash(projectColorGuide)
+      );
+    },
+  },
+  {
+    name: "docs embedded source guide includes every original section and reveal script",
+    pass: () => {
+      const guide = read("public/docs/creeper-co-color-system.html");
       return [
-        "allowedPairings",
-        "forbiddenPairings",
-        "semanticRows",
-        "disciplineRules",
-        "outputRows",
-        "Three IKB moments per page",
-        "Print & screen consistency",
-      ].every((snippet) => docs.includes(snippet));
+        "I — Cover · 封面",
+        "II — Specimen · 样张",
+        "III — Hierarchy · 层级",
+        "IV — Pairings · 配对",
+        "V — Semantics · 语义",
+        "VI — Discipline · 纪律",
+        "VII — Output · 输出",
+        "One <em>blue</em>",
+        "data-reveal",
+        "IntersectionObserver",
+      ].every((snippet) => guide.includes(snippet));
     },
   },
   {
@@ -352,6 +376,25 @@ const checks = [
         reducedMotionBlock.includes(".process-inline-card.is-active::after") &&
         reducedMotionBlock.includes("animation: none !important") &&
         !reducedMotionBlock.includes("guizang")
+      );
+    },
+  },
+  {
+    name: "small cards have viewport-entry reveal animation",
+    pass: () => {
+      const controller = read("app/components/CardRevealController.tsx");
+      const layout = read("app/layout.tsx");
+      const css = read("app/globals.css");
+      return (
+        controller.includes("IntersectionObserver") &&
+        controller.includes("MutationObserver") &&
+        controller.includes(".color-token-card") &&
+        controller.includes(".atelier-lab-card") &&
+        controller.includes(".stat-item") &&
+        controller.includes("card-reveal") &&
+        layout.includes("<CardRevealController />") &&
+        css.includes(".card-reveal") &&
+        css.includes(".card-reveal.is-in")
       );
     },
   },

@@ -10,6 +10,7 @@ import LoadingManager from "@/components/LoadingManager"
 import { HeaderVisibilityProvider } from "./context/HeaderVisibilityContext"
 import { ViewTransitions } from "next-view-transitions"
 import RouteClassManager from "./components/RouteClassManager"
+import CardRevealController from "./components/CardRevealController"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 const interTight = Inter_Tight({
@@ -62,6 +63,7 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
     <LoadingProvider>
       <RouteClassManager />
       <LoadingManager />
+      <CardRevealController />
       <AudioProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <HeaderVisibilityProvider>
