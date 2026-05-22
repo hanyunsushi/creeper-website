@@ -289,6 +289,72 @@ const checks = [
       return hasAtelierCss && !css.includes("--coral");
     },
   },
+  {
+    name: "homepage has a dedicated component motion layer",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes("Component motion layer") &&
+        css.includes("@keyframes creeper-plate-float") &&
+        css.includes("@keyframes creeper-media-scan") &&
+        css.includes("@keyframes creeper-glyph-draw")
+      );
+    },
+  },
+  {
+    name: "hero Atelier plate and index components animate without adding new Guizang layers",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes(".hero-atelier-plate") &&
+        css.includes("animation: creeper-plate-float") &&
+        css.includes(".atelier-rings div") &&
+        css.includes("animation: creeper-ring-breathe") &&
+        (read("app/page.tsx").match(/<GuizangAsciiBackground/g)?.length ?? 0) === 1 &&
+        (read("app/components/StudioFooter.tsx").match(/<GuizangAsciiBackground/g)?.length ?? 0) === 1
+      );
+    },
+  },
+  {
+    name: "media and data modules include visible color-guide motion treatments",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes(".media-scale-target::after") &&
+        css.includes("animation: creeper-media-scan") &&
+        css.includes(".data-showcase-shell .radar-mine-shape") &&
+        css.includes("animation: creeper-radar-breathe") &&
+        css.includes(".data-showcase-shell .diagnosis-item i::after")
+      );
+    },
+  },
+  {
+    name: "middle and closing modules have component-level motion affordances",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes(".atelier-lab-card:hover") &&
+        css.includes(".whoweare-img:hover img") &&
+        css.includes(".process-inline-card.is-active::after") &&
+        css.includes(".stat-item::before") &&
+        css.includes(".testimonial-copy-cell::before") &&
+        css.includes(".footer-cta-link::after")
+      );
+    },
+  },
+  {
+    name: "component motion respects reduced-motion without disabling Guizang autoplay",
+    pass: () => {
+      const css = read("app/globals.css");
+      const reducedMotionBlock = css.match(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
+      return (
+        reducedMotionBlock.includes(".hero-atelier-plate") &&
+        reducedMotionBlock.includes(".process-inline-card.is-active::after") &&
+        reducedMotionBlock.includes("animation: none !important") &&
+        !reducedMotionBlock.includes("guizang")
+      );
+    },
+  },
 ];
 
 const failures = checks.filter((check) => !check.pass());
