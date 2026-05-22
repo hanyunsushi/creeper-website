@@ -245,7 +245,7 @@ const TeamPage: React.FC = () => {
         left: 0, 
         width: '100%', 
         height: '100vh', 
-        backgroundColor: '#000',
+        backgroundColor: 'var(--paper)',
         zIndex: 9999
       }}>
         {/* 空白页面，快速检查后要么显示内容要么跳转 */}
@@ -369,7 +369,7 @@ const TeamPage: React.FC = () => {
             height: '100svh',
             padding: '1.5rem',
             backgroundColor: 'var(--sage-primary)',
-            color: '#ffffff',
+            color: 'var(--warm-white)',
             overflow: 'hidden',
             display: 'flex',
             justifyContent: 'center',
@@ -389,7 +389,7 @@ const TeamPage: React.FC = () => {
             <Copy>
               <p 
                 className="sm caps"
-                style={{ color: 'rgba(255,255,255,0.72)' }}
+                style={{ color: 'rgba(255, 250, 240, 0.72)' }}
               >
                 (WILL makes it happen)
               </p>

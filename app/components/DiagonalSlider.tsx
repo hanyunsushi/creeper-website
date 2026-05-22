@@ -177,7 +177,7 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
           .diagonal-slider {
             position: relative;
             width: 100%;
-            background: #002fa7;
+            background: var(--ikb, #002fa7);
             cursor: pointer;
             overflow: hidden;
           }
@@ -189,12 +189,12 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
             width: 100%;
             height: 100%;
             z-index: 2;
-            background: #f4f7ff;
+            background: var(--paper, #f3efe5);
             overflow: hidden;
           }
 
           .diagonal-slider .slide.dark {
-            background: #05070d;
+            background: var(--ikb, #002fa7);
           }
 
           .diagonal-slider .slide-content {
@@ -206,25 +206,28 @@ const DiagonalSlider: React.FC<DiagonalSliderProps> = ({ height = "100vh" }) => 
           }
 
           .diagonal-slider .slide-content h1 {
-            font-family: "Barlow Condensed", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-sans-guide, "Inter Tight", "Helvetica Neue", sans-serif);
             font-size: 20vw;
             text-transform: uppercase;
-            font-weight: 100;
-            color: #000;
+            font-weight: 760;
+            letter-spacing: -0.07em;
+            color: var(--ink, #171512);
             margin: 0;
             line-height: 1;
           }
 
           .diagonal-slider .slide.dark .slide-content h1 {
-            color: #dbdbdb;
+            color: var(--warm-white, #fffaf0);
           }
 
           .diagonal-slider .slide-img {
             position: absolute;
             width: 250px;
             height: 150vh;
-            filter: saturate(0);
+            filter: saturate(0.35) sepia(0.08);
             clip-path: inset(0);
+            border-left: 1px solid var(--ink, #171512);
+            border-right: 1px solid var(--ink, #171512);
           }
 
           .diagonal-slider .slide-img img {

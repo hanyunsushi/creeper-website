@@ -53,6 +53,21 @@ const checks = [
     },
   },
   {
+    name: "docs color guide includes complete latest guide sections",
+    pass: () => {
+      const docs = read("app/docs/page.tsx");
+      return [
+        "allowedPairings",
+        "forbiddenPairings",
+        "semanticRows",
+        "disciplineRules",
+        "outputRows",
+        "Three IKB moments per page",
+        "Print & screen consistency",
+      ].every((snippet) => docs.includes(snippet));
+    },
+  },
+  {
     name: "docs page signals page readiness for client navigation",
     pass: () => read("app/docs/page.tsx").includes('window.dispatchEvent(new Event("page-component-ready"))'),
   },
@@ -87,6 +102,22 @@ const checks = [
     },
   },
   {
+    name: "docs mobile layout constrains wide guide surfaces",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes("@media (max-width: 720px)") &&
+        css.includes(".docs-main,") &&
+        css.includes(".color-guide-doc,") &&
+        css.includes("max-width: 100vw !important") &&
+        css.includes("overflow-x: clip") &&
+        css.includes(".color-semantic-row,") &&
+        css.includes(".color-output-row {") &&
+        css.includes("grid-template-columns: 1fr")
+      );
+    },
+  },
+  {
     name: "docs page removed the extra in-page brand button",
     pass: () => !read("app/docs/page.tsx").includes("docs-sidebar-brand"),
   },
@@ -107,6 +138,18 @@ const checks = [
     pass: () => {
       const css = read("app/globals.css");
       return css.includes("--font-sans-guide") && css.includes("--font-serif-guide") && css.includes("--font-mono-guide");
+    },
+  },
+  {
+    name: "global CSS has final color-guide enforcement after legacy blocks",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes("EOF color-guide enforcement") &&
+        css.lastIndexOf("EOF color-guide enforcement") > css.lastIndexOf(".atelier-zero-rooms") &&
+        css.includes("--light: #f3efe5") &&
+        css.includes("--accent-1: #4f6a8c")
+      );
     },
   },
   {
