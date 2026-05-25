@@ -142,6 +142,20 @@ const checks = [
     },
   },
   {
+    name: "docs desktop source guide fills the document column instead of iframe default width",
+    pass: () => {
+      const css = read("app/globals.css");
+      const docsMainBlock = css.match(/\.docs-main\s*\{[\s\S]*?\n\s*\}/)?.[0] ?? "";
+      const guideDocBlock = css.match(/\.color-guide-doc\s*\{[\s\S]*?\n\s*\}/)?.[0] ?? "";
+      return (
+        docsMainBlock.includes("display: block") &&
+        guideDocBlock.includes("width: 100%") &&
+        guideDocBlock.includes("min-width: 0") &&
+        guideDocBlock.includes("overflow: hidden")
+      );
+    },
+  },
+  {
     name: "docs page removed the extra in-page brand button",
     pass: () => !read("app/docs/page.tsx").includes("docs-sidebar-brand"),
   },

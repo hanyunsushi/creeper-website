@@ -6450,6 +6450,7 @@ body:not(.admin-route) main::-webkit-scrollbar {
 
   .docs-main {
     min-width: 0;
+    display: block;
   }
 
   .docs-topbar {
@@ -7743,6 +7744,8 @@ body:not(.admin-route) main::-webkit-scrollbar {
 
   .color-guide-doc {
     max-width: 1480px !important;
+    width: 100%;
+    min-width: 0;
     min-height: calc(100svh - 70px);
     padding: 0 !important;
     overflow: hidden !important;
