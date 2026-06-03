@@ -2,7 +2,7 @@
 
 本项目有一份必须优先阅读的权威状态文档：
 
-`/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/creeper-website-project-state.md`
+`/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/dev/creeper-website-project-state.md`
 
 在 `/Users/hinaw/website` 中执行任何任务时，必须遵守以下流程：
 
