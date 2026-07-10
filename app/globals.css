@@ -5684,6 +5684,30 @@ body.standard-route main {
   max-height: none !important;
 }
 
+html.admin-route {
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: auto !important;
+}
+
+body.admin-route {
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+
+body.admin-route main.overflow-x-hidden {
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
 html.docs-route,
 html:has(.docs-page) {
   min-height: 100svh !important;

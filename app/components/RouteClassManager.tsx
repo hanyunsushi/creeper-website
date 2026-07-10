@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const managedClasses = [
   "home-route",
   "docs-route",
+  "admin-route",
   "standard-route",
 ];
 
@@ -19,9 +20,11 @@ export default function RouteClassManager() {
 
     const isHome = pathname === "/";
     const isDocs = pathname === "/docs";
+    const isAdmin = pathname === "/admin";
     const nextClasses = [
       isHome && "home-route",
       isDocs && "docs-route",
+      isAdmin && "admin-route",
       "standard-route",
     ].filter(Boolean) as string[];
 

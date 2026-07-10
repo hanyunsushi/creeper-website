@@ -318,7 +318,7 @@ export default function AdminContentEditor() {
                 )}
                 <div className="admin-field__default">
                   <span><strong>源码默认</strong>{field.defaultValue || "（空）"}</span>
-                  <button type="button" onClick={() => resetField(field)} title="恢复源码默认值" data-testid={`admin-reset-${field.id}`}>
+                  <button className="admin-button admin-button--tiny" type="button" onClick={() => resetField(field)} title="恢复源码默认值" data-testid={`admin-reset-${field.id}`}>
                     <RotateCcw size={15} aria-hidden="true" />
                     恢复默认
                   </button>

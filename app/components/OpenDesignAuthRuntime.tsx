@@ -151,12 +151,10 @@ const agreementNodes = (settings: PublicSettings) => {
 
 function AccountActions({
   session,
-  sub2PublicUrl,
   labels,
   onLogout,
 }: {
   session: SessionState;
-  sub2PublicUrl: string;
   labels: { login: string; register: string };
   onLogout(): void;
 }) {
@@ -176,12 +174,15 @@ function AccountActions({
 
   return (
     <div className="auth-session-actions" data-testid="auth-session-actions">
-      <a className="nav-item auth-session-name" href={`${sub2PublicUrl}/profile`}>
-        {session.user.username || session.user.email}
-      </a>
       {session.user.role === "admin" ? (
-        <a className="nav-item" href="/admin" data-testid="auth-admin-link">后台</a>
-      ) : null}
+        <a className="nav-item auth-session-name" href="/admin" data-testid="auth-session-name">
+          {session.user.username || session.user.email}
+        </a>
+      ) : (
+        <span className="nav-item auth-session-name" data-testid="auth-session-name">
+          {session.user.username || session.user.email}
+        </span>
+      )}
       <button className="nav-item auth-session-logout" type="button" onClick={onLogout} data-testid="auth-logout">
         退出
       </button>
@@ -192,7 +193,6 @@ function AccountActions({
 export default function OpenDesignAuthRuntime({ page }: { page: string }) {
   const [navHost, setNavHost] = useState<HTMLElement | null>(null);
   const [session, setSession] = useState<SessionState>({ status: "anonymous" });
-  const [sub2PublicUrl, setSub2PublicUrl] = useState("http://127.0.0.1:8080");
   const [navLabels, setNavLabels] = useState({ login: "登陆", register: "开始合作" });
 
   useEffect(() => {
@@ -206,12 +206,9 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
       setNavHost(host);
     }
 
-    void Promise.allSettled([
-      fetchJson<{ user: PublicUser }>("/api/auth/me").then((result) => {
-        setSession({ status: "authenticated", user: result.user });
-      }),
-      getSettings().then((settings) => setSub2PublicUrl(settings.sub2_public_url)),
-    ]);
+    void fetchJson<{ user: PublicUser }>("/api/auth/me").then((result) => {
+      setSession({ status: "authenticated", user: result.user });
+    }).catch(() => undefined);
   }, [page]);
 
   useEffect(() => {
@@ -406,7 +403,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
 
   return navHost
     ? createPortal(
-        <AccountActions session={session} sub2PublicUrl={sub2PublicUrl} labels={navLabels} onLogout={logout} />,
+        <AccountActions session={session} labels={navLabels} onLogout={logout} />,
         navHost,
       )
     : null;

@@ -24,6 +24,16 @@ test("OpenDesignAuthRuntime uses only same-origin BFF routes and no browser toke
   assert.match(source, /data-testid="auth-logout"/);
 });
 
+test("the live Sub2 role controls whether the username opens the website admin", () => {
+  const source = readFileSync(sourcePath, "utf8");
+
+  assert.match(source, /session\.user\.role === "admin"/);
+  assert.match(source, /href="\/admin"[^>]*data-testid="auth-session-name"/);
+  assert.match(source, /<span className="nav-item auth-session-name" data-testid="auth-session-name">/);
+  assert.doesNotMatch(source, /href={`\$\{sub2PublicUrl\}\/profile`}/);
+  assert.doesNotMatch(source, /data-testid="auth-admin-link"/);
+});
+
 test("Turnstile is initialized for both login and registration when Sub2 enables it", () => {
   const source = readFileSync(sourcePath, "utf8");
   const loginHtml = readFileSync(loginHtmlPath, "utf8");
