@@ -25,6 +25,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   // Apply mute state to all video and audio elements
   useEffect(() => {
+    const observationRoot = document.body
+
     const applyMuteState = () => {
       const mediaElements = document.querySelectorAll("video, audio") as NodeListOf<HTMLVideoElement | HTMLAudioElement>
       mediaElements.forEach((element) => {
@@ -43,7 +45,9 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       })
     })
 
-    observer.observe(document.body, { childList: true, subtree: true })
+    if (observationRoot) {
+      observer.observe(observationRoot, { childList: true, subtree: true })
+    }
 
     return () => {
       observer.disconnect()

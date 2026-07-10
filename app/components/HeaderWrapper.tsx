@@ -1,15 +1,27 @@
 "use client"
 
-import { usePathname } from 'next/navigation'
 import Header from './Header'
 import { useHeaderVisibility } from '../context/HeaderVisibilityContext'
+import { usePathname } from 'next/navigation'
+
+const openDesignOwnedRoutes = new Set([
+  '/',
+  '/contact',
+  '/docs',
+  '/pricing',
+  '/pricing-v1',
+  '/login',
+  '/register',
+  '/example',
+  '/globe',
+  '/admin',
+])
 
 export default function HeaderWrapper() {
-  const pathname = usePathname()
   const { isHeaderVisible } = useHeaderVisibility()
-  const isAdminPage = pathname === '/admin'
+  const pathname = usePathname()
 
-  if (isAdminPage || !isHeaderVisible) {
+  if (!isHeaderVisible || openDesignOwnedRoutes.has(pathname)) {
     return null
   }
 

@@ -1,0 +1,26 @@
+{
+  "kind": "critique-panel",
+  "score": 4,
+  "axes": {
+    "clarity": {
+      "score": 4,
+      "notes": "三档卡片职责单一；每档下 price-note 用 Mono 12px 提供可比单位；value-anchor 用 Serif italic 收尾年度档，告诉用户这是长期关系而非临时发包。"
+    },
+    "hierarchy": {
+      "score": 4,
+      "notes": "featured 档视觉分量：oat panel底 + 56px Serif 数字 + primary 按钮，与其余两档拉开差距。眼睛先落 featured，再扫两侧比较。"
+    },
+    "typography": {
+      "score": 5,
+      "notes": "价格数字 Anthropic Serif，price-note Anthropic Mono tabular，正文 Anthropic Sans，分工清晰。featured 数字 56px vs 46px，一档视觉权重。"
+    },
+    "motion": {
+      "score": 4,
+      "notes": "卡片 hover 0.22s 纸面层级（page→section，featured panel→raised），无 translateY。价格切换器指示器补入 requestAnimationFrame 初始化 + resize 同步。prefers-reduced-motion 由 site.css 全局兜底。"
+    },
+    "brand": {
+      "score": 5,
+      "notes": "全页仅 1 处赤陶（save-hint 强调文字）。feature check 颜色改为 muted/fg。对比表 ✓ 改为 success #6ea100（数据/状态语义色，符合设计系统规则）。无白底厚阴影，无赤陶 wash。"
+    }
+  }
+}

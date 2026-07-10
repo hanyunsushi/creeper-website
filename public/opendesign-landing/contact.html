@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>联系 — Creeper & Co</title>
+<meta name="description" content="告诉 Creeper & Co 你的项目类型、目标受众和当前卡点，我们先做初步诊断，再给出共创方案。">
+<link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+<header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
+  <div class="page-wrapper topbar-inner">
+    <a class="brand" href="./index.html" data-od-id="brand-link">Creeper &amp; Co</a>
+    <nav class="nav" aria-label="主导航" data-od-id="main-nav">
+      <a class="nav-item" href="./index.html#method" data-od-id="nav-method">共创机制</a>
+      <a class="nav-item" href="./pricing.html" data-od-id="nav-pricing">方案价格</a>
+      <a class="nav-item" href="./docs.html" data-od-id="nav-docs">文档</a>
+      <a class="nav-item" href="./contact.html" data-od-id="nav-contact">联系</a>
+    </nav>
+    <div class="nav-actions" data-od-id="nav-actions">
+      <a class="nav-item nav-login" href="./login.html" data-od-id="nav-login">登陆</a>
+      <div class="split-cta" aria-label="开始合作" data-od-id="header-split-cta">
+        <a href="./register.html">开始合作</a>
+        <a class="split-trigger" href="./pricing.html" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
+      </div>
+    </div>
+    <button class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false" data-nav-toggle data-od-id="nav-toggle"><span></span></button>
+  </div>
+</header>
+
+<main data-od-id="main">
+  <div class="page-wrapper">
+    <section class="page-hero" data-od-id="contact-hero">
+      <div data-reveal>
+        <span class="breadcrumb"><a href="./index.html">首页</a> / 联系</span>
+        <h1 data-od-id="contact-title">先诊断，<br>再爆发。</h1>
+        <p class="lead" data-od-id="contact-lead">写下项目类型、目标受众和当前卡点。我们会在两个工作日内回复一份初步诊断——判断这是定位、表达、渠道还是交付承接的问题，再决定用哪种节奏共创。</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="shell">
+    <section class="split" data-od-id="contact-body">
+      <div data-reveal>
+        <form class="section light" data-validate data-mailto="hello@creeper.co" data-subject="Creeper & Co 项目简报" data-success="已生成邮件草稿，我们会尽快回复。" data-od-id="contact-form">
+          <span class="kicker">项目简报</span>
+          <h2 style="font-family:var(--font-display);font-weight:500;font-size:28px;margin:0 0 4px;">告诉我们你的项目</h2>
+          <div class="field-row">
+            <div class="field">
+              <label for="name">称呼<span aria-hidden="true"> *</span></label>
+              <input id="name" name="name" data-label="称呼" required placeholder="如何称呼你" data-od-id="field-name">
+              <span class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="email">邮箱<span aria-hidden="true"> *</span></label>
+              <input id="email" name="email" type="email" data-label="邮箱" required placeholder="you@company.com" data-od-id="field-email">
+              <span class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="projectType">项目类型<span aria-hidden="true"> *</span></label>
+            <select id="projectType" name="projectType" data-label="项目类型" required data-od-id="field-type">
+              <option value="">请选择</option>
+              <option>品牌启动冲刺</option>
+              <option>文化科技品牌系统</option>
+              <option>年度共创伙伴</option>
+              <option>创作者品牌包</option>
+              <option>小店品牌升级</option>
+            </select>
+            <span class="field-error" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="audience">目标受众</label>
+            <input id="audience" name="audience" data-label="目标受众" placeholder="例如：创业公司创始人、文旅项目操盘手、空间运营团队" data-od-id="field-audience">
+            <small>写具体人群，比写“年轻人”更容易判断方向。</small>
+          </div>
+          <div class="field">
+            <label for="brief">当前卡点<span aria-hidden="true"> *</span></label>
+            <textarea id="brief" name="brief" data-label="当前卡点" required data-min="12" placeholder="简单说清楚项目背景、现在卡住的地方、希望先解决什么。" data-od-id="field-brief"></textarea>
+            <span class="field-error" aria-live="polite"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="submit" data-od-id="contact-submit">生成邮件草稿</button>
+            <a class="btn tertiary" href="mailto:hello@creeper.co" data-od-id="contact-direct">直接发邮件</a>
+          </div>
+          <p class="form-status" data-form-status data-od-id="contact-status">填写后可生成一封给 hello@creeper.co 的邮件草稿。</p>
+        </form>
+      </div>
+      <aside data-reveal data-reveal-delay=".08s">
+        <div class="section oat" data-od-id="contact-aside">
+          <span class="kicker">合作方式</span>
+          <h2 style="font-family:var(--font-display);font-weight:500;font-size:26px;margin:0 0 12px;">三步进入共创</h2>
+          <div class="contact-steps">
+            <div class="step-row" data-od-id="step-brief"><span class="numeric">01</span><div><strong>项目简报</strong><p>类型、人群、卡点、时间窗口。</p></div></div>
+            <div class="step-row" data-od-id="step-diag"><span class="numeric">02</span><div><strong>初步诊断</strong><p>判断是定位、视觉、内容还是转化承接问题。</p></div></div>
+            <div class="step-row" data-od-id="step-next"><span class="numeric">03</span><div><strong>下一步</strong><p>选择轻量冲刺、系统交付或年度共创。</p></div></div>
+          </div>
+        </div>
+        <div class="section light" style="margin-top:16px;" data-od-id="contact-channels">
+          <h3 style="font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 12px;">直接联系</h3>
+          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:hello@creeper.co">hello@creeper.co</a></div>
+          <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>工作日 2 个工作日内</span></div>
+          <div class="channel-row" data-od-id="channel-base"><span class="rule">所在</span><span>中国 · 远程共创</span></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" data-od-id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>Creeper &amp; Co</h3>
+      <p>文化理解、技术落地、创意执行——让有志向的品牌被看见、被信任、被传播。</p>
+    </div>
+    <div class="footer-col"><h4>产品</h4><a href="./pricing.html">方案价格</a><a href="./docs.html">文档</a><a href="./index.html#method">共创机制</a></div>
+    <div class="footer-col"><h4>公司</h4><a href="./index.html#pillars">三支柱</a><a href="./index.html#work">共创场景</a><a href="./contact.html">联系</a></div>
+    <div class="footer-col"><h4>账户</h4><a href="./login.html">登录</a><a href="./register.html">创建账户</a></div>
+  </div>
+  <div class="footer-base"><div class="footer-base-inner"><span>Creeper &amp; Co · 志所在，事竟成</span><span>Cultural × Tech × Creative</span></div></div>
+</footer>
+<style>
+.contact-steps { display: grid; gap: 1px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); margin-top: 16px; }
+.step-row { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 16px 18px; background: var(--panel); }
+.step-row .numeric { color: var(--quiet); font-size: 13px; }
+.step-row strong { color: var(--fg); font-weight: 500; }
+.step-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.channel-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); }
+.channel-row:first-of-type { border-top: 0; }
+.channel-row .rule { min-width: 60px; }
+</style>
+<script src="./js/site.js"></script>
+</body>
+</html>

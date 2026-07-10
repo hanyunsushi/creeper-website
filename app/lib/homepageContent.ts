@@ -1,10 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const HOMEPAGE_CONTENT_KEY = "creeper_homepage_content_v2";
-const HOMEPAGE_CONTENT_EVENT = "hinaw-homepage-content-change";
-
 export type RadarPoint = {
   label: string;
   mine: string;
@@ -146,70 +141,4 @@ export const defaultHomepageContent: HomepageContent = {
   },
 };
 
-const mergeContent = (content: Partial<HomepageContent>): HomepageContent => ({
-  ...defaultHomepageContent,
-  ...content,
-  hero: {
-    ...defaultHomepageContent.hero,
-    ...content.hero,
-  },
-  grid: {
-    ...defaultHomepageContent.grid,
-    ...content.grid,
-  },
-  video: {
-    ...defaultHomepageContent.video,
-    ...content.video,
-  },
-  dataShowcase: {
-    ...defaultHomepageContent.dataShowcase,
-    ...content.dataShowcase,
-    radar: content.dataShowcase?.radar ?? defaultHomepageContent.dataShowcase.radar,
-    diagnosis:
-      content.dataShowcase?.diagnosis ?? defaultHomepageContent.dataShowcase.diagnosis,
-    metrics:
-      content.dataShowcase?.metrics ?? defaultHomepageContent.dataShowcase.metrics,
-  },
-});
-
-export const readHomepageContent = (): HomepageContent => {
-  if (typeof window === "undefined") return defaultHomepageContent;
-
-  try {
-    const stored = window.localStorage.getItem(HOMEPAGE_CONTENT_KEY);
-    if (!stored) return defaultHomepageContent;
-    return mergeContent(JSON.parse(stored));
-  } catch {
-    return defaultHomepageContent;
-  }
-};
-
-export const saveHomepageContent = (content: HomepageContent) => {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(HOMEPAGE_CONTENT_KEY, JSON.stringify(content));
-  window.dispatchEvent(new Event(HOMEPAGE_CONTENT_EVENT));
-};
-
-export const resetHomepageContent = () => {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(HOMEPAGE_CONTENT_KEY);
-  window.dispatchEvent(new Event(HOMEPAGE_CONTENT_EVENT));
-};
-
-export const useHomepageContent = () => {
-  const [content, setContent] = useState<HomepageContent>(defaultHomepageContent);
-
-  useEffect(() => {
-    const syncContent = () => setContent(readHomepageContent());
-    syncContent();
-    window.addEventListener("storage", syncContent);
-    window.addEventListener(HOMEPAGE_CONTENT_EVENT, syncContent);
-
-    return () => {
-      window.removeEventListener("storage", syncContent);
-      window.removeEventListener(HOMEPAGE_CONTENT_EVENT, syncContent);
-    };
-  }, []);
-
-  return content;
-};
+export const useHomepageContent = () => defaultHomepageContent;

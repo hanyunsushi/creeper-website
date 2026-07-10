@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地球仪 · Creeper & Co</title>
+<style>
+:root {
+  --color-ivory-light: #faf9f5;
+  --color-ivory-medium: #f0eee6;
+  --color-ivory-dark: #e8e6dc;
+  --color-slate-dark: #141413;
+  --color-slate-light: #5e5d59;
+  --color-cloud-light: #d1cfc5;
+  --color-cloud-dark: #87867f;
+  --color-clay: #d97757;
+  --page: var(--color-ivory-light);
+  --fg: var(--color-slate-dark);
+  --muted: var(--color-slate-light);
+  --quiet: var(--color-cloud-dark);
+  --border: var(--color-cloud-light);
+  --font-display: "Anthropic Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Anthropic Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+@font-face {
+  font-family: "Anthropic Sans";
+  src: url("./assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2") format("woff2");
+  font-style: normal; font-weight: 400 500; font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Serif";
+  src: url("./assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2") format("woff2");
+  font-style: normal; font-weight: 400 500; font-display: swap;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--page); }
+body {
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 48px 24px;
+}
+.label {
+  text-align: center;
+}
+.label h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 500;
+  line-height: 1.08;
+  color: var(--fg);
+  margin-bottom: 10px;
+}
+.label p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+.globe-wrap {
+  position: relative;
+  width: clamp(280px, 50vmin, 560px);
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.globe-wrap:active { cursor: grabbing; }
+canvas#globe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.hint {
+  color: var(--quiet);
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  canvas#globe { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="label">
+  <h1>Creeper & Co</h1>
+  <p>文化科技创意公司，连接本土语境与全球视野。</p>
+</div>
+
+<div class="globe-wrap" id="globeWrap">
+  <canvas id="globe"></canvas>
+</div>
+
+<p class="hint">拖拽旋转 · 自动自转</p>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── Palette (warm paper system) ── */
+  var C = {
+    bg:       "#faf9f5",   /* page background = globe background */
+    ocean:    "#f0eee6",   /* section = ocean fill */
+    land:     "#5e5d59",   /* slate-light = landmass fill */
+    line:     "#d1cfc5",   /* cloud-light = continent outlines */
+    grid:     "rgba(20,20,19,0.06)",   /* faint lat/lon grid */
+    glow:     "rgba(209,207,197,0.55)", /* warm edge glow */
+    clay:     "#d97757",   /* single dot accent (user location) */
+    shadow:   "rgba(20,20,19,0.10)"    /* soft cast shadow */
+  };
+
+  /* ── Canvas setup ── */
+  var wrap  = document.getElementById("globeWrap");
+  var cvs   = document.getElementById("globe");
+  var ctx   = cvs.getContext("2d");
+  var DPR   = window.devicePixelRatio || 1;
+  var SIZE  = 0;
+
+  function resize() {
+    SIZE = wrap.clientWidth;
+    cvs.width  = SIZE * DPR;
+    cvs.height = SIZE * DPR;
+    cvs.style.width  = SIZE + "px";
+    cvs.style.height = SIZE + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", function () { resize(); });
+
+  /* ── Rotation state ── */
+  var lon  = 110;   /* longitude offset (° East) — starts showing East Asia */
+  var lat  = 0;
+  var velX = 0;
+  var velY = 0;
+  var dragging = false;
+  var lastX = 0, lastY = 0;
+  var AUTO_SPEED = 0.08; /* degrees per frame */
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ── Simplified land polygons (GeoJSON-style lon/lat arrays)
+        These are rough simplified outlines for visual fidelity — not
+        shape-accurate geodata, just recognizable continental silhouettes. ── */
+  var LANDMASSES = (function () {
+
+    /* Helper: build a flat array of [lon,lat] pairs from a compact encoding.
+       Each "path" is an array of [lon,lat] pairs. */
+    function poly(pts) { return pts; }
+
+    return [
+      /* ── Eurasia (simplified) ── */
+      poly([
+        [-10,36],[0,35],[10,37],[20,37],[28,38],[30,40],[36,40],[40,37],
+        [44,40],[48,38],[50,36],[55,37],[60,38],[65,38],[68,36],[72,35],
+        [75,34],[78,35],[80,34],[82,36],[86,38],[88,40],[90,38],[95,35],
+        [98,32],[100,30],[102,25],[104,22],[108,20],[110,18],[114,22],
+        [117,24],[120,26],[122,28],[124,30],[126,32],[128,35],[130,38],
+        [132,38],[134,36],[136,35],[138,36],[140,40],[142,44],[144,44],
+        [142,48],[138,50],[135,52],[134,56],[130,60],[128,62],[126,64],
+        [124,66],[120,68],[116,70],[110,72],[100,74],[90,76],[80,74],
+        [70,72],[60,70],[50,68],[42,64],[38,60],[36,56],[34,52],[32,48],
+        [30,44],[28,42],[25,40],[20,40],[15,42],[10,44],[5,46],[0,48],
+        [-4,48],[-6,44],[-8,40],[-10,38],[-10,36]
+      ]),
+      /* ── Africa ── */
+      poly([
+        [-18,16],[-16,14],[-14,10],[-14,6],[-12,4],[-8,4],[-4,4],
+        [0,4],[4,4],[8,4],[10,4],[14,4],[18,4],[22,4],[26,4],
+        [30,4],[34,2],[36,0],[38,-4],[40,-8],[40,-12],[38,-16],
+        [36,-20],[34,-24],[30,-28],[26,-32],[22,-34],[18,-34],
+        [16,-30],[14,-26],[12,-22],[10,-18],[10,-14],[8,-10],
+        [6,-6],[4,0],[2,4],[0,4],[-4,6],[-8,8],[-12,8],[-16,10],
+        [-18,12],[-18,16]
+      ]),
+      /* ── North America ── */
+      poly([
+        [-60,46],[-62,44],[-64,42],[-66,44],[-68,44],[-70,42],
+        [-72,40],[-74,38],[-76,36],[-78,34],[-80,32],[-82,30],
+        [-84,30],[-86,28],[-88,26],[-90,26],[-92,28],[-94,30],
+        [-96,28],[-98,26],[-100,24],[-102,22],[-104,20],[-106,20],
+        [-108,22],[-110,24],[-112,28],[-114,32],[-116,34],[-118,36],
+        [-120,38],[-122,40],[-124,42],[-124,46],[-124,50],[-126,52],
+        [-128,54],[-130,56],[-132,58],[-134,60],[-136,60],[-140,62],
+        [-142,64],[-144,66],[-146,68],[-148,68],[-150,70],[-140,72],
+        [-130,72],[-120,70],[-110,68],[-100,66],[-90,64],[-82,62],
+        [-76,60],[-72,56],[-68,54],[-66,50],[-62,48],[-60,46]
+      ]),
+      /* ── South America ── */
+      poly([
+        [-50,-8],[-48,-4],[-46,0],[-44,4],[-42,4],[-40,4],
+        [-38,4],[-36,4],[-34,4],[-34,2],[-34,-2],[-36,-6],
+        [-38,-10],[-40,-14],[-42,-18],[-44,-22],[-46,-24],
+        [-48,-26],[-50,-28],[-52,-32],[-54,-36],[-56,-38],
+        [-58,-42],[-60,-46],[-62,-50],[-64,-54],[-66,-54],
+        [-68,-52],[-70,-50],[-70,-46],[-68,-42],[-66,-38],
+        [-66,-34],[-68,-30],[-70,-26],[-72,-20],[-74,-14],
+        [-76,-8],[-76,-2],[-76,4],[-74,6],[-70,8],[-66,10],
+        [-62,10],[-58,8],[-54,6],[-50,4],[-50,0],[-50,-4],[-50,-8]
+      ]),
+      /* ── Australia ── */
+      poly([
+        [114,-22],[116,-20],[118,-18],[120,-18],[122,-18],[124,-18],
+        [126,-18],[128,-16],[130,-14],[132,-12],[134,-12],[136,-12],
+        [138,-14],[140,-16],[142,-18],[144,-20],[146,-22],[148,-24],
+        [150,-24],[152,-26],[154,-28],[152,-32],[150,-36],[148,-38],
+        [144,-38],[140,-36],[136,-36],[132,-34],[130,-32],[128,-30],
+        [126,-30],[124,-32],[122,-34],[120,-32],[118,-28],[116,-26],
+        [114,-24],[114,-22]
+      ]),
+      /* ── Greenland ── */
+      poly([
+        [-18,72],[-20,70],[-24,68],[-28,66],[-32,64],[-36,64],
+        [-40,64],[-44,64],[-46,66],[-48,68],[-50,68],[-52,70],
+        [-52,72],[-50,74],[-48,76],[-44,78],[-38,78],[-30,76],
+        [-24,74],[-18,72]
+      ]),
+      /* ── Japan (simplified) ── */
+      poly([
+        [130,31],[132,32],[134,33],[136,34],[138,35],[140,36],
+        [142,37],[140,38],[138,37],[136,36],[134,34],[132,33],
+        [130,32],[130,31]
+      ]),
+      /* ── Indian subcontinent ── */
+      poly([
+        [62,24],[64,22],[66,22],[68,22],[70,22],[72,24],[74,26],
+        [76,28],[78,28],[80,28],[82,26],[84,26],[86,24],[88,22],
+        [86,18],[84,14],[82,10],[80,8],[78,10],[76,14],[74,18],
+        [72,22],[70,24],[68,24],[66,24],[64,24],[62,24]
+      ]),
+      /* ── Southeast Asia ── */
+      poly([
+        [94,22],[96,22],[98,20],[100,18],[102,16],[104,14],[106,12],
+        [108,12],[110,10],[108,6],[106,4],[104,4],[102,4],[100,6],
+        [98,8],[96,10],[96,14],[96,18],[94,20],[94,22]
+      ]),
+      /* ── Scandinavia ── */
+      poly([
+        [4,58],[6,58],[8,58],[10,56],[12,56],[14,56],[16,58],[18,60],
+        [18,62],[18,64],[16,66],[14,68],[12,70],[10,70],[8,68],[6,66],
+        [6,62],[4,60],[4,58]
+      ])
+    ];
+  })();
+
+  /* ── 3D projection helpers ── */
+  function toRad(d) { return d * Math.PI / 180; }
+
+  /* Project geographic [lon, lat] to screen [x, y, visible].
+     lon, lat in degrees. lonOff, latOff are current rotation offsets. */
+  function project(lon_deg, lat_deg, lonOff, latOff, R, cx, cy) {
+    var lam = toRad(lon_deg - lonOff);
+    var phi = toRad(lat_deg + latOff);
+    var x = Math.cos(phi) * Math.sin(lam);
+    var y = Math.sin(phi);
+    var z = Math.cos(phi) * Math.cos(lam);
+    /* z > 0 means front hemisphere */
+    return { x: cx + R * x, y: cy - R * y, z: z };
+  }
+
+  /* ── Draw a land polygon ── */
+  function drawPoly(pts, lonOff, latOff, R, cx, cy, fill, stroke) {
+    if (!pts.length) return;
+    var first = project(pts[0][0], pts[0][1], lonOff, latOff, R, cx, cy);
+    var anyVisible = false;
+    ctx.beginPath();
+    ctx.moveTo(first.x, first.y);
+    for (var i = 1; i < pts.length; i++) {
+      var p = project(pts[i][0], pts[i][1], lonOff, latOff, R, cx, cy);
+      if (p.z > -0.1) anyVisible = true;
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    if (fill)   { ctx.fillStyle   = fill;   ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.7; ctx.stroke(); }
+  }
+
+  /* ── Draw lat/lon grid lines ── */
+  function drawGrid(lonOff, latOff, R, cx, cy) {
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 0.5;
+    /* meridians every 30° */
+    for (var lo = 0; lo < 360; lo += 30) {
+      ctx.beginPath();
+      var first2 = true;
+      for (var la = -90; la <= 90; la += 3) {
+        var p = project(lo, la, lonOff, latOff, R, cx, cy);
+        if (p.z < 0) { first2 = true; continue; }
+        if (first2) { ctx.moveTo(p.x, p.y); first2 = false; }
+        else        { ctx.lineTo(p.x, p.y); }
+      }
+      ctx.stroke();
+    }
+    /* parallels every 30° */
+    for (var la2 = -60; la2 <= 60; la2 += 30) {
+      ctx.beginPath();
+      var first3 = true;
+      for (var lo2 = 0; lo2 <= 360; lo2 += 3) {
+        var p2 = project(lo2, la2, lonOff, latOff, R, cx, cy);
+        if (p2.z < 0) { first3 = true; continue; }
+        if (first3) { ctx.moveTo(p2.x, p2.y); first3 = false; }
+        else         { ctx.lineTo(p2.x, p2.y); }
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* ── Draw a dot at a geographic point ── */
+  function drawDot(lonD, latD, lonOff, latOff, R, cx, cy, color, r) {
+    var p = project(lonD, latD, lonOff, latOff, R, cx, cy);
+    if (p.z < 0.05) return;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  /* ── Main render ── */
+  function render() {
+    var W   = SIZE;
+    var H   = SIZE;
+    var cx  = W / 2;
+    var cy  = H / 2;
+    var R   = W * 0.44;
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* cast shadow */
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx + R * 0.08, cy + R * 0.92, R * 0.88, R * 0.12, 0, 0, Math.PI * 2);
+    ctx.fillStyle = C.shadow;
+    ctx.fill();
+    ctx.restore();
+
+    /* ocean base */
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = C.ocean;
+    ctx.fill();
+    ctx.restore();
+
+    /* clip everything inside sphere */
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    /* grid */
+    drawGrid(lon, lat, R, cx, cy);
+
+    /* landmasses fill */
+    for (var i = 0; i < LANDMASSES.length; i++) {
+      drawPoly(LANDMASSES[i], lon, lat, R, cx, cy, C.land, null);
+    }
+    /* landmasses outline */
+    for (var j = 0; j < LANDMASSES.length; j++) {
+      drawPoly(LANDMASSES[j], lon, lat, R, cx, cy, null, C.line);
+    }
+
+    /* clay accent dot: Shanghai/Beijing area — China market focus */
+    drawDot(121.5, 31.2, lon, lat, R, cx, cy, C.clay, 3.5);
+    /* subtle ring */
+    var dotP = project(121.5, 31.2, lon, lat, R, cx, cy);
+    if (dotP.z > 0.05) {
+      ctx.beginPath();
+      ctx.arc(dotP.x, dotP.y, 6, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(217,119,87,0.30)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    /* edge glow (warm vignette) */
+    var grd = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R);
+    grd.addColorStop(0, "rgba(250,249,245,0)");
+    grd.addColorStop(1, C.glow);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = grd;
+    ctx.fill();
+    ctx.restore();
+
+    /* specular highlight */
+    var hl = ctx.createRadialGradient(
+      cx - R * 0.28, cy - R * 0.28, 0,
+      cx - R * 0.28, cy - R * 0.28, R * 0.5
+    );
+    hl.addColorStop(0, "rgba(250,249,245,0.22)");
+    hl.addColorStop(1, "rgba(250,249,245,0)");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = hl;
+    ctx.fill();
+    ctx.restore();
+
+    /* sphere border */
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  /* ── Animation loop ── */
+  var raf;
+  function tick() {
+    if (!dragging) {
+      if (reduceMotion) {
+        /* no spin — just one draw */
+        render();
+        return;
+      }
+      lon += AUTO_SPEED + velX * 0.4;
+      lat += velY * 0.4;
+      lat = Math.max(-80, Math.min(80, lat));
+      velX *= 0.94;
+      velY *= 0.94;
+    }
+    render();
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ── Drag interaction ── */
+  function onDragStart(x, y) {
+    dragging = true;
+    lastX = x;
+    lastY = y;
+    velX = 0; velY = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  }
+  function onDragMove(x, y) {
+    if (!dragging) return;
+    var dx = x - lastX;
+    var dy = y - lastY;
+    lon += dx * 0.35;
+    lat -= dy * 0.35;
+    lat = Math.max(-80, Math.min(80, lat));
+    velX = dx * 0.35;
+    velY = -dy * 0.35;
+    lastX = x; lastY = y;
+    render();
+  }
+  function onDragEnd() {
+    dragging = false;
+  }
+
+  /* Mouse */
+  cvs.addEventListener("mousedown", function (e) { e.preventDefault(); onDragStart(e.clientX, e.clientY); });
+  window.addEventListener("mousemove", function (e) { onDragMove(e.clientX, e.clientY); });
+  window.addEventListener("mouseup",   function ()  { onDragEnd(); });
+
+  /* Touch */
+  cvs.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    var t = e.touches[0];
+    onDragStart(t.clientX, t.clientY);
+  }, { passive: false });
+  window.addEventListener("touchmove", function (e) {
+    var t = e.touches[0];
+    onDragMove(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener("touchend", function () { onDragEnd(); });
+
+  /* Resize */
+  window.addEventListener("resize", function () {
+    resize();
+    if (!raf) render();
+  });
+
+  /* Start */
+  tick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创建账户 — Creeper & Co</title>
+<meta name="description" content="创建 Creeper & Co 账户，从品牌诊断开始，把想法做成能被看见、被信任、被传播的结果。">
+<link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+<header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
+  <div class="page-wrapper topbar-inner">
+    <a class="brand" href="./index.html" data-od-id="brand-link">Creeper &amp; Co</a>
+    <nav class="nav" aria-label="主导航" data-od-id="main-nav">
+      <a class="nav-item" href="./index.html#method" data-od-id="nav-method">共创机制</a>
+      <a class="nav-item" href="./pricing.html" data-od-id="nav-pricing">方案价格</a>
+      <a class="nav-item" href="./docs.html" data-od-id="nav-docs">文档</a>
+      <a class="nav-item" href="./contact.html" data-od-id="nav-contact">联系</a>
+    </nav>
+    <div class="nav-actions" data-od-id="nav-actions">
+      <a class="nav-item nav-login" href="./login.html" data-od-id="nav-login">登陆</a>
+      <div class="split-cta" aria-label="开始合作" data-od-id="header-split-cta">
+        <a href="./register.html">开始合作</a>
+        <a class="split-trigger" href="./pricing.html" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
+      </div>
+    </div>
+    <button class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false" data-nav-toggle data-od-id="nav-toggle"><span></span></button>
+  </div>
+</header>
+
+<main class="auth" data-od-id="main">
+  <section class="auth-aside" data-od-id="auth-aside">
+    <div class="auth-aside-inner" data-reveal>
+      <span class="kicker">潜伏计划 · Join</span>
+      <h2 class="auth-quote" data-od-id="auth-quote">先诊断，<br>再爆发。</h2>
+      <p data-od-id="auth-aside-text">创建账户后，我们从一次品牌诊断开始：把“感觉不对”拆成定位、表达、渠道和交付问题，再决定轻量冲刺还是系统共创。</p>
+      <div class="auth-points" data-od-id="auth-points">
+        <div class="auth-point"><span class="numeric">01</span><span>免费获取一次品牌诊断模板</span></div>
+        <div class="auth-point"><span class="numeric">02</span><span>保存项目简报与方向共识</span></div>
+        <div class="auth-point"><span class="numeric">03</span><span>随时查看交付进度与资产</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="auth-main" data-od-id="auth-main">
+    <div class="auth-card" data-reveal data-reveal-delay=".06s">
+      <div class="auth-view-header">
+        <span class="kicker">开始共创</span>
+        <h1 class="auth-title" data-od-id="register-title">创建账户</h1>
+        <p class="auth-sub"><span data-od-id="register-sub-copy">已有账户？</span><a href="./login.html">直接登录</a>。</p>
+      </div>
+      <form data-auth-form="register" data-od-id="register-form" novalidate>
+        <div class="field">
+          <label for="username">用户名<span aria-hidden="true"> *</span></label>
+          <input id="username" name="username" required placeholder="用于本站和 Sub2" autocomplete="username" data-od-id="register-username" data-testid="register-username">
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="email">邮箱<span aria-hidden="true"> *</span></label>
+          <input id="email" name="email" type="email" required placeholder="you@company.com" autocomplete="email" data-od-id="register-email" data-testid="register-email">
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field" data-auth-email-verify hidden>
+          <label for="verify_code">邮箱验证码<span aria-hidden="true"> *</span></label>
+          <div class="auth-code-row">
+            <input id="verify_code" name="verify_code" inputmode="numeric" autocomplete="one-time-code" placeholder="输入验证码" disabled data-testid="register-verify-code">
+            <button class="btn tertiary" type="button" data-auth-send-code disabled data-testid="register-send-code">发送验证码</button>
+          </div>
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field" data-auth-invitation hidden>
+          <label for="invitation_code">邀请码<span aria-hidden="true"> *</span></label>
+          <input id="invitation_code" name="invitation_code" autocomplete="off" placeholder="输入 Sub2 邀请码" disabled data-testid="register-invitation-code">
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field" data-auth-promo hidden>
+          <label for="promo_code">优惠码</label>
+          <input id="promo_code" name="promo_code" autocomplete="off" placeholder="选填" disabled data-testid="register-promo-code">
+        </div>
+        <div data-auth-turnstile data-testid="register-turnstile" hidden></div>
+        <div class="field">
+          <label for="password">设置密码<span aria-hidden="true"> *</span></label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" required data-min="6" placeholder="至少 6 位" autocomplete="new-password" data-od-id="register-password" data-testid="register-password">
+            <button type="button" class="pw-toggle" data-pw-toggle="password" aria-label="显示密码">显示</button>
+          </div>
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="confirm">确认密码<span aria-hidden="true"> *</span></label>
+          <input id="confirm" name="confirm" type="password" required data-match="password" placeholder="再次输入密码" autocomplete="new-password" data-od-id="register-confirm" data-testid="register-confirm">
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <label class="checkbox-row" data-od-id="register-terms">
+          <input type="checkbox" name="terms" required data-testid="register-terms">
+          <span data-auth-register-agreement>我已阅读并同意 <a href="./docs.html" style="text-decoration:underline;text-underline-offset:.2em;">服务条款</a> 与隐私说明。</span>
+        </label>
+        <div class="btn-row" style="margin-top:20px;">
+          <button class="btn primary block" type="submit" data-od-id="register-submit" data-testid="register-submit">创建账户</button>
+        </div>
+        <p class="form-status" data-form-status data-od-id="register-status">创建即代表你愿意从一次诚实的品牌诊断开始。</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<style>
+.auth { display: grid; grid-template-columns: minmax(340px, .9fr) minmax(360px, 1.1fr); min-height: calc(100vh - 68px); }
+.auth-aside { background: var(--fg); color: var(--page); display: grid; align-items: center; padding: clamp(32px, 6vw, 72px); }
+.auth-aside-inner { max-width: 440px; margin-left: auto; display: grid; gap: 0; }
+.auth-aside .kicker { color: color-mix(in srgb, var(--page) 62%, transparent); margin-bottom: 16px; }
+.auth-aside-inner p { color: color-mix(in srgb, var(--page) 74%, transparent); line-height: 1.65; margin: 0 0 28px; }
+.auth-quote { font-family: var(--font-display); font-weight: 500; font-size: clamp(40px, 5vw, 64px); line-height: 1.02; margin: 0 0 22px; }
+.auth-points { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--page) 22%, transparent); }
+.auth-point { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, var(--page) 16%, transparent); background: transparent; color: color-mix(in srgb, var(--page) 84%, transparent); font-size: 15px; line-height: 1.45; align-items: start; transition: color .18s ease, background-color .18s ease; }
+.auth-point:hover, .auth-point:focus-within { background: color-mix(in srgb, var(--page) 7%, transparent); color: color-mix(in srgb, var(--page) 94%, transparent); }
+.auth-point .numeric { color: color-mix(in srgb, var(--page) 55%, transparent); font-family: var(--font-mono); font-size: 12px; padding-top: 2px; transition: color .18s ease; }
+.auth-point:hover .numeric, .auth-point:focus-within .numeric { color: color-mix(in srgb, var(--page) 72%, transparent); }
+.auth-main { display: grid; align-items: center; justify-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 4vw, 44px); }
+.auth-card { width: 100%; max-width: 460px; }
+.auth-view-header { display: grid; gap: 6px; margin-bottom: 24px; }
+.auth-view-header .kicker, .auth-view-header .auth-sub { display: block; margin: 0; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 1.55; letter-spacing: 0; min-height: calc(1em * 1.55); text-transform: none; }
+.auth-title { font-family: var(--font-display); font-weight: 500; font-size: clamp(32px, 4vw, 44px); line-height: 1.02; margin: 0; transform: translateY(-1px); }
+.auth-sub { color: var(--muted); margin: 0 0 24px; line-height: 1.55; }
+.auth-sub a { text-decoration: underline; text-underline-offset: .2em; }
+.auth-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.auth-code-row .btn { min-height: 44px; white-space: nowrap; }
+.auth-card [hidden] { display: none !important; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 62px; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 6px 8px; border-radius: 6px; }
+.pw-toggle:hover { color: var(--fg); }
+@media (max-width: 960px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+}
+@media (max-width: 520px) {
+  .auth-code-row { grid-template-columns: 1fr; }
+}
+</style>
+<script src="./js/site.js"></script>
+<script>
+document.querySelectorAll("[data-pw-toggle]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var input = document.getElementById(btn.getAttribute("data-pw-toggle"));
+    if (!input) return;
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "隐藏" : "显示";
+    btn.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+  });
+});
+</script>
+</body>
+</html>

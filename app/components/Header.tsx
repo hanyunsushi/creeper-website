@@ -10,7 +10,7 @@ import { useLoading } from "../context/LoadingContext"
 import FullScreenMenu from "./FullScreenMenu"
 import ScrollTopButton from "./ScrollTopButton"
 
-const logoIconPath = "/site-logo.png?v=9"
+const logoIconPath = "/images/brand/creeper-co-terracotta-logo.png"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
@@ -44,42 +44,52 @@ export default function Header() {
     <>
       {!isEllipticalCarouselPage && (
         <header className="premium-header">
-          <a href="/" className="premium-header-logo" onClick={handleNavClick("/")}>
-            <img
-              src={logoIconPath}
-              alt="creeper & co"
-            />
-            <span>creeper & co</span>
-          </a>
-          <nav className="premium-header-nav" aria-label="Primary">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
-                onClick={handleNavClick(item.href)}
+          <div className="premium-header-inner">
+            <a href="/" className="premium-header-brand" aria-label="Creeper & Co 首页" onClick={handleNavClick("/")}>
+              <img
+                src={logoIconPath}
+                alt=""
+                aria-hidden="true"
+              />
+              <span>Creeper & Co</span>
+            </a>
+            <nav className="premium-header-nav" aria-label="Primary">
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  onClick={handleNavClick(item.href)}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                className="premium-header-menu"
+                aria-label="打开主菜单"
+                aria-expanded={isSideMenuOpen}
+                onClick={handleMenuClick}
               >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              className="premium-header-menu"
-              aria-label="打开主菜单"
-              aria-expanded={isSideMenuOpen}
-              onClick={handleMenuClick}
-            >
-              菜单
-            </button>
-          </nav>
+                <span>菜单</span>
+                <span className="premium-header-caret" aria-hidden="true" />
+              </button>
+            </nav>
+            <div className="premium-header-actions" aria-label="Quick actions">
+              <AnimatedButton onClick={() => setIsSideMenuOpen(false)} />
+              <ScrollTopButton onClick={() => setIsSideMenuOpen(false)} />
+            </div>
+          </div>
         </header>
       )}
 
-      <div className="header-actions">
-        {mounted && isEllipticalCarouselPage && <MuteButton />}
-        <ScrollTopButton onClick={() => setIsSideMenuOpen(false)} />
-        <AnimatedButton onClick={() => setIsSideMenuOpen(false)} />
-      </div>
+      {isEllipticalCarouselPage && (
+        <div className="header-actions header-actions--standalone">
+          {mounted && <MuteButton />}
+          <ScrollTopButton onClick={() => setIsSideMenuOpen(false)} />
+          <AnimatedButton onClick={() => setIsSideMenuOpen(false)} />
+        </div>
+      )}
 
       <FullScreenMenu isOpen={isSideMenuOpen} onClose={() => setIsSideMenuOpen(false)} />
     </>

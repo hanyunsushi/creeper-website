@@ -1,0 +1,281 @@
+{
+  "schema": "open-design.design-manifest.v1",
+  "title": "1aeb1fa4-5fa8-49a7-a440-6fdd578a725d",
+  "entryFile": "index.html",
+  "sourceFiles": {
+    "all": [
+      "assets/about.png",
+      "assets/capabilities.png",
+      "assets/cta.png",
+      "assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+      "assets/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2",
+      "assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+      "assets/fonts/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2",
+      "assets/fonts/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+      "assets/fonts/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2",
+      "assets/hero.png",
+      "assets/image-manifest.json",
+      "assets/imagegen-prompts.md",
+      "assets/lab-1.png",
+      "assets/lab-2.png",
+      "assets/lab-3.png",
+      "assets/lab-4.png",
+      "assets/lab-5.png",
+      "assets/method-1.png",
+      "assets/method-2.png",
+      "assets/method-3.png",
+      "assets/method-4.png",
+      "assets/testimonial.png",
+      "assets/work-1.png",
+      "assets/work-2.png",
+      "contact.html",
+      "critique.json",
+      "css/site.css",
+      "docs.html",
+      "example.html",
+      "globe.html",
+      "index.html",
+      "js/site.js",
+      "login.html",
+      "pricing-v1.html",
+      "pricing.html",
+      "register.html"
+    ],
+    "html": [
+      "contact.html",
+      "docs.html",
+      "example.html",
+      "globe.html",
+      "index.html",
+      "login.html",
+      "pricing-v1.html",
+      "pricing.html",
+      "register.html"
+    ],
+    "css": [
+      "css/site.css"
+    ],
+    "scriptsAndComponents": [
+      "js/site.js"
+    ],
+    "assets": [
+      "assets/about.png",
+      "assets/capabilities.png",
+      "assets/cta.png",
+      "assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+      "assets/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2",
+      "assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+      "assets/fonts/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2",
+      "assets/fonts/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+      "assets/fonts/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2",
+      "assets/hero.png",
+      "assets/image-manifest.json",
+      "assets/imagegen-prompts.md",
+      "assets/lab-1.png",
+      "assets/lab-2.png",
+      "assets/lab-3.png",
+      "assets/lab-4.png",
+      "assets/lab-5.png",
+      "assets/method-1.png",
+      "assets/method-2.png",
+      "assets/method-3.png",
+      "assets/method-4.png",
+      "assets/testimonial.png",
+      "assets/work-1.png",
+      "assets/work-2.png",
+      "critique.json"
+    ]
+  },
+  "screens": [
+    {
+      "file": "contact.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "docs.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "example.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "globe.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "index.html",
+      "role": "launcher-overview",
+      "implementationNote": "Use this as the navigation/overview entry only; implement each linked screen file as its own route/surface."
+    },
+    {
+      "file": "login.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "pricing-v1.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "pricing.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "register.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    }
+  ],
+  "screenFilePolicy": {
+    "mode": "screen-file-first",
+    "entryFileRole": "launcher-overview",
+    "rules": [
+      "Each distinct user-facing screen or surface must be delivered and implemented as its own file/route.",
+      "If a landing page is present or requested, keep it in landing.html and do not merge it into the product app screen.",
+      "When multiple HTML screens exist, index.html is a launcher/overview only; it must not be treated as the combined final UI.",
+      "Keep product app screens, landing pages, platform screens, and OS widget surfaces separate in production code."
+    ]
+  },
+  "appModules": [
+    "Identify domain-specific in-app modules from the exported UI; do not reduce them to generic cards.",
+    "For each major module, implement purpose, default/loading/empty/error/success states, and responsive behavior.",
+    "Keep app modules separate from OS home-screen widgets in the production component model."
+  ],
+  "osWidgets": [
+    "If the export includes home-screen, lock-screen, Live Activity, tablet glance, or Android widget surfaces, implement them as platform quick-access surfaces outside the app UI.",
+    "If none are present, do not invent OS widgets unless the product requirements request them."
+  ],
+  "landingPage": {
+    "detection": "Inspect files and screen names for a marketing/landing page surface. If present, keep it separate from product app screens.",
+    "requiredSections": [
+      "hero",
+      "value props",
+      "product proof/screenshots",
+      "feature proof",
+      "CTA"
+    ]
+  },
+  "tokens": {
+    "source": [
+      "css/site.css"
+    ],
+    "required": [
+      "background",
+      "surface",
+      "foreground",
+      "muted text",
+      "border",
+      "accent",
+      "radius",
+      "shadow",
+      "spacing",
+      "type scale",
+      "motion"
+    ],
+    "note": "Extract/freeze tokens before framework implementation so coding tools do not substitute default theme colors or typography."
+  },
+  "interactions": {
+    "source": [
+      "js/site.js"
+    ],
+    "requiredStates": [
+      "default",
+      "hover",
+      "focus",
+      "active",
+      "disabled",
+      "loading",
+      "empty",
+      "error",
+      "success"
+    ],
+    "requiredBehaviors": [
+      "forms/validation where present",
+      "tabs/filters where present",
+      "dialogs/sheets/drawers where present",
+      "copy/generate/share actions where present",
+      "player or quick controls where present"
+    ],
+    "note": "If the prototype is static, derive missing behavior from visible controls and document it before coding."
+  },
+  "responsiveViewports": [
+    {
+      "name": "mobile-compact",
+      "width": 360,
+      "height": 800,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "mobile-standard",
+      "width": 390,
+      "height": 844,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "mobile-large",
+      "width": 430,
+      "height": 932,
+      "category": "mobile",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "foldable-small-tablet",
+      "width": 600,
+      "height": 960,
+      "category": "foldable-tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "tablet-portrait",
+      "width": 820,
+      "height": 1180,
+      "category": "tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "tablet-landscape",
+      "width": 1024,
+      "height": 768,
+      "category": "tablet",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "laptop",
+      "width": 1366,
+      "height": 768,
+      "category": "desktop",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "category": "desktop",
+      "mustAvoidHorizontalScroll": true
+    },
+    {
+      "name": "wide",
+      "width": 1920,
+      "height": 1080,
+      "category": "wide",
+      "mustAvoidHorizontalScroll": true
+    }
+  ],
+  "implementationChecklist": [
+    "Open entryFile first and map screens, modules, tokens, and interactions.",
+    "Extract tokens before writing framework components.",
+    "Implement app-specific modules with real states instead of generic card grids.",
+    "Preserve or rebuild JS interactions for meaningful UX actions.",
+    "Validate screenshots at desktop/tablet/mobile viewports with no horizontal overflow.",
+    "Keep landing pages, in-app modules, and OS widgets as separate implementation surfaces."
+  ]
+}

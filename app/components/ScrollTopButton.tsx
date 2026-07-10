@@ -21,7 +21,6 @@ export default function ScrollTopButton({ onClick }: ScrollTopButtonProps) {
       onClick={handleClick}
     >
       <ArrowUp aria-hidden="true" strokeWidth={2.2} />
-      <span className="scroll-top-button-ripple" />
     </button>
   )
 }

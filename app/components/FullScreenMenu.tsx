@@ -108,7 +108,7 @@ const FullScreenMenu: React.FC<FullScreenMenuProps> = ({ isOpen, onClose }) => {
     { href: "/", label: "HOME", img: "/images/generated/brand-workbench.jpg" },
     { href: "/team", label: "METHOD", img: "/images/generated/digital-installation.jpg" },
     { href: "/docs", label: "DOCS", img: "/images/generated/interface-layers.jpg" },
-    { href: "/elliptical-carousel", label: "SIGNAL", img: "/images/generated/data-radar.jpg" },
+    { href: "/globe", label: "SIGNAL", img: "/images/generated/data-radar.jpg" },
     { href: "/contact", label: "CONTACT", img: "/images/generated/office-cocreation.jpg" },
   ];
 

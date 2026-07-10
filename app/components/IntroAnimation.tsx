@@ -8,7 +8,7 @@ import {
   staticFile,
 } from "remotion";
 import { defaultHomepageContent, type HomepageContent } from "../lib/homepageContent";
-import GuizangAsciiBackground from "./GuizangAsciiBackground";
+import Grainient from "./Grainient";
 import "./IntroAnimation.css";
 
 interface IntroAnimationProps {
@@ -21,8 +21,10 @@ interface IntroAnimationProps {
 interface IntroVideoPreviewProps {
   homepageContent?: HomepageContent;
   autoPlay?: boolean;
+  forceVisible?: boolean;
   loop?: boolean;
   playbackFps?: number;
+  frameOverride?: number | null;
 }
 
 const INTRO_COPY = "Creeper & Co";
@@ -936,8 +938,10 @@ const CreeperIntroVisual = ({
 export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
   homepageContent = defaultHomepageContent,
   autoPlay = true,
+  forceVisible = false,
   loop = true,
   playbackFps = INTRO_FPS,
+  frameOverride = null,
 }) => {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
@@ -978,6 +982,11 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
     const shell = shellRef.current;
     if (!shell) return;
 
+    if (forceVisible) {
+      setIsPreviewVisible(true);
+      return;
+    }
+
     if (typeof IntersectionObserver === "undefined") {
       setIsPreviewVisible(true);
       return;
@@ -993,10 +1002,10 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
     observer.observe(shell);
 
     return () => observer.disconnect();
-  }, []);
+  }, [forceVisible]);
 
   useEffect(() => {
-    if (!autoPlay || !isPreviewVisible) return;
+    if (frameOverride !== null || !autoPlay || !isPreviewVisible) return;
 
     const frameRate = Math.max(12, Math.min(INTRO_FPS, playbackFps));
     let startTime = performance.now() - (frameRef.current / INTRO_FPS) * 1000;
@@ -1031,7 +1040,12 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
     animationFrameRef.current = window.requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(animationFrameRef.current);
-  }, [autoPlay, isPreviewVisible, loop, playbackFps]);
+  }, [autoPlay, frameOverride, isPreviewVisible, loop, playbackFps]);
+
+  const resolvedFrame =
+    frameOverride === null
+      ? currentFrame
+      : Math.max(0, Math.min(INTRO_DURATION_FRAMES - 1, Math.round(frameOverride)));
 
   return (
     <div className="intro-video-preview" ref={shellRef}>
@@ -1045,7 +1059,7 @@ export const IntroVideoPreview: React.FC<IntroVideoPreviewProps> = ({
           }}
         >
           <CreeperIntroVisual
-            frame={currentFrame}
+            frame={resolvedFrame}
             homepageContent={homepageContent}
           />
         </div>
@@ -1089,7 +1103,16 @@ const VaulkStyleLoader = ({
 
   return (
     <div className="vaulk-loader" aria-hidden="true">
-      <GuizangAsciiBackground className="vaulk-loader-bg" />
+      <Grainient
+        className="vaulk-loader-bg"
+        color1="#c96442"
+        color2="#e9e1d2"
+        color3="#f0b89f"
+        timeSpeed={1}
+        warpFrequency={0.9}
+        warpSpeed={0.9}
+        grainAnimated={false}
+      />
       <div className="vaulk-loader-panel">
         <div className="vaulk-progress-frame">
           <i style={{ clipPath: `inset(0 ${progressClip} 0 0)` }} />

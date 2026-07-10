@@ -1,0 +1,125 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useHomepageContent } from "../lib/homepageContent";
+import { IntroVideoPreview } from "./IntroAnimation";
+
+const AUTO_ROTATE_MS = 10000;
+
+const SHOWCASE_TABS = [
+  {
+    num: "01",
+    label: "文化判断",
+    title: "找到真正该\n被看见的信号",
+    desc: "先把品牌真实相信什么、用户反复看见什么，以及项目最终要落在哪个场景里，收束成一条可判断的主线。",
+  },
+  {
+    num: "02",
+    label: "系统搭建",
+    title: "把交付做成\n可运行界面",
+    desc: "不把技术留到最后补。官网、文档、表单、账号入口和交付节奏一起进入同一套系统。",
+  },
+  {
+    num: "03",
+    label: "上线节奏",
+    title: "让内容、页面与\n发布同步推进",
+    desc: "视频、文案、路径和动作围绕同一个清晰的工作现场，让用户看到的不是一块面板，而是一整套系统。",
+  },
+  {
+    num: "04",
+    label: "持续共创",
+    title: "把复盘结果送回\n下一轮增长",
+    desc: "上线不是终点。把数据、反馈和新的判断送回系统里，让每一轮协作都变成下一轮共创的起点。",
+  },
+] as const;
+
+const OpenDesignVideoShowcase = () => {
+  const homepageContent = useHomepageContent();
+  const [activeTab, setActiveTab] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveTab((current) => (current + 1) % SHOWCASE_TABS.length);
+    }, AUTO_ROTATE_MS);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const renderTitle = (title: string) =>
+    title.split("\n").map((line) => (
+      <span key={line}>{line}</span>
+    ));
+
+  return (
+    <section
+      className="lead-showcase od-video-showcase"
+      aria-label="Creeper & Co 品牌方法视频"
+    >
+      <span id="technology" className="lead-showcase__anchor" aria-hidden="true" />
+      <div className="od-video-showcase__launch-stage">
+        <div className="od-video-showcase__launch-copy">
+          <div
+            className="lead-showcase__panels"
+            aria-live="polite"
+            data-auto-rotate-ms={AUTO_ROTATE_MS}
+          >
+            {SHOWCASE_TABS.map((tab, index) => (
+              <div
+                key={tab.num}
+                className={`lead-showcase__panel${index === activeTab ? " is-active" : ""}`}
+                aria-hidden={index !== activeTab}
+              >
+                <div className="lead-showcase__panel-head">
+                  <span className="lead-showcase__panel-num">{tab.num}</span>
+                  <h2 className="lead-showcase__panel-title">
+                    {renderTitle(tab.title)}
+                  </h2>
+                </div>
+                <p className="lead-showcase__panel-desc">{tab.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <nav className="lead-showcase__tabs-nav" aria-label="文案轮播进度">
+            {SHOWCASE_TABS.map((tab, index) => (
+              <button
+                key={tab.num}
+                className={`lead-showcase__tab${index === activeTab ? " is-active" : ""}`}
+                type="button"
+                data-tab-index={index}
+                aria-selected={index === activeTab}
+                onMouseEnter={() => setActiveTab(index)}
+              >
+                <span className="lead-showcase__tab-bar" aria-hidden="true" />
+                <span className="lead-showcase__tab-num">{tab.num}</span>
+                <span className="lead-showcase__tab-name">{tab.label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div
+          className="od-video-showcase__launch-shell"
+          aria-label="Creeper & Co 视频预览容器"
+        >
+          <div className="od-video-showcase__launch-shell-bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="od-video-showcase__player">
+            <IntroVideoPreview
+              homepageContent={homepageContent}
+              autoPlay
+              forceVisible
+              loop
+              playbackFps={24}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default OpenDesignVideoShowcase;

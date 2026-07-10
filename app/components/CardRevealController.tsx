@@ -10,6 +10,8 @@ const revealSelectors = [
   ".color-semantic-row:not(.head)",
   ".color-output-row:not(.head)",
   ".docs-application-grid article",
+  ".anthropic-signal-card",
+  ".anthropic-proof-item",
   ".atelier-lab-card",
   ".radar-readout",
   ".diagnosis-item",
@@ -20,6 +22,7 @@ const revealSelectors = [
 export default function CardRevealController() {
   useEffect(() => {
     const observed = new WeakSet<HTMLElement>();
+    const observationRoot = document.body;
     let revealObserver: IntersectionObserver | undefined;
 
     const registerTargets = () => {
@@ -58,7 +61,9 @@ export default function CardRevealController() {
     registerTargets();
 
     const mutationObserver = new MutationObserver(registerTargets);
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    if (observationRoot) {
+      mutationObserver.observe(observationRoot, { childList: true, subtree: true });
+    }
 
     return () => {
       revealObserver?.disconnect();

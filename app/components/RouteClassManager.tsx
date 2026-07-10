@@ -6,8 +6,6 @@ import { usePathname } from "next/navigation";
 const managedClasses = [
   "home-route",
   "docs-route",
-  "admin-route",
-  "cinema-route",
   "standard-route",
 ];
 
@@ -21,14 +19,10 @@ export default function RouteClassManager() {
 
     const isHome = pathname === "/";
     const isDocs = pathname === "/docs";
-    const isAdmin = pathname === "/admin";
-    const isCinema = pathname === "/elliptical-carousel";
     const nextClasses = [
       isHome && "home-route",
       isDocs && "docs-route",
-      isAdmin && "admin-route",
-      isCinema && "cinema-route",
-      !isAdmin && !isCinema && "standard-route",
+      "standard-route",
     ].filter(Boolean) as string[];
 
     body.classList.add(...nextClasses);

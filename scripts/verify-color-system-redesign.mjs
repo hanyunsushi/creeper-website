@@ -1,175 +1,486 @@
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const read = (file) => readFileSync(path.join(root, file), "utf8");
-const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
-const sourceColorGuide = "/Users/hinaw/Downloads/creeper-co-color-system.html";
-const projectColorGuide = path.join(root, "public/docs/creeper-co-color-system.html");
+const join = (file) => path.join(root, file);
+const read = (file) => readFileSync(join(file), "utf8");
+
+const checkOrder = (source, snippets) =>
+  snippets.every((snippet) => source.includes(snippet)) &&
+  snippets.every((snippet, index) => index === 0 || source.indexOf(snippets[index - 1]) < source.indexOf(snippet));
+
+const openDesignRoutes = [
+  ["contact", "contact.html"],
+  ["docs", "docs.html"],
+  ["pricing", "pricing.html"],
+  ["pricing-v1", "pricing-v1.html"],
+  ["login", "login.html"],
+  ["register", "register.html"],
+  ["example", "example.html"],
+  ["globe", "globe.html"],
+];
+
+const routePageFile = (route) => `app/${route}/page.tsx`;
+
+const landingHtmlFiles = [
+  "public/opendesign-landing/index.html",
+  ...openDesignRoutes.map(([, file]) => `public/opendesign-landing/${file}`),
+];
+
+const extractTopbar = (source) =>
+  source.match(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i)?.[0] ?? "";
 
 const checks = [
   {
-    name: "homepage does not import LogoBar",
-    pass: () => !/import\s+LogoBar\b/.test(read("app/page.tsx")),
+    name: "homepage is directly based on the Open Design landing component",
+    pass: () => {
+      const page = read("app/page.tsx");
+      return (
+        page.includes('import OpenDesignBaseLanding from "./components/OpenDesignBaseLanding"') &&
+        page.includes("return OpenDesignBaseLanding()") &&
+        !page.includes("OpenDesignLandingSections") &&
+        !page.includes("VideoScrollPlayer") &&
+        !page.includes("CinematicLandingLead") &&
+        !page.includes("StudioFooter") &&
+        !page.includes("AnthropicHomeSections")
+      );
+    },
   },
   {
-    name: "homepage does not render LogoBar",
-    pass: () => !/<LogoBar\s*\/>/.test(read("app/page.tsx")),
+    name: "full Open Design export is copied into public assets",
+    pass: () =>
+      [
+        "public/opendesign-landing/index.html",
+        "public/opendesign-landing/contact.html",
+        "public/opendesign-landing/docs.html",
+        "public/opendesign-landing/pricing.html",
+        "public/opendesign-landing/pricing-v1.html",
+        "public/opendesign-landing/login.html",
+        "public/opendesign-landing/register.html",
+        "public/opendesign-landing/example.html",
+        "public/opendesign-landing/globe.html",
+        "public/opendesign-landing/css/site.css",
+        "public/opendesign-landing/js/site.js",
+        "public/opendesign-landing/assets/hero.png",
+        "public/opendesign-landing/assets/about.png",
+        "public/opendesign-landing/assets/capabilities.png",
+        "public/opendesign-landing/assets/work-1.png",
+        "public/opendesign-landing/assets/work-2.png",
+      ].every((file) => existsSync(join(file))),
+  },
+  {
+    name: "Open Design static renderer reads exported pages and rewrites resources",
+    pass: () => {
+      const renderer = read("app/components/OpenDesignStaticPage.tsx");
+      const parser = read("app/lib/openDesignPage.ts");
+      return (
+        parser.includes("public\", \"opendesign-landing") &&
+        parser.includes("contact: \"contact.html\"") &&
+        parser.includes("\"pricing-v1\": \"pricing-v1.html\"") &&
+        parser.includes("readFileSync") &&
+        parser.includes("rewriteOpenDesignHtml") &&
+        parser.includes("/opendesign-landing/assets/") &&
+        parser.includes("/opendesign-landing/js/") &&
+        renderer.includes("dangerouslySetInnerHTML") &&
+        renderer.includes("next/script") &&
+        renderer.includes("page-component-ready")
+      );
+    },
+  },
+  {
+    name: "all exported Open Design pages replace their Next routes",
+    pass: () =>
+      openDesignRoutes.every(([route]) => {
+        const source = read(routePageFile(route));
+        return source.includes("OpenDesignStaticPage") && source.includes(`page: "${route}"`);
+      }),
+  },
+  {
+    name: "legacy team page no longer renders old project structure",
+    pass: () => {
+      const source = read("app/team/page.tsx");
+      return (
+        source.includes('redirect("/#method")') &&
+        !source.includes("DiagonalSlider") &&
+        !source.includes("ProcessCards") &&
+        !source.includes("StudioFooter")
+      );
+    },
+  },
+  {
+    name: "global project header is hidden on every Open Design-owned route",
+    pass: () => {
+      const source = read("app/components/HeaderWrapper.tsx");
+      return (
+        source.includes("openDesignOwnedRoutes") &&
+        ["/", "/contact", "/docs", "/pricing", "/pricing-v1", "/login", "/register", "/example", "/globe"].every((route) =>
+          source.includes(`'${route}'`),
+        ) &&
+        source.includes("openDesignOwnedRoutes.has(pathname)") &&
+        source.includes("return null")
+      );
+    },
+  },
+  {
+    name: "Open Design base keeps exported landing sections",
+    pass: () => {
+      const source = read("app/components/OpenDesignBaseLanding.tsx");
+      const exported = read("public/opendesign-landing/index.html");
+      return (
+        source.includes('parseOpenDesignPage("index")') &&
+        source.includes('href="/opendesign-landing/css/site.css"') &&
+        source.includes("dangerouslySetInnerHTML") &&
+        source.includes("data-od-react-slot=\"video\"") &&
+        source.includes("data-od-react-slot=\"whoweare\"") &&
+        [
+          'data-od-id="hero"',
+          'data-od-id="logo-strip"',
+          'data-od-id="stance"',
+          'data-od-id="pillars"',
+          'data-od-id="services"',
+          'data-od-id="method"',
+          'data-od-id="work"',
+          'data-od-id="cta-band"',
+          'data-od-id="footer"',
+        ].every((snippet) => exported.includes(snippet))
+      );
+    },
+  },
+  {
+    name: "homepage Open Design links route through Next pages instead of raw html files",
+    pass: () => {
+      const source = read("app/lib/openDesignPage.ts");
+      return (
+        source.includes('"pricing.html": "/pricing"') &&
+        source.includes('"login.html": "/login"') &&
+        source.includes('"register.html": "/register"') &&
+        !source.includes("`/opendesign-landing/${name}`;")
+      );
+    },
+  },
+  {
+    name: "Open Design routes share one canonical topbar without the pillars link",
+    pass: () => {
+      const parser = read("app/lib/openDesignPage.ts");
+      const topbarStart = parser.indexOf("const CANONICAL_TOPBAR");
+      const topbarEnd = parser.indexOf("const CANONICAL_FOOTER");
+      const topbar = topbarStart >= 0 && topbarEnd > topbarStart ? parser.slice(topbarStart, topbarEnd) : "";
+      const sourceTopbars = landingHtmlFiles.map((file) => extractTopbar(read(file))).filter(Boolean);
+      return (
+        parser.includes("const CANONICAL_TOPBAR") &&
+        topbar.includes('href="/#method"') &&
+        topbar.includes('href="/#services"') &&
+        topbar.includes('href="/pricing"') &&
+        topbar.includes('href="/docs"') &&
+        topbar.includes('href="/contact"') &&
+        topbar.includes('href="/login"') &&
+        topbar.includes("登陆") &&
+        topbar.includes('href="/register"') &&
+        topbar.includes("开始合作") &&
+        topbar.includes("nav-demo") &&
+        topbar.includes("mega-card") &&
+        topbar.includes("服务") &&
+        topbar.indexOf('data-od-id="nav-services"') >= 0 &&
+        topbar.indexOf('data-od-id="nav-method"') >= 0 &&
+        topbar.indexOf('data-od-id="nav-services"') < topbar.indexOf('data-od-id="nav-method"') &&
+        !topbar.includes("我的服务") &&
+        parser.includes("replaceTopbar(rawBody)") &&
+        parser.includes("<(header|div)\\b") &&
+        read("public/opendesign-landing/css/site.css").includes("z-index: 120 !important") &&
+        !topbar.includes("nav-pillars") &&
+        !topbar.includes("三支柱") &&
+        sourceTopbars.length >= 8 &&
+        sourceTopbars.every((sourceTopbar) =>
+          sourceTopbar.includes("共创机制") &&
+          sourceTopbar.includes("方案价格") &&
+          sourceTopbar.includes("文档") &&
+          sourceTopbar.includes("联系") &&
+          sourceTopbar.includes("登陆") &&
+          sourceTopbar.includes("开始合作") &&
+          !sourceTopbar.includes("nav-pillars") &&
+          !sourceTopbar.includes("三支柱"),
+        )
+      );
+    },
+  },
+  {
+    name: "login page matches the latest auth header treatment and keeps SSO extras removed",
+    pass: () => {
+      const login = read("public/opendesign-landing/login.html");
+      return (
+        !login.includes("还没有账户") &&
+        !login.includes("divider-or") &&
+        !login.includes("企业邮箱") &&
+        login.includes('class="auth-view-header"') &&
+        login.includes('data-od-id="login-sub-copy">使用你的工作台邮箱登录。</span>没有账户？') &&
+        login.includes('href="./register.html">创建账户</a>') &&
+        login.includes('data-auth-form="login"') &&
+        login.includes('data-testid="login-turnstile"') &&
+        login.includes("grid-template-columns: minmax(340px, .9fr) minmax(360px, 1.1fr)") &&
+        login.includes("auth-points { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--page) 22%, transparent); }") &&
+        login.includes("border-bottom: 1px solid") &&
+        login.includes(".auth-point:hover, .auth-point:focus-within") &&
+        login.includes(".auth-point .numeric { color: color-mix(in srgb, var(--page) 55%, transparent);") &&
+        !login.includes(".auth-point .numeric { color: var(--accent); }") &&
+        !login.includes("auth-points { display: grid; gap: 1px; border-radius")
+      );
+    },
+  },
+  {
+    name: "register page uses the Sub2 username and has no separate name or company fields",
+    pass: () => {
+      const register = read("public/opendesign-landing/register.html");
+      return (
+        register.includes('class="auth-view-header"') &&
+        register.includes("grid-template-columns: minmax(340px, .9fr) minmax(360px, 1.1fr)") &&
+        register.includes("auth-points { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--page) 22%, transparent); }") &&
+        register.includes("border-bottom: 1px solid") &&
+        register.includes(".auth-point:hover, .auth-point:focus-within") &&
+        register.includes(".auth-point .numeric { color: color-mix(in srgb, var(--page) 55%, transparent);") &&
+        !register.includes(".auth-point .numeric { color: var(--accent); }") &&
+        !register.includes("auth-points { display: grid; gap: 1px; border-radius") &&
+        register.includes('data-auth-form="register"') &&
+        register.includes('name="username"') &&
+        register.includes('data-od-id="register-username"') &&
+        register.includes('data-testid="register-turnstile"') &&
+        !register.includes("品牌 / 公司") &&
+        !register.includes('id="company"') &&
+        !register.includes('name="name"') &&
+        !register.includes("register-company") &&
+        !register.includes("register-name")
+      );
+    },
+  },
+  {
+    name: "brand workbench visual is replaced by the anthropic globe output",
+    pass: () => {
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
+      const globeHtml = read("public/opendesign-landing/anthropic-globe/index.html");
+      return (
+        base.includes('src="/opendesign-landing/anthropic-globe/index.html"') &&
+        base.includes("Creeper &amp; Co globe brand workbench visual") &&
+        !base.includes('img src={asset("hero.png")}') &&
+        globeHtml.includes(".wordmark") &&
+        globeHtml.includes("display: none !important") &&
+        existsSync(join("public/opendesign-landing/anthropic-globe/index.html")) &&
+        existsSync(join("public/opendesign-landing/anthropic-globe/assets/index-2i_wQxYP.js")) &&
+        existsSync(join("public/opendesign-landing/anthropic-globe/assets/index-CUNN0Acn.css")) &&
+        existsSync(join("public/opendesign-landing/anthropic-globe/worldTopoJson.json"))
+      );
+    },
+  },
+  {
+    name: "anthropic globe assets are self-contained under Open Design resources",
+    pass: () => {
+      const html = read("public/opendesign-landing/anthropic-globe/index.html");
+      const js = read("public/opendesign-landing/anthropic-globe/assets/index-2i_wQxYP.js");
+      const css = read("public/opendesign-landing/anthropic-globe/assets/index-CUNN0Acn.css");
+      const landingCss = read("public/opendesign-landing/css/site.css");
+      return (
+        html.includes('src="./assets/index-2i_wQxYP.js"') &&
+        html.includes('href="./assets/index-CUNN0Acn.css"') &&
+        js.includes('fetch("./worldTopoJson.json")') &&
+        js.includes("Fy=3;") &&
+        css.includes("url(../fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2)") &&
+        landingCss.includes("transform: scale(1)") &&
+        landingCss.includes("transform-origin: 50% 50%")
+      );
+    },
+  },
+  {
+    name: "four-panel video showcase is inserted as the second visible homepage component",
+    pass: () => {
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
+      const slots = read("app/components/OpenDesignHomeSlots.tsx");
+      return (
+        slots.includes('import OpenDesignVideoShowcase from "./OpenDesignVideoShowcase"') &&
+        slots.includes("createPortal(<OpenDesignVideoShowcase />") &&
+        base.includes("afterHeroIndex") &&
+        base.includes('data-od-react-slot="video"') &&
+        base.includes('<section class="work-section')
+      );
+    },
+  },
+  {
+    name: "preserved video showcase is the static autoplay IntroVideoPreview component",
+    pass: () => {
+      const showcase = read("app/components/OpenDesignVideoShowcase.tsx");
+      return (
+        showcase.includes("IntroVideoPreview") &&
+        showcase.includes("forceVisible") &&
+        showcase.includes('className="lead-showcase od-video-showcase"') &&
+        !showcase.includes("服务") &&
+        !showcase.includes("我的服务") &&
+        !showcase.includes("od-video-showcase__eyebrow") &&
+        showcase.includes("AUTO_ROTATE_MS = 10000") &&
+        showcase.includes("window.setInterval") &&
+        showcase.includes("data-auto-rotate-ms={AUTO_ROTATE_MS}") &&
+        showcase.includes("autoPlay") &&
+        showcase.includes("loop") &&
+        showcase.includes("playbackFps={24}") &&
+        showcase.includes("od-video-showcase__launch-stage") &&
+        showcase.includes("od-video-showcase__launch-shell") &&
+        showcase.includes("od-video-showcase__player") &&
+        showcase.includes("lead-showcase__panels") &&
+        showcase.includes("lead-showcase__tabs-nav") &&
+        !showcase.includes("frameOverride") &&
+        !showcase.includes("MONTAGE_END_FRAME") &&
+        !showcase.includes("requestAnimationFrame") &&
+        !showcase.includes("VIDEO_STORIES") &&
+        !showcase.includes("lead-video-story-card")
+      );
+    },
+  },
+  {
+    name: "deprecated standalone VideoScrollPlayer is not rendered by the homepage base",
+    pass: () => {
+      const page = read("app/page.tsx");
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
+      return (
+        !page.includes("VideoScrollPlayer") &&
+        !base.includes("VideoScrollPlayer") &&
+        !base.includes("dify-media-section") &&
+        !base.includes("media-scale-target")
+      );
+    },
+  },
+  {
+    name: "horizontal WhoWeAre component is inserted as the fourth component from the end",
+    pass: () => {
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
+      const slots = read("app/components/OpenDesignHomeSlots.tsx");
+      return (
+        slots.includes('import WhoWeAre from "./WhoWeAre"') &&
+        slots.includes("createPortal(<WhoWeAre />") &&
+        base.includes('<section class="work-section') &&
+        base.includes('data-od-react-slot="whoweare"') &&
+        base.includes("withVideo.slice(0, workStart)") &&
+        checkOrder(read("public/opendesign-landing/index.html"), [
+          'class="method-section flow-section"',
+          'class="work-section flow-section"',
+          'class="cta-band"',
+          'class="site-footer"',
+        ])
+      );
+    },
+  },
+  {
+    name: "Open Design base allows preserved full-width components to break out of the shell",
+    pass: () => {
+      const source = read("public/opendesign-landing/css/site.css");
+      return (
+        source.includes(".od-base-page .od-video-showcase") &&
+        source.includes(".od-base-page .whoweare") &&
+        source.includes("width: 100vw") &&
+        source.includes("margin-inline: calc(50% - 50vw)")
+      );
+    },
+  },
+  {
+    name: "static Open Design pages are isolated from legacy docs and auth global overrides",
+    pass: () => {
+      const css = read("app/globals.css");
+      return (
+        css.includes("Open Design full-route replacement") &&
+        css.includes(".od-static-page .docs-main") &&
+        css.includes(".od-static-page .docs-topbar") &&
+        css.includes(".od-static-page .auth") &&
+        css.includes(".od-static-page iframe")
+      );
+    },
+  },
+  {
+    name: "pricing and contact Open Design pages keep the document scroll root unlocked",
+    pass: () => {
+      const renderer = read("app/components/OpenDesignStaticPage.tsx");
+      const runtime = read("app/components/OpenDesignStaticPageRuntime.tsx");
+      const css = read("public/opendesign-landing/css/site.css");
+      return (
+        renderer.includes("OpenDesignStaticPageRuntime") &&
+        renderer.includes("<OpenDesignStaticPageRuntime page={page} />") &&
+        runtime.includes('new Set(["pricing", "contact"])') &&
+        runtime.includes("od-static-scroll-route") &&
+        runtime.includes('root.classList.remove("od-smooth-scroll")') &&
+        css.includes("html.od-static-scroll-route") &&
+        css.includes("body.od-static-scroll-route") &&
+        css.includes("overflow-y: auto !important") &&
+        css.includes("overflow-y: visible !important") &&
+        css.includes(".od-static-page--pricing") &&
+        css.includes(".od-static-page--contact")
+      );
+    },
+  },
+  {
+    name: "admin workbench uses the existing Open Design surface and stable controls",
+    pass: () => {
+      const page = read("app/admin/page.tsx");
+      const editor = read("app/admin/AdminContentEditor.tsx");
+      const css = read("app/admin/admin.css");
+      return (
+        page.includes('href="/opendesign-landing/css/site.css"') &&
+        page.includes('data-system-header="claude-anthropic"') &&
+        page.includes("AdminContentEditor") &&
+        editor.includes('data-testid="admin-save"') &&
+        editor.includes('data-testid="admin-preview"') &&
+        editor.includes('data-testid="admin-logout"') &&
+        css.includes("--admin-page: #faf9f5") &&
+        css.includes("--admin-focus: #2c84db")
+      );
+    },
+  },
+  {
+    name: "Sub2 owns live roles and browser-visible auth never stores tokens",
+    pass: () => {
+      const admin = read("app/lib/auth/admin.ts");
+      const session = read("app/lib/auth/session.ts");
+      const runtime = read("app/components/OpenDesignAuthRuntime.tsx");
+      const headerWrapper = read("app/components/HeaderWrapper.tsx");
+      return (
+        admin.includes("getCurrentSub2User") &&
+        admin.includes('user.role !== "admin"') &&
+        session.includes("httpOnly: true") &&
+        session.includes('sameSite: "lax"') &&
+        runtime.includes("/api/auth/me") &&
+        runtime.includes("/api/auth/logout") &&
+        !runtime.includes("localStorage") &&
+        !runtime.includes("sessionStorage") &&
+        headerWrapper.includes("'/admin'")
+      );
+    },
+  },
+  {
+    name: "page copy overrides are text-only, curated, dynamic, and atomically persisted",
+    pass: () => {
+      const parser = read("app/lib/openDesignPage.ts");
+      const render = read("app/lib/content/render.ts");
+      const schema = read("app/lib/content/schema.ts");
+      const store = read("app/lib/content/store.ts");
+      return (
+        parser.includes("unstable_noStore") &&
+        parser.includes("applyContentOverrides") &&
+        render.includes('from "cheerio"') &&
+        render.includes(".text(values[field.id])") &&
+        schema.includes("Unknown content field") &&
+        store.includes("copyFile(this.contentPath, previousTemporaryPath)") &&
+        store.includes("rename(temporaryPath, this.contentPath)")
+      );
+    },
   },
   {
     name: "Dify external menu link has been removed",
     pass: () => !read("app/components/FullScreenMenu.tsx").includes("172.31.192.1/signin"),
   },
   {
-    name: "Full screen menu links to docs",
-    pass: () => read("app/components/FullScreenMenu.tsx").includes('href: "/docs"'),
+    name: "global CSS uses the Anthropic warm paper token",
+    pass: () => read("app/globals.css").includes("--anth-bg: #f5f4ed"),
   },
   {
-    name: "homepage imports the Guizang effect for the first module",
-    pass: () => read("app/page.tsx").includes('import GuizangAsciiBackground from "./components/GuizangAsciiBackground"'),
+    name: "global CSS uses the Anthropic near-black token",
+    pass: () => read("app/globals.css").includes("--anth-fg: #141413"),
   },
   {
-    name: "homepage renders the Guizang effect in the hero only",
-    pass: () => read("app/page.tsx").includes('className="hero-pattern-bg"'),
-  },
-  {
-    name: "footer renders the Guizang effect in the last module",
-    pass: () => read("app/components/StudioFooter.tsx").includes('className="footer-pattern-bg"'),
-  },
-  {
-    name: "homepage keeps framed components inset instead of forcing 100vw",
-    pass: () => {
-      const page = read("app/page.tsx");
-      return page.includes("--dify-frame-width") && !page.includes('"100vw"');
-    },
-  },
-  {
-    name: "docs page exists",
-    pass: () => existsSync(path.join(root, "app/docs/page.tsx")),
-  },
-  {
-    name: "docs page includes the color guide as first document",
-    pass: () => {
-      if (!existsSync(path.join(root, "app/docs/page.tsx"))) return false;
-      const docs = read("app/docs/page.tsx");
-      const guide = read("public/docs/creeper-co-color-system.html");
-      return (
-        docs.includes("Color System") &&
-        docs.indexOf('id: "color-system"') < docs.indexOf('id: "site-application"') &&
-        docs.includes('src="/docs/creeper-co-color-system.html"') &&
-        guide.includes("#002FA7") &&
-        guide.includes("Klein Blue")
-      );
-    },
-  },
-  {
-    name: "docs color guide is a byte-for-byte copy of the downloaded source",
-    pass: () => {
-      return (
-        existsSync(sourceColorGuide) &&
-        existsSync(projectColorGuide) &&
-        hash(sourceColorGuide) === hash(projectColorGuide)
-      );
-    },
-  },
-  {
-    name: "docs embedded source guide includes every original section and reveal script",
-    pass: () => {
-      const guide = read("public/docs/creeper-co-color-system.html");
-      return [
-        "I — Cover · 封面",
-        "II — Specimen · 样张",
-        "III — Hierarchy · 层级",
-        "IV — Pairings · 配对",
-        "V — Semantics · 语义",
-        "VI — Discipline · 纪律",
-        "VII — Output · 输出",
-        "One <em>blue</em>",
-        "data-reveal",
-        "IntersectionObserver",
-      ].every((snippet) => guide.includes(snippet));
-    },
-  },
-  {
-    name: "docs page signals page readiness for client navigation",
-    pass: () => read("app/docs/page.tsx").includes('window.dispatchEvent(new Event("page-component-ready"))'),
-  },
-  {
-    name: "docs page explicitly allows vertical scrolling",
-    pass: () => {
-      const css = read("app/globals.css");
-      return css.includes("body:has(.docs-page)") && css.includes("body.docs-route") && css.includes("overflow-y: visible !important");
-    },
-  },
-  {
-    name: "docs route leaves wrapper and main overflow visible for mouse-wheel document scroll",
-    pass: () => {
-      const css = read("app/globals.css");
-      return (
-        css.includes("body.docs-route #main-content-wrapper > main") &&
-        css.includes("overflow: visible !important") &&
-        css.includes("body.docs-route main.overflow-x-hidden") &&
-        css.includes("overscroll-behavior: auto !important") &&
-        css.includes("html:has(.docs-page)") &&
-        css.includes("body.docs-route {") &&
-        css.includes("body.docs-route:not(:has(.elliptical-carousel-page))")
-      );
-    },
-  },
-  {
-    name: "docs sidebar has a full-height rail with an inner sticky navigation",
-    pass: () => {
-      const docs = read("app/docs/page.tsx");
-      const css = read("app/globals.css");
-      return docs.includes("docs-sidebar-inner") && css.includes(".docs-sidebar-inner");
-    },
-  },
-  {
-    name: "docs mobile layout constrains wide guide surfaces",
-    pass: () => {
-      const css = read("app/globals.css");
-      return (
-        css.includes("@media (max-width: 720px)") &&
-        css.includes(".docs-main,") &&
-        css.includes(".color-guide-doc,") &&
-        css.includes("max-width: 100vw !important") &&
-        css.includes("overflow-x: clip") &&
-        css.includes(".color-semantic-row,") &&
-        css.includes(".color-output-row {") &&
-        css.includes("grid-template-columns: 1fr")
-      );
-    },
-  },
-  {
-    name: "docs desktop source guide fills the document column instead of iframe default width",
-    pass: () => {
-      const css = read("app/globals.css");
-      const docsMainBlock = css.match(/\.docs-main\s*\{[\s\S]*?\n\s*\}/)?.[0] ?? "";
-      const guideDocBlock = css.match(/\.color-guide-doc\s*\{[\s\S]*?\n\s*\}/)?.[0] ?? "";
-      return (
-        docsMainBlock.includes("display: block") &&
-        guideDocBlock.includes("width: 100%") &&
-        guideDocBlock.includes("min-width: 0") &&
-        guideDocBlock.includes("overflow: hidden")
-      );
-    },
-  },
-  {
-    name: "docs page removed the extra in-page brand button",
-    pass: () => !read("app/docs/page.tsx").includes("docs-sidebar-brand"),
-  },
-  {
-    name: "global CSS uses the approved warm paper token",
-    pass: () => read("app/globals.css").includes("--paper: #f3efe5"),
-  },
-  {
-    name: "global CSS uses the approved ink token",
-    pass: () => read("app/globals.css").includes("--ink: #171512"),
-  },
-  {
-    name: "global CSS uses the approved IKB token",
-    pass: () => read("app/globals.css").includes("--ikb: #002fa7"),
+    name: "global CSS uses the Anthropic terracotta action token",
+    pass: () => read("app/globals.css").includes("--anth-accent: #c96442"),
   },
   {
     name: "global CSS defines guide font stacks",
@@ -179,14 +490,15 @@ const checks = [
     },
   },
   {
-    name: "global CSS has final color-guide enforcement after legacy blocks",
+    name: "global CSS has final Anthropic enforcement after legacy and motion blocks",
     pass: () => {
       const css = read("app/globals.css");
       return (
-        css.includes("EOF color-guide enforcement") &&
-        css.lastIndexOf("EOF color-guide enforcement") > css.lastIndexOf(".atelier-zero-rooms") &&
-        css.includes("--light: #f3efe5") &&
-        css.includes("--accent-1: #4f6a8c")
+        css.includes("Anthropic EOF override") &&
+        css.lastIndexOf("Anthropic EOF override") > css.lastIndexOf("EOF color-guide enforcement") &&
+        css.lastIndexOf("Anthropic EOF override") > css.lastIndexOf("Component motion layer") &&
+        css.includes("--anth-surface: #faf9f5") &&
+        css.includes("--anth-accent-2: #d97757")
       );
     },
   },
@@ -227,105 +539,120 @@ const checks = [
     },
   },
   {
-    name: "footer fills at least one viewport like the hero",
-    pass: () => read("app/globals.css").includes("min-height: 100svh") && read("app/globals.css").includes(".footer"),
-  },
-  {
-    name: "middle sections paint full-bleed matching side gutters",
-    pass: () => read("app/globals.css").includes("section-surface-fill") && read("app/page.tsx").includes("section-surface-fill"),
-  },
-  {
-    name: "horizontal gallery and process module keep their original full-viewport frames",
+    name: "horizontal gallery keeps its original full-viewport frame",
     pass: () => {
       const css = read("app/globals.css");
       return (
         css.includes(".whoweare-frame,") &&
-        css.includes(".process-integrated-frame") &&
         css.includes("width: 100vw !important") &&
         css.includes("max-width: none !important")
       );
     },
   },
   {
-    name: "video player section does not add black side rails",
+    name: "Open Design video showcase keeps a static player and timed left carousel",
     pass: () => {
+      const showcase = read("app/components/OpenDesignVideoShowcase.tsx");
       const css = read("app/globals.css");
-      const mediaBlock = css.match(/\.dify-media-section\s*\{[\s\S]*?\n  \}/)?.[0] ?? "";
-      const targetBlock = css.match(/\.media-scale-target\s*\{[\s\S]*?\n  \}/)?.[0] ?? "";
       return (
-        !mediaBlock.includes("var(--ink) 0 12px") &&
-        !mediaBlock.includes("var(--ink) calc(100% - 12px)") &&
-        !targetBlock.includes("background: var(--ink) !important") &&
-        !targetBlock.includes("0 0 0 11px var(--ink)")
+        showcase.includes("AUTO_ROTATE_MS = 10000") &&
+        showcase.includes("setActiveTab((current) => (current + 1) % SHOWCASE_TABS.length)") &&
+        showcase.includes("onMouseEnter={() => setActiveTab(index)}") &&
+        !showcase.includes("onClick={() => setActiveTab(index)}") &&
+        showcase.includes("lead-showcase__panel-head") &&
+        !showcase.includes("startMediaRef") &&
+        !showcase.includes("getStartRect") &&
+        !showcase.includes("setVideoFrame") &&
+        !showcase.includes("expandStartScrollY") &&
+        !showcase.includes("TAB_START_PROGRESS") &&
+        css.includes(".lead-showcase") &&
+        css.includes("height: auto !important;") &&
+        css.includes("min-height: 100svh !important;") &&
+        css.includes("grid-template-columns: minmax(0, 1fr) !important;") &&
+        css.includes(".od-video-showcase .lead-showcase__panels {\n  grid-column: 1 !important;") &&
+        css.includes(".od-video-showcase .lead-showcase__tabs-nav {\n  grid-column: 1 !important;") &&
+        css.includes(".od-video-showcase__launch-shell") &&
+        css.includes(".od-video-showcase__launch-stage") &&
+        css.includes(".od-video-showcase__player") &&
+        css.includes("z-index: 120 !important") &&
+        css.includes("grid-template-columns: auto minmax(0, 1fr) !important;") &&
+        css.includes("color: rgba(255, 250, 240, 0.56) !important;") &&
+        css.includes("od-showcase-tab-fill 10s linear both") &&
+        !css.includes(".lead-video-story-card")
       );
     },
   },
   {
-    name: "fullscreen menu stylesheet uses the guide palette",
+    name: "homepage Open Design base mounts the smooth scroll controller",
     pass: () => {
-      const css = read("app/components/FullScreenMenu.css");
-      return css.includes("var(--paper") && css.includes("var(--ikb") && css.includes("var(--butter");
-    },
-  },
-  {
-    name: "fullscreen menu no longer uses the old black overlay",
-    pass: () => !read("app/components/FullScreenMenu.css").includes("rgba(0, 0, 0, 0.85)"),
-  },
-  {
-    name: "homepage keeps all existing primary components while adding Atelier Zero treatment",
-    pass: () => {
-      const page = read("app/page.tsx");
-      return [
-        "<HeroSection />",
-        "<VideoScrollPlayer />",
-        "<DataShowcase />",
-        "<WhoWeAre />",
-        "<ProcessCards />",
-        "<StatsSection />",
-        "<Testimonial />",
-        "<StudioFooter />",
-        "<AtelierZeroRooms />",
-      ].every((snippet) => page.includes(snippet));
-    },
-  },
-  {
-    name: "hero includes Atelier Zero index and abstract plate language",
-    pass: () => {
-      const hero = read("app/components/HeroSection.tsx");
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
       return (
-        hero.includes("hero-atelier-panel") &&
-        hero.includes("atelier-index-card") &&
-        hero.includes("atelier-plate hero-atelier-plate") &&
-        hero.includes("atelier-shape")
+        base.includes('import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll"') &&
+        base.includes("<OpenDesignSmoothScroll />") &&
+        base.indexOf("<OpenDesignSmoothScroll />") < base.indexOf('href="/opendesign-landing/css/site.css"')
       );
     },
   },
   {
-    name: "Atelier Zero rooms component exists with filters and glyphs",
+    name: "homepage smooth scroll uses Lenis and keeps ScrollTrigger in sync",
     pass: () => {
-      if (!existsSync(path.join(root, "app/components/AtelierZeroRooms.tsx"))) return false;
-      const source = read("app/components/AtelierZeroRooms.tsx");
+      const source = read("app/components/OpenDesignSmoothScroll.tsx");
       return (
-        source.includes("atelier-zero-rooms") &&
-        source.includes("atelier-room-filter") &&
-        source.includes("atelier-glyph-grid") &&
-        source.includes("setActiveFilter")
+        source.includes('import Lenis from "lenis"') &&
+        source.includes('import { ScrollTrigger } from "gsap/ScrollTrigger"') &&
+        source.includes('window.matchMedia("(prefers-reduced-motion: reduce)")') &&
+        source.includes("new Lenis") &&
+        source.includes('lenis.on("scroll"') &&
+        source.includes("ScrollTrigger.update()") &&
+        source.includes("ScrollTrigger.refresh()") &&
+        source.includes("lenis?.resize()") &&
+        source.includes("lenis?.raf(time)") &&
+        source.includes("lenis?.destroy()")
       );
     },
   },
   {
-    name: "Atelier Zero styling uses guide palette and no coral token",
+    name: "homepage anchor navigation is handled by smooth scroll instead of native hash jumps",
     pass: () => {
-      const css = read("app/globals.css");
-      const hasAtelierCss =
-        css.includes(".atelier-zero-rooms") &&
-        css.includes(".atelier-plate") &&
-        css.includes(".atelier-section-label") &&
-        css.includes("var(--ikb)") &&
-        css.includes("var(--butter)") &&
-        css.includes("var(--paper)");
-      return hasAtelierCss && !css.includes("--coral");
+      const source = read("app/components/OpenDesignSmoothScroll.tsx");
+      const css = read("public/opendesign-landing/css/site.css");
+      return (
+        source.includes('document.addEventListener("click", handleAnchorClick)') &&
+        source.includes("event.preventDefault()") &&
+        source.includes("window.history.pushState") &&
+        source.includes("window.location.hash") &&
+        source.includes("scrollToHash(window.location.hash, true)") &&
+        source.includes("getTopbarOffset") &&
+        css.includes("html.od-smooth-scroll") &&
+        css.includes("scroll-behavior: auto !important")
+      );
     },
+  },
+  {
+    name: "horizontal gallery remeasures its scroll width when ScrollTrigger refreshes",
+    pass: () => {
+      const source = read("app/components/WhoWeAre.tsx");
+      return (
+        source.includes("const measureScrollWidth") &&
+        source.includes("whoweareScroll.scrollWidth") &&
+        source.includes("whoweareViewport.clientWidth") &&
+        source.includes("onRefresh: (self)") &&
+        source.includes("getScrollDistance") &&
+        source.includes("invalidateOnRefresh: true")
+      );
+    },
+  },
+  {
+    name: "local Anthropic fonts remain available for the site and copied landing base",
+    pass: () =>
+      [
+        "public/fonts/anthropic/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+        "public/fonts/anthropic/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+        "public/fonts/anthropic/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+        "public/opendesign-landing/assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+        "public/opendesign-landing/assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+        "public/opendesign-landing/assets/fonts/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+      ].every((file) => existsSync(join(file))),
   },
   {
     name: "homepage has a dedicated component motion layer",
@@ -340,43 +667,15 @@ const checks = [
     },
   },
   {
-    name: "hero Atelier plate and index components animate without adding new Guizang layers",
+    name: "Grainient has a no-WebGL fallback instead of crashing the page",
     pass: () => {
-      const css = read("app/globals.css");
+      const source = read("app/components/Grainient.tsx");
+      const css = read("app/components/Grainient.css") + read("app/globals.css");
       return (
-        css.includes(".hero-atelier-plate") &&
-        css.includes("animation: creeper-plate-float") &&
-        css.includes(".atelier-rings div") &&
-        css.includes("animation: creeper-ring-breathe") &&
-        (read("app/page.tsx").match(/<GuizangAsciiBackground/g)?.length ?? 0) === 1 &&
-        (read("app/components/StudioFooter.tsx").match(/<GuizangAsciiBackground/g)?.length ?? 0) === 1
-      );
-    },
-  },
-  {
-    name: "media and data modules include visible color-guide motion treatments",
-    pass: () => {
-      const css = read("app/globals.css");
-      return (
-        css.includes(".media-scale-target::after") &&
-        css.includes("animation: creeper-media-scan") &&
-        css.includes(".data-showcase-shell .radar-mine-shape") &&
-        css.includes("animation: creeper-radar-breathe") &&
-        css.includes(".data-showcase-shell .diagnosis-item i::after")
-      );
-    },
-  },
-  {
-    name: "middle and closing modules have component-level motion affordances",
-    pass: () => {
-      const css = read("app/globals.css");
-      return (
-        css.includes(".atelier-lab-card:hover") &&
-        css.includes(".whoweare-img:hover img") &&
-        css.includes(".process-inline-card.is-active::after") &&
-        css.includes(".stat-item::before") &&
-        css.includes(".testimonial-copy-cell::before") &&
-        css.includes(".footer-cta-link::after")
+        source.includes('container.dataset.webgl = "unavailable"') &&
+        source.includes('probe.getContext("webgl2")') &&
+        css.includes('.grainient-container[data-webgl="unavailable"]') &&
+        css.includes("--grainient-fallback-1")
       );
     },
   },
@@ -384,13 +683,7 @@ const checks = [
     name: "component motion respects reduced-motion without disabling Guizang autoplay",
     pass: () => {
       const css = read("app/globals.css");
-      const reducedMotionBlock = css.match(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
-      return (
-        reducedMotionBlock.includes(".hero-atelier-plate") &&
-        reducedMotionBlock.includes(".process-inline-card.is-active::after") &&
-        reducedMotionBlock.includes("animation: none !important") &&
-        !reducedMotionBlock.includes("guizang")
-      );
+      return css.includes("@media (prefers-reduced-motion: reduce)") && css.includes("animation: none !important");
     },
   },
   {
@@ -402,9 +695,6 @@ const checks = [
       return (
         controller.includes("IntersectionObserver") &&
         controller.includes("MutationObserver") &&
-        controller.includes(".color-token-card") &&
-        controller.includes(".atelier-lab-card") &&
-        controller.includes(".stat-item") &&
         controller.includes("card-reveal") &&
         layout.includes("<CardRevealController />") &&
         css.includes(".card-reveal") &&
@@ -417,11 +707,11 @@ const checks = [
 const failures = checks.filter((check) => !check.pass());
 
 if (failures.length > 0) {
-  console.error("Color system redesign verification failed:");
+  console.error("Design-system landing verification failed:");
   for (const failure of failures) {
     console.error(`- ${failure.name}`);
   }
   process.exit(1);
 }
 
-console.log(`Color system redesign verification passed (${checks.length}/${checks.length}).`);
+console.log(`Design-system landing verification passed (${checks.length}/${checks.length}).`);

@@ -1,56 +1,19 @@
 import React from 'react';
 import styled from 'styled-components';
-import { useTransitionRouter } from "next-view-transitions";
 
 interface AnimatedButtonProps {
   onClick?: () => void;
 }
 
 const AnimatedButton = ({ onClick }: AnimatedButtonProps) => {
-  const router = useTransitionRouter();
-
-  const slideInOut = () => {
-    document.documentElement.animate(
-      [
-        {
-          clipPath: "polygon(25% 75%, 75% 75%, 75% 75%, 25% 75%)",
-        },
-        {
-          clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
-        },
-      ],
-      {
-        duration: 2000,
-        easing: "cubic-bezier(0.9, 0, 0.1, 1)",
-        pseudoElement: "::view-transition-new(root)",
-      }
-    );
-  };
-
   const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    // 执行传入的onClick回调（关闭侧边栏）
     if (onClick) onClick();
-    
-    // 使用转场效果导航到联系页面
-    router.push('/contact', {
-      onTransitionReady: slideInOut,
-    });
   };
 
   return (
     <StyledWrapper>
-      <a href="/contact" onClick={handleClick}>
-        <button className="animated-button">
-          <svg viewBox="0 0 24 24" className="arr-2" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
-          </svg>
-          <span className="text">联系</span>
-          <span className="circle" />
-          <svg viewBox="0 0 24 24" className="arr-1" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
-          </svg>
-        </button>
+      <a href="/contact" className="animated-button" onClick={handleClick}>
+        <span className="text">联系</span>
       </a>
     </StyledWrapper>
   );
@@ -61,6 +24,7 @@ const StyledWrapper = styled.div`
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
     padding: 8px 32px;
     border: 1px solid var(--sage-line);
@@ -71,81 +35,29 @@ const StyledWrapper = styled.div`
     color: white;
     cursor: pointer;
     overflow: hidden;
-    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
     height: 36px;
     min-width: 90px;
     box-shadow: 0 10px 30px rgba(0, 51, 255, 0.12);
-  }
-
-  .animated-button svg {
-    position: absolute;
-    width: 16px;
-    fill: rgba(255, 255, 255, 0.9);
-    z-index: 9;
-    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .animated-button .arr-1 {
-    right: 12px;
-  }
-
-  .animated-button .arr-2 {
-    left: -25%;
-  }
-
-  .animated-button .circle {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 16px;
-    height: 16px;
-    background-color: rgba(255, 255, 255, 0.8);
-    border-radius: 50%;
-    opacity: 0;
-    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    text-decoration: none;
   }
 
   .animated-button .text {
     position: relative;
     z-index: 1;
-    transform: translateX(-8px);
-    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .animated-button:hover {
     background: var(--sage-primary);
     color: white;
     border-radius: 100px;
-    transform: translateY(-1px);
-  }
-
-  .animated-button:hover .arr-1 {
-    right: -25%;
-  }
-
-  .animated-button:hover .arr-2 {
-    left: 12px;
-  }
-
-  .animated-button:hover .text {
-    transform: translateX(8px);
-  }
-
-  .animated-button:hover svg {
-    fill: rgba(255, 255, 255, 1);
   }
 
   .animated-button:active {
-    scale: 0.95;
-    transform: translateY(0px);
-  }
-
-  .animated-button:hover .circle {
-    width: 180px;
-    height: 180px;
-    opacity: 0.15;
-    background-color: rgba(255, 255, 255, 0.6);
+    filter: brightness(0.96);
   }
 `;
 

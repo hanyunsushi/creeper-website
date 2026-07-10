@@ -16,12 +16,20 @@ const WhoWeAre = () => {
     const whoweareViewport = section?.querySelector(".whoweare-container") as HTMLElement | null;
     if (!section || !whoweareScroll || !whoweareViewport) return;
 
-    const containerWidth = whoweareScroll.scrollWidth;
-    const viewportWidth = whoweareViewport.clientWidth;
+    let maxTranslateX = 0;
+    let maxTranslateAtTarget = 0;
 
-    const maxTranslateX = Math.max(containerWidth - viewportWidth, 0);
-    const targetProgress = 1;
-    const maxTranslateAtTarget = maxTranslateX / targetProgress;
+    const measureScrollWidth = () => {
+      const containerWidth = whoweareScroll.scrollWidth;
+      const viewportWidth = whoweareViewport.clientWidth;
+      maxTranslateX = Math.max(containerWidth - viewportWidth, 0);
+      maxTranslateAtTarget = maxTranslateX;
+    };
+
+    const getScrollDistance = () => {
+      measureScrollWidth();
+      return Math.max(window.innerHeight * 6, maxTranslateX + window.innerHeight * 1.25);
+    };
 
     const images = [
       { id: "#whoweare-img-1", endTranslateX: -800 },
@@ -29,19 +37,29 @@ const WhoWeAre = () => {
       { id: "#whoweare-img-3", endTranslateX: -600 },
       { id: "#whoweare-img-4", endTranslateX: -1000 },
       { id: "#whoweare-img-5", endTranslateX: -900 },
-    ];
+    ]
+      .map((image) => {
+        const element = section.querySelector<HTMLElement>(image.id);
+        return element ? { ...image, element } : null;
+      })
+      .filter((image): image is { id: string; endTranslateX: number; element: HTMLElement } => image !== null);
 
-    gsap.set(".whoweare-container", { clipPath: "none" });
+    gsap.set(whoweareViewport, { clipPath: "none" });
     gsap.set(whoweareScroll, { opacity: 1, scale: 1 });
+    measureScrollWidth();
 
     const scrollTrigger = ScrollTrigger.create({
       trigger: section,
       start: "top top",
-      end: `+=${window.innerHeight * 6}`,
+      end: () => `+=${getScrollDistance()}`,
       pin: true,
       pinSpacing: true,
       anticipatePin: 0.5,
       invalidateOnRefresh: true,
+      onRefresh: (self) => {
+        measureScrollWidth();
+        gsap.set(whoweareScroll, { x: -Math.min(self.progress * maxTranslateAtTarget, maxTranslateX) });
+      },
       onUpdate: (self: any) => {
         const progress = self.progress;
         const translateX = -Math.min(progress * maxTranslateAtTarget, maxTranslateX);
@@ -50,18 +68,33 @@ const WhoWeAre = () => {
           x: translateX,
         });
 
-        images.forEach((img) => {
-          gsap.set(img.id, {
-            x: `${img.endTranslateX * progress}px`,
+        images.forEach((image) => {
+          gsap.set(image.element, {
+            x: `${image.endTranslateX * progress}px`,
           });
         });
       },
     });
 
     scrollTriggersRef.current.push(scrollTrigger);
+    const refreshAfterAssets = () => ScrollTrigger.refresh();
+    section.querySelectorAll("img").forEach((image) => {
+      if (image instanceof HTMLImageElement && !image.complete) {
+        image.addEventListener("load", refreshAfterAssets, { once: true });
+        image.addEventListener("error", refreshAfterAssets, { once: true });
+      }
+    });
+    window.setTimeout(refreshAfterAssets, 120);
+    window.setTimeout(refreshAfterAssets, 520);
 
     // 清理函数
     return () => {
+      section.querySelectorAll("img").forEach((image) => {
+        if (image instanceof HTMLImageElement) {
+          image.removeEventListener("load", refreshAfterAssets);
+          image.removeEventListener("error", refreshAfterAssets);
+        }
+      });
       scrollTriggersRef.current.forEach(trigger => trigger.kill());
       scrollTriggersRef.current = [];
     };
