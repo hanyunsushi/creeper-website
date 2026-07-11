@@ -16,13 +16,20 @@ test("admin workbench follows the existing Open Design surface and action contra
   assert.match(css, /\.admin-shell\s*{[^}]*width:\s*100%/s);
   assert.match(css, /\.admin-shell\s*{[^}]*margin:\s*0/s);
   assert.match(css, /\.admin-rail\s*{[^}]*background:\s*var\(--admin-page\)/s);
+  assert.match(css, /\.admin-rail\s*{[^}]*border-right:\s*1px solid var\(--admin-border\)/s);
+  assert.match(css, /\.admin-rail__groups button\s*{[^}]*min-height:\s*32px/s);
+  assert.match(css, /\.admin-rail__groups button\s*{[^}]*border-radius:\s*8px/s);
   assert.match(css, /\.admin-rail__groups button:hover\s*{[^}]*background:\s*var\(--admin-section\)/s);
   assert.match(css, /\.admin-rail__groups button\.is-active\s*{[^}]*background:\s*var\(--admin-section\)/s);
-  assert.match(css, /\.admin-button--primary:hover:not\(:disabled\)\s*{[^}]*background:\s*#3d3d3a/s);
-  assert.match(css, /\.admin-button--secondary:hover\s*{[^}]*background:\s*var\(--admin-fg\)/s);
-  assert.match(css, /\.admin-button--tiny:hover[^}]*box-shadow:\s*0 0 0 1px/s);
-  assert.doesNotMatch(css, /\.admin-(?:button|rail__groups button|field__default button)[^{]*:hover[^}]*transform\s*:/s);
-  assert.match(source, /admin-button admin-button--tiny/);
+  assert.doesNotMatch(css, /\.admin-button(?:--primary|--secondary|--tiny)?/);
+  assert.doesNotMatch(css, /\.admin-rail__groups button[^{]*:hover[^}]*transform\s*:/s);
+  assert.match(source, /className="btn tiny"/);
+  assert.match(source, /className="btn primary"/);
+  assert.match(source, /className="btn secondary"/);
+  assert.match(page, /import \{ CANONICAL_TOPBAR \} from "\.\.\/lib\/openDesignPage"/);
+  assert.match(page, /dangerouslySetInnerHTML=\{\{ __html: CANONICAL_TOPBAR \}\}/);
+  assert.match(page, /<OpenDesignAuthRuntime page="admin" \/>/);
+  assert.doesNotMatch(page, /className="topbar admin-topbar"|admin-site-return|返回网站/);
   assert.match(routeClasses, /"admin-route"/);
   assert.match(routeClasses, /pathname === "\/admin"/);
   assert.match(globals, /html\.admin-route[\s\S]*overflow-y:\s*auto\s*!important/);
@@ -42,16 +49,5 @@ test("admin workbench follows the existing Open Design surface and action contra
     "admin-save",
   ]) {
     assert.match(source, new RegExp(`data-testid="${testId}"`));
-  }
-  for (const testId of [
-    "admin-brand-home",
-    "admin-nav-services",
-    "admin-nav-method",
-    "admin-nav-pricing",
-    "admin-nav-docs",
-    "admin-nav-contact",
-    "admin-return-site",
-  ]) {
-    assert.match(page, new RegExp(`data-testid="${testId}"`));
   }
 });

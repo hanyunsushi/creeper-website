@@ -12,6 +12,7 @@ import {
 const loginInput = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
+  agreement_accepted: z.literal(true),
   turnstile_token: z.string().optional(),
   remember: z.boolean().default(true),
 });

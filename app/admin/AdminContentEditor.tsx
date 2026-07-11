@@ -184,8 +184,8 @@ export default function AdminContentEditor() {
         <h1>需要 Sub2 管理员身份</h1>
         <p>{message}</p>
         <div className="admin-actions">
-          <a className="admin-button admin-button--primary" href={`${sub2PublicUrl}/login`} data-testid="admin-sub2-login">前往 Sub2 登录</a>
-          <a className="admin-button admin-button--secondary" href="/" data-testid="admin-gate-return">返回网站</a>
+          <a className="btn primary" href={`${sub2PublicUrl}/login`} data-testid="admin-sub2-login">前往 Sub2 登录</a>
+          <a className="btn secondary" href="/" data-testid="admin-gate-return">返回网站</a>
         </div>
       </main>
     );
@@ -252,11 +252,11 @@ export default function AdminContentEditor() {
             <p>修改此页面的主要文案。恢复默认会删除覆盖值，继续使用源码文案。</p>
           </div>
           <div className="admin-actions">
-            <a className="admin-button admin-button--secondary" href={currentPage.preview} target="_blank" rel="noreferrer" data-testid="admin-preview">
+            <a className="btn secondary" href={currentPage.preview} target="_blank" rel="noreferrer" data-testid="admin-preview">
               预览 <ExternalLink size={16} aria-hidden="true" />
             </a>
             <button
-              className="admin-button admin-button--primary"
+              className="btn primary"
               type="button"
               onClick={save}
               disabled={!dirty || status === "saving"}
@@ -318,7 +318,7 @@ export default function AdminContentEditor() {
                 )}
                 <div className="admin-field__default">
                   <span><strong>源码默认</strong>{field.defaultValue || "（空）"}</span>
-                  <button className="admin-button admin-button--tiny" type="button" onClick={() => resetField(field)} title="恢复源码默认值" data-testid={`admin-reset-${field.id}`}>
+                  <button className="btn tiny" type="button" onClick={() => resetField(field)} title="恢复源码默认值" data-testid={`admin-reset-${field.id}`}>
                     <RotateCcw size={15} aria-hidden="true" />
                     恢复默认
                   </button>

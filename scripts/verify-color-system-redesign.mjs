@@ -418,13 +418,22 @@ const checks = [
       const css = read("app/admin/admin.css");
       return (
         page.includes('href="/opendesign-landing/css/site.css"') &&
-        page.includes('data-system-header="claude-anthropic"') &&
+        page.includes('import { CANONICAL_TOPBAR } from "../lib/openDesignPage"') &&
+        page.includes("dangerouslySetInnerHTML={{ __html: CANONICAL_TOPBAR }}") &&
+        page.includes('<OpenDesignAuthRuntime page="admin" />') &&
         page.includes("AdminContentEditor") &&
         editor.includes('data-testid="admin-save"') &&
         editor.includes('data-testid="admin-preview"') &&
         editor.includes('data-testid="admin-logout"') &&
+        editor.includes('className="btn primary"') &&
+        editor.includes('className="btn secondary"') &&
+        editor.includes('className="btn tiny"') &&
+        !editor.includes("admin-button") &&
         css.includes("--admin-page: #faf9f5") &&
-        css.includes("--admin-focus: #2c84db")
+        css.includes("--admin-focus: #2c84db") &&
+        css.includes("min-height: 32px") &&
+        css.includes("border-radius: 8px") &&
+        !css.includes(".admin-button")
       );
     },
   },

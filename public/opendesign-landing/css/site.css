@@ -170,8 +170,31 @@ img { max-width: 100%; }
 .nav-actions { display: inline-flex; align-items: center; gap: 16px; }
 .auth-session-actions { display: inline-flex; align-items: center; gap: 16px; }
 .auth-session-actions .nav-item { white-space: nowrap; }
-.auth-session-logout { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.auth-session-logout:hover, .auth-session-logout:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
+.auth-account-menu { position: relative; display: inline-flex; }
+.auth-account-trigger { min-height: 36px; cursor: pointer; }
+.auth-account-trigger .caret { width: 16px; height: 16px; }
+.auth-account-menu.is-open .auth-account-trigger .caret { transform: translateY(1px) rotate(180deg); }
+.auth-account-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 80;
+  min-width: 152px; padding: 6px;
+  border: 1px solid var(--border-subtle); border-radius: 8px;
+  background: var(--page); color: var(--fg); box-shadow: var(--shadow-dropdown);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px);
+  transition: opacity .16s ease, transform .16s var(--ease-out), visibility 0s .16s;
+}
+.auth-account-panel::before { content: ""; position: absolute; right: 0; bottom: 100%; width: 100%; height: 8px; }
+.auth-account-menu.is-open .auth-account-panel {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition-delay: 0s;
+}
+.auth-account-panel a, .auth-account-panel button {
+  width: 100%; min-height: 34px; display: flex; align-items: center;
+  padding: 7px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); font-size: 13px; text-align: left; text-decoration: none;
+}
+.auth-account-panel a:hover, .auth-account-panel a:focus-visible,
+.auth-account-panel button:hover, .auth-account-panel button:focus-visible {
+  background: var(--section); color: var(--fg); text-decoration: none;
+}
 .split-cta { display: inline-flex; align-items: stretch; min-height: 36px; border-radius: 8px; overflow: hidden; background: var(--fg); color: var(--page); }
 .split-cta a, .split-cta button { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; padding: 8px 16px; text-decoration: none; font-size: 13px; font-weight: 500; transition: background-color .2s ease, color .2s ease; }
 .split-cta a:hover, .split-cta button:hover { background: color-mix(in oklch, var(--page) 16%, transparent); text-decoration: none; }

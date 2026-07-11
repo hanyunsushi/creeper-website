@@ -13,7 +13,6 @@ const registerInput = z
     confirm: z.string().min(6),
     verify_code: z.string().trim().optional(),
     turnstile_token: z.string().optional(),
-    promo_code: z.string().trim().optional(),
     invitation_code: z.string().trim().optional(),
     aff_code: z.string().trim().optional(),
     remember: z.boolean().default(true),

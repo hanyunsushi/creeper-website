@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
 type PublicUser = {
@@ -13,7 +13,6 @@ type PublicUser = {
 type PublicSettings = {
   registration_enabled: boolean;
   email_verify_enabled: boolean;
-  promo_code_enabled: boolean;
   invitation_code_enabled: boolean;
   turnstile_enabled: boolean;
   turnstile_site_key: string;
@@ -172,20 +171,86 @@ function AccountActions({
     );
   }
 
+  return <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />;
+}
+
+function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onLogout(): void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRoot = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!menuRoot.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [menuOpen]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setMenuOpen(false);
+      trigger.current?.focus();
+    }
+    if (event.key === "ArrowDown" && event.target === trigger.current) {
+      event.preventDefault();
+      setMenuOpen(true);
+      requestAnimationFrame(() => {
+        menuRoot.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      });
+    }
+  };
+
   return (
     <div className="auth-session-actions" data-testid="auth-session-actions">
-      {session.user.role === "admin" ? (
-        <a className="nav-item auth-session-name" href="/admin" data-testid="auth-session-name">
-          {session.user.username || session.user.email}
-        </a>
-      ) : (
-        <span className="nav-item auth-session-name" data-testid="auth-session-name">
-          {session.user.username || session.user.email}
-        </span>
-      )}
-      <button className="nav-item auth-session-logout" type="button" onClick={onLogout} data-testid="auth-logout">
-        退出
-      </button>
+      <div
+        ref={menuRoot}
+        className={`auth-account-menu${menuOpen ? " is-open" : ""}`}
+        onMouseEnter={() => setMenuOpen(true)}
+        onMouseLeave={() => setMenuOpen(false)}
+        onFocus={() => setMenuOpen(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+        }}
+        onKeyDown={handleKeyDown}
+      >
+        <button
+          ref={trigger}
+          className="nav-item auth-account-trigger"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          data-testid="auth-account-trigger"
+          onClick={() => setMenuOpen(true)}
+        >
+          <span data-testid="auth-session-name">{user.username || user.email}</span>
+          <span className="caret" aria-hidden="true" />
+        </button>
+        <div
+          className="auth-account-panel"
+          role="menu"
+          aria-label="账户操作"
+          aria-hidden={!menuOpen}
+          data-testid="auth-account-menu"
+        >
+          {user.role === "admin" ? (
+            <a href="/admin" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
+              后台
+            </a>
+          ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={onLogout}
+            data-testid="auth-logout"
+          >
+            退出
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -243,10 +308,8 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
 
         if (page === "login") {
           const agreement = form.querySelector<HTMLElement>("[data-auth-login-agreement]");
-          const showAgreement = settings.login_agreement_enabled === true
-            && settings.login_agreement_mode === "checkbox";
-          showSetting(agreement, showAgreement);
-          if (showAgreement) {
+          showSetting(agreement, true);
+          if (settings.login_agreement_enabled === true) {
             form.querySelector<HTMLElement>("[data-auth-login-agreement-label]")
               ?.replaceChildren(agreementNodes(settings));
           }
@@ -260,8 +323,6 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
         }
         showSetting(form.querySelector("[data-auth-email-verify]"), settings.email_verify_enabled);
         showSetting(form.querySelector("[data-auth-invitation]"), settings.invitation_code_enabled);
-        showSetting(form.querySelector("[data-auth-promo]"), settings.promo_code_enabled);
-
         const registerAgreement = form.querySelector<HTMLElement>("[data-auth-register-agreement]");
         if (registerAgreement && settings.login_agreement_enabled) {
           registerAgreement.replaceChildren(agreementNodes(settings));
@@ -326,6 +387,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
                   email: getInput(form, "email")?.value.trim(),
                   password: getInput(form, "password")?.value,
                   remember: getInput(form, "remember")?.checked ?? true,
+                  agreement_accepted: getInput(form, "agreement")?.checked === true,
                   turnstile_token: turnstileToken || undefined,
                 }),
           });
@@ -350,7 +412,6 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
               confirm: getInput(form, "confirm")?.value,
               verify_code: getInput(form, "verify_code")?.value.trim() || undefined,
               invitation_code: getInput(form, "invitation_code")?.value.trim() || undefined,
-              promo_code: getInput(form, "promo_code")?.value.trim() || undefined,
               turnstile_token: turnstileToken || undefined,
             }),
           });

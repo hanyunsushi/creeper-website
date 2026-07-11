@@ -39,6 +39,7 @@ test("login route returns a token-free user and HttpOnly cookies", async (contex
       email: "root@example.com",
       password: "password",
       remember: true,
+      agreement_accepted: true,
     }),
   );
   const body = await response.json();
@@ -78,11 +79,30 @@ test("auth mutation routes accept the browser origin when Next normalizes its in
       email: "root@example.com",
       password: "password",
       remember: true,
+      agreement_accepted: true,
     }),
   });
 
   const response = await loginRoute(request);
   assert.equal(response.status, 200);
+});
+
+test("login route rejects a missing or unchecked agreement before calling Sub2", async (context) => {
+  let upstreamCalls = 0;
+  context.mock.method(globalThis, "fetch", async () => {
+    upstreamCalls += 1;
+    return sub2Success(authData);
+  });
+
+  for (const body of [
+    { email: "root@example.com", password: "password", remember: true },
+    { email: "root@example.com", password: "password", remember: true, agreement_accepted: false },
+  ]) {
+    const response = await loginRoute(jsonRequest("/api/auth/login", body));
+    assert.equal(response.status, 400);
+  }
+
+  assert.equal(upstreamCalls, 0);
 });
 
 test("register route creates the Sub2 account and writes only username to the profile", async (context) => {
@@ -101,6 +121,7 @@ test("register route creates the Sub2 account and writes only username to the pr
       confirm: "password",
       verify_code: "123456",
       invitation_code: "invite",
+      promo_code: "website-must-ignore-this",
     }),
   );
   const body = await response.json();
@@ -109,4 +130,5 @@ test("register route creates the Sub2 account and writes only username to the pr
   assert.deepEqual(upstreamBodies[1], { username: "alice" });
   assert.equal(body.user.username, "alice");
   assert.equal("access_token" in body, false);
+  assert.equal(JSON.stringify(upstreamBodies).includes("website-must-ignore-this"), false);
 });
