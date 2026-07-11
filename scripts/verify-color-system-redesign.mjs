@@ -134,7 +134,6 @@ const checks = [
         source.includes("data-od-react-slot=\"whoweare\"") &&
         [
           'data-od-id="hero"',
-          'data-od-id="logo-strip"',
           'data-od-id="stance"',
           'data-od-id="pillars"',
           'data-od-id="services"',

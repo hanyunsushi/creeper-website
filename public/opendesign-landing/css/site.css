@@ -98,8 +98,8 @@ button { cursor: pointer; }
 img { max-width: 100%; }
 
 /* ---------- Layout shells ---------- */
-.page-wrapper { max-width: none; margin: 0 auto; padding: 0 clamp(16px, 2vw, 28px); }
-.shell { max-width: none; margin: 0 auto; padding: 0 clamp(16px, 2vw, 28px) 72px; }
+.page-wrapper { max-width: calc(var(--container) + 88px); margin: 0 auto; padding: 0 clamp(20px, 4vw, 44px); }
+.shell { max-width: var(--container); margin: 0 auto; padding: 40px clamp(20px, 4vw, 44px) 72px; }
 .shell.narrow { max-width: 940px; }
 
 /* ---------- Topbar ---------- */
@@ -156,7 +156,7 @@ img { max-width: 100%; }
 }
 .mega.mega-single {
   grid-template-columns: 1fr;
-  width: min(420px, calc(100vw - 40px));
+  width: min(320px, calc(100vw - 40px));
 }
 .mega-list { padding: 20px; display: grid; gap: 10px; }
 .mega-card { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--border-soft); text-underline-offset: .18em; }
@@ -169,6 +169,7 @@ img { max-width: 100%; }
 .nav-actions { display: inline-flex; align-items: center; gap: 16px; }
 .auth-session-actions { display: inline-flex; align-items: center; gap: 16px; }
 .auth-session-actions .nav-item { white-space: nowrap; }
+.auth-session-actions .split-cta { flex: 0 0 auto; }
 .auth-account-menu { position: relative; display: inline-flex; }
 .auth-account-trigger { min-height: 36px; cursor: pointer; }
 .auth-account-trigger .caret { width: 16px; height: 16px; }

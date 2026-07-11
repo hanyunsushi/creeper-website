@@ -33,6 +33,7 @@ test("the authenticated username opens a role-aware account menu", () => {
   assert.match(source, /data-testid="auth-account-trigger"/);
   assert.match(source, /href="\/admin"[^>]*data-testid="auth-admin-link"/);
   assert.match(source, /role="menu"[^>]*data-testid="auth-account-menu"/);
+  assert.match(source, /data-testid="auth-collaboration-cta"/);
   assert.match(source, /onKeyDown={handleKeyDown}/);
   assert.doesNotMatch(source, /href={`\$\{sub2PublicUrl\}\/profile`}/);
 });

@@ -41,7 +41,24 @@
 
   <div class="shell">
     <section class="split" data-od-id="contact-body">
-      <div data-reveal>
+      <aside class="contact-side" data-reveal data-reveal-delay=".08s">
+        <div class="section oat contact-steps-section" data-od-id="contact-aside">
+          <span class="kicker">合作方式</span>
+          <h2 style="font-family:var(--font-display);font-weight:500;font-size:26px;margin:0 0 12px;">三步进入共创</h2>
+          <div class="contact-steps">
+            <div class="step-row" data-od-id="step-brief"><span class="numeric">01</span><div><strong>项目简报</strong><p>类型、人群、卡点、时间窗口。</p></div></div>
+            <div class="step-row" data-od-id="step-diag"><span class="numeric">02</span><div><strong>初步诊断</strong><p>判断是定位、视觉、内容还是转化承接问题。</p></div></div>
+            <div class="step-row" data-od-id="step-next"><span class="numeric">03</span><div><strong>下一步</strong><p>选择轻量冲刺、系统交付或年度共创。</p></div></div>
+          </div>
+        </div>
+        <div class="section light contact-channels-section" data-od-id="contact-channels">
+          <h3 style="font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 12px;">直接联系</h3>
+          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:hello@creeper.co">hello@creeper.co</a></div>
+          <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>工作日 2 个工作日内</span></div>
+          <div class="channel-row" data-od-id="channel-base"><span class="rule">所在</span><span>中国 · 远程共创</span></div>
+        </div>
+      </aside>
+      <div class="contact-form-column" data-reveal>
         <form class="section light" data-validate data-mailto="hello@creeper.co" data-subject="Creeper & Co 项目简报" data-success="已生成邮件草稿，我们会尽快回复。" data-od-id="contact-form">
           <span class="kicker">项目简报</span>
           <h2 style="font-family:var(--font-display);font-weight:500;font-size:28px;margin:0 0 4px;">告诉我们你的项目</h2>
@@ -86,23 +103,6 @@
           <p class="form-status" data-form-status data-od-id="contact-status">填写后可生成一封给 hello@creeper.co 的邮件草稿。</p>
         </form>
       </div>
-      <aside data-reveal data-reveal-delay=".08s">
-        <div class="section oat" data-od-id="contact-aside">
-          <span class="kicker">合作方式</span>
-          <h2 style="font-family:var(--font-display);font-weight:500;font-size:26px;margin:0 0 12px;">三步进入共创</h2>
-          <div class="contact-steps">
-            <div class="step-row" data-od-id="step-brief"><span class="numeric">01</span><div><strong>项目简报</strong><p>类型、人群、卡点、时间窗口。</p></div></div>
-            <div class="step-row" data-od-id="step-diag"><span class="numeric">02</span><div><strong>初步诊断</strong><p>判断是定位、视觉、内容还是转化承接问题。</p></div></div>
-            <div class="step-row" data-od-id="step-next"><span class="numeric">03</span><div><strong>下一步</strong><p>选择轻量冲刺、系统交付或年度共创。</p></div></div>
-          </div>
-        </div>
-        <div class="section light" style="margin-top:16px;" data-od-id="contact-channels">
-          <h3 style="font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 12px;">直接联系</h3>
-          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:hello@creeper.co">hello@creeper.co</a></div>
-          <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>工作日 2 个工作日内</span></div>
-          <div class="channel-row" data-od-id="channel-base"><span class="rule">所在</span><span>中国 · 远程共创</span></div>
-        </div>
-      </aside>
     </section>
   </div>
 </main>
@@ -120,14 +120,25 @@
   <div class="footer-base"><div class="footer-base-inner"><span>Creeper &amp; Co · 志所在，事竟成</span><span>Cultural × Tech × Creative</span></div></div>
 </footer>
 <style>
-.contact-steps { display: grid; gap: 1px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); margin-top: 16px; }
-.step-row { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 16px 18px; background: var(--panel); }
+.contact-side, .contact-form-column { display: grid; align-content: start; }
+.split[data-od-id="contact-body"] { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.contact-side { gap: 16px; }
+.contact-side .section, .contact-form-column .section { margin-top: 0; }
+.contact-steps-section { background: var(--panel); }
+.contact-channels-section { background: var(--page); }
+.contact-steps { display: grid; gap: 0; border-top: 1px solid var(--border); margin-top: 16px; }
+.step-row { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--border); background: transparent; transition: background-color .2s ease, color .2s ease; }
+.step-row:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
 .step-row .numeric { color: var(--quiet); font-size: 13px; }
 .step-row strong { color: var(--fg); font-weight: 500; }
 .step-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .channel-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); }
 .channel-row:first-of-type { border-top: 0; }
 .channel-row .rule { min-width: 60px; }
+@media (max-width: 900px) {
+  .split[data-od-id="contact-body"] { grid-template-columns: 1fr; }
+  .contact-side, .contact-form-column { order: initial; }
+}
 </style>
 <script src="./js/site.js"></script>
 </body>

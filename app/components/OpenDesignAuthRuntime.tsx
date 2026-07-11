@@ -171,7 +171,17 @@ function AccountActions({
     );
   }
 
-  return <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />;
+  return (
+    <>
+      <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />
+      <div className="split-cta" aria-label="开始合作" data-testid="auth-collaboration-cta">
+        <a href="/register" data-od-id="nav-register-label">{labels.register}</a>
+        <a className="split-trigger" href="/pricing" aria-label="查看方案">
+          <span className="caret" aria-hidden="true" />
+        </a>
+      </div>
+    </>
+  );
 }
 
 function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onLogout(): void }) {

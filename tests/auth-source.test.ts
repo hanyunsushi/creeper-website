@@ -20,14 +20,17 @@ test("login and registration are owned by the real auth runtime", () => {
   assert.doesNotMatch(registerHtml, /data-success="账户信息已通过校验/);
 });
 
-test("registration centers both columns and stays reachable on short or mobile viewports", () => {
+test("registration aligns both columns and keeps the form column independently scrollable", () => {
   assert.match(registerHtml, /\.auth-aside\s*{[^}]*align-items:\s*center/s);
-  assert.match(registerHtml, /\.auth-main\s*{[^}]*align-items:\s*center/s);
-  assert.match(registerHtml, /@media \(max-height:\s*760px\)/);
-  assert.match(registerHtml, /@media \(max-height:\s*760px\)\s*{[^}]*\.auth-aside\s*,\s*\.auth-main\s*{[^}]*align-items:\s*start/s);
+  assert.match(registerHtml, /\.auth-main\s*{[^}]*align-items:\s*start/s);
+  assert.match(registerHtml, /\.auth-main\s*{[^}]*overflow-y:\s*auto/s);
+  assert.match(registerHtml, /\.auth-main\s*{[^}]*scrollbar-gutter:\s*stable/s);
+  assert.match(registerHtml, /grid-template-rows:\s*minmax\(0, 1fr\)/);
+  assert.match(registerHtml, /position:\s*fixed;\s*inset:\s*68px 0 0/);
+  assert.match(registerHtml, /\.auth-main\s*{[^}]*min-height:\s*0/s);
   assert.match(registerHtml, /@media \(max-width:\s*960px\)\s*{[\s\S]*?\.auth-main\s*{[^}]*align-items:\s*start/s);
   assert.match(registerHtml, /min-height:\s*calc\(100svh - 68px\)/);
-  assert.match(registerHtml, /padding:\s*24px\s+clamp\(20px, 4vw, 44px\)/);
+  assert.match(registerHtml, /\.auth-card\s*{[^}]*padding:\s*48px 0/s);
 });
 
 test("login agreement is a required form control", () => {
