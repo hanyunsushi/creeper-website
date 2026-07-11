@@ -68,15 +68,12 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
             <div class="mega-list">
               <a class="mega-card" href="/pricing" data-od-id="nav-service-sprint">
                 <strong data-od-id="nav-service-sprint-title">品牌启动冲刺</strong>
-                <small data-od-id="nav-service-sprint-copy">7-14 天内完成定位、基础视觉、官网 landing page 与 pitch 材料。</small>
               </a>
               <a class="mega-card" href="/pricing" data-od-id="nav-service-system">
                 <strong data-od-id="nav-service-system-title">文化科技品牌系统</strong>
-                <small data-od-id="nav-service-system-copy">把官网、文档、内容栏目和发布机制接进同一套交付系统。</small>
               </a>
               <a class="mega-card" href="/contact" data-od-id="nav-service-partner">
                 <strong data-od-id="nav-service-partner-title">年度共创伙伴</strong>
-                <small data-od-id="nav-service-partner-copy">围绕月度内容支持、季度复盘与持续迭代建立长期合作节奏。</small>
               </a>
             </div>
           </div>

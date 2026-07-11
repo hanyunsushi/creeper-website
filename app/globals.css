@@ -15038,8 +15038,7 @@ a {
   white-space: normal !important;
 }
 
-.od-video-showcase .lead-showcase__tab-num,
-.od-video-showcase .lead-showcase__tab.is-active .lead-showcase__tab-num {
+.od-video-showcase .lead-showcase__tab-num {
   grid-column: 1 !important;
   grid-row: 2 !important;
   color: rgba(255, 250, 240, 0.56) !important;
@@ -15055,14 +15054,18 @@ a {
   color: var(--color-ivory-light) !important;
 }
 
+.od-video-showcase .lead-showcase__tab.is-active .lead-showcase__tab-num {
+  color: var(--color-ivory-light) !important;
+}
+
 .od-video-showcase .lead-showcase__tab-bar {
   grid-column: 1 / -1 !important;
   width: 100% !important;
   height: 1px !important;
   background: currentColor !important;
   opacity: 0.32 !important;
-  transform: scaleX(0.34) !important;
-  transform-origin: left center !important;
+  transform: scaleX(1) !important;
+  transform-origin: center center !important;
 }
 
 .od-video-showcase .lead-showcase__tab.is-active .lead-showcase__tab-bar {
