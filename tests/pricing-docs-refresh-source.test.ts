@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const pricingHtml = readFileSync("public/opendesign-landing/pricing.html", "utf8");
+const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
+const docsHtml = readFileSync("public/opendesign-landing/docs.html", "utf8");
+const docsArticles = readFileSync("app/lib/docsArticles.ts", "utf8");
+const docsPage = readFileSync("app/docs/page.tsx", "utf8");
+const docsArticlePage = readFileSync("app/docs/[article]/page.tsx", "utf8");
+
+test("pricing footer groups stay top-aligned instead of stretching the method heading", () => {
+  assert.match(siteCss, /\.footer-group-wrap\s*\{[^}]*align-content:\s*start/s);
+  assert.match(siteCss, /\.footer-group-block\s*\{[^}]*align-content:\s*start/s);
+});
+
+test("pricing FAQ renders every answer as a permanently expanded row", () => {
+  assert.match(pricingHtml, /\.faq-list\s*\{[^}]*gap:\s*0;[^}]*border-radius:\s*0;[^}]*background:\s*transparent/s);
+  assert.match(pricingHtml, /\.faq-item\s*\{[^}]*background:\s*transparent;[^}]*border-bottom:\s*1px solid var\(--border\)/s);
+  assert.match(pricingHtml, /\.faq-item:first-child\s*\{[^}]*border-top:\s*1px solid var\(--border\)/s);
+  assert.equal([...pricingHtml.matchAll(/class="faq-question"/g)].length, 4);
+  assert.equal([...pricingHtml.matchAll(/class="faq-body"/g)].length, 4);
+  assert.doesNotMatch(pricingHtml, /<details|<summary|faq-item\[open\]|summary \.caret/);
+});
+
+test("pricing comparison body rows use the design-system underline hover", () => {
+  assert.match(
+    pricingHtml,
+    /table\.compare tbody td\s*\{[^}]*text-decoration:\s*underline;[^}]*text-decoration-color:\s*transparent;[^}]*text-underline-offset:\s*\.2em/s,
+  );
+  assert.match(
+    pricingHtml,
+    /table\.compare tbody tr:hover td,[\s\S]*table\.compare tbody tr:focus-within td\s*\{[^}]*text-decoration-color:\s*currentColor/s,
+  );
+  assert.doesNotMatch(pricingHtml, /table\.compare thead th:hover|table\.compare tbody tr:hover\s*\{[^}]*background:/s);
+});
+
+test("docs presents one handbook and three imported reports", () => {
+  assert.match(docsHtml, /<p class="platform-admin-sidebar__group-title">共创手册<\/p>/);
+  assert.match(docsHtml, /href="\/docs" data-docs-article-route="handbook"[^>]*>共创手册<\/a>/);
+  assert.match(docsHtml, /<p class="platform-admin-sidebar__group-title">研究报告<\/p>/);
+  assert.match(docsHtml, /href="\/docs\/personal-ip" data-docs-article-route="personal-ip"/);
+  assert.match(docsHtml, /href="\/docs\/medical-content" data-docs-article-route="medical-content"/);
+  assert.match(docsHtml, /href="\/docs\/silver-economy" data-docs-article-route="silver-economy"/);
+  assert.match(docsHtml, />个人 IP 行业研究 \(2026\)<\/a>/);
+  assert.match(docsHtml, />医疗与医美内容研究 \(2026\)<\/a>/);
+  assert.match(docsHtml, />银发经济品牌研究 \(2026\)<\/a>/);
+  assert.match(docsArticles, /label:\s*"个人 IP 行业研究 \(2026\)"/);
+  assert.match(docsArticles, /label:\s*"医疗与医美内容研究 \(2026\)"/);
+  assert.match(docsArticles, /label:\s*"银发经济品牌研究 \(2026\)"/);
+  assert.doesNotMatch(docsHtml, /data-docs-article-route="(?:overview|workflow|assets|operations)"/);
+
+  for (const article of ["handbook", "personal-ip", "medical-content", "silver-economy"]) {
+    assert.match(docsHtml, new RegExp(`data-docs-article="${article}"`));
+    assert.match(docsHtml, new RegExp(`data-docs-section-rail="${article}"`));
+    assert.match(docsArticles, new RegExp(`(?:"${article}"|${article}):`));
+  }
+
+  assert.match(docsPage, /docsArticle:\s*"handbook"/);
+  assert.doesNotMatch(docsHtml, /class="ra-cover"/);
+  assert.match(docsHtml, /2026 中国个人 IP 行业研究/);
+  assert.match(docsHtml, /2026 中国医疗与医美内容账号行业研究/);
+  assert.match(docsHtml, /2026 中国银发经济品牌 IP 行业研究/);
+  assert.doesNotMatch(docsHtml, /class="docs-report-article"[^>]*data-reveal/);
+  assert.match(docsArticlePage, /legacyDocsRedirects/);
+});
+
+test("the consolidated handbook owns every existing handbook section", () => {
+  for (const id of ["overview", "principles", "diagnosis", "cocreate", "delivery", "launch", "faq"]) {
+    assert.match(
+      docsHtml,
+      new RegExp(`<section id="${id}" data-docs-article="handbook"`),
+    );
+  }
+});
+
+test("each report exposes its section headings to the right chapter rail", () => {
+  const reportContracts = [
+    ["personal-ip", "personal-ip-section-01", "市场阶段：流量红利收窄，经营能力分化"],
+    ["medical-content", "medical-content-section-01", "行业判断：从身份流量转向可验证信任"],
+    ["silver-economy", "silver-economy-section-01", "行业判断：人口增长之外，需求正在分化"],
+  ] as const;
+
+  for (const [article, firstId, firstTitle] of reportContracts) {
+    assert.match(
+      docsHtml,
+      new RegExp(`<section[^>]*id="${firstId}"[^>]*data-docs-article="${article}"`),
+    );
+    assert.match(docsHtml, new RegExp(`<a[^>]*href="#${firstId}"[^>]*>${firstTitle}<\\/a>`));
+  }
+});

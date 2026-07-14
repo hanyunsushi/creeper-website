@@ -7,7 +7,7 @@
   --accent: #002fa7;
   --accent-on: #ffffff;
   --mono: "JetBrains Mono", "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, "PingFang SC",
+  --sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, "Source Han Sans SC",
     "Hiragino Sans GB", sans-serif;
 
   position: fixed;

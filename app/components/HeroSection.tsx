@@ -14,7 +14,7 @@ const HeroSection = () => {
           <div className="atelier-section-label hero-ateliers-label">
             <span>I</span>
             <span>Opening Index</span>
-            <small>Creeper & Co / Issue 01</small>
+            <small>Kreeper & Co / Issue 01</small>
           </div>
           <h1 className="hero-title">
             {hero.title}
@@ -53,7 +53,7 @@ const HeroSection = () => {
           <span className="atelier-shape atelier-shape-leaf" />
         </div>
 
-        <div className="atelier-rings" aria-label="Creeper & Co operating signals">
+        <div className="atelier-rings" aria-label="Kreeper & Co operating signals">
           <div>
             <strong>03</strong>
             <span>Core pillars</span>

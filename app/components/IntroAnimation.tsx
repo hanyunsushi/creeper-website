@@ -27,7 +27,7 @@ interface IntroVideoPreviewProps {
   frameOverride?: number | null;
 }
 
-const INTRO_COPY = "Creeper & Co";
+const INTRO_COPY = "Kreeper & Co";
 const INTRO_FPS = 60;
 const INTRO_DURATION_SECONDS = 76.42;
 const INTRO_DURATION_FRAMES = Math.round(INTRO_DURATION_SECONDS * INTRO_FPS);

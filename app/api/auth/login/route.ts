@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const response = NextResponse.json(toPublicAuthPayload(result));
     const writer = response.cookies as unknown as CookieWriter;
     if (result.kind === "two-factor") {
-      if (!result.tempToken) throw new Error("Sub2API omitted the temporary 2FA token");
+      if (!result.tempToken) throw new Error("Kreeper & AI 未返回临时双重验证凭据");
       writeTwoFactorCookie(writer, result.tempToken);
     } else {
       writeSessionCookies(writer, result.tokens, result.remember);

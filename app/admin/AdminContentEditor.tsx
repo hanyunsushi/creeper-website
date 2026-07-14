@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink, LogOut, RotateCcw, Save } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ExternalLink, RotateCcw, Save } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Scope = "global" | "home" | "login" | "register" | "contact" | "pricing" | "pricing-v1" | "docs";
 
@@ -42,6 +42,62 @@ const pages: Array<{ id: Scope; label: string; preview: string; group: string }>
 
 const groups = ["全局", "页面", "账户"];
 
+function AdminScopePicker({ scope, onChange }: { scope: Scope; onChange(nextScope: Scope): void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const current = pages.find((page) => page.id === scope) ?? pages[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [open]);
+
+  return (
+    <div className={`admin-select${open ? " is-open" : ""}`} ref={root}>
+      <span>选择页面</span>
+      <button
+        type="button"
+        className="admin-select__trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="admin-page-select-menu"
+        onClick={() => setOpen((currentOpen) => !currentOpen)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+        data-testid="admin-page-select"
+      >
+        <span>{current.label}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <div className="admin-select__menu" id="admin-page-select-menu" role="listbox" aria-label="选择页面">
+        {pages.map((page) => (
+          <button
+            key={page.id}
+            type="button"
+            role="option"
+            aria-selected={scope === page.id}
+            onClick={() => {
+              setOpen(false);
+              onChange(page.id);
+            }}
+          >
+            {page.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const fetchJson = async <T,>(url: string, init?: RequestInit): Promise<T> => {
   const response = await fetch(url, {
     ...init,
@@ -60,14 +116,13 @@ const fetchJson = async <T,>(url: string, init?: RequestInit): Promise<T> => {
 };
 
 export default function AdminContentEditor() {
-  const [user, setUser] = useState<User | null>(null);
   const [sub2PublicUrl, setSub2PublicUrl] = useState("http://127.0.0.1:8080");
   const [scope, setScope] = useState<Scope>("global");
   const [content, setContent] = useState<ScopeResponse | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [resets, setResets] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState<"loading" | "ready" | "saving" | "forbidden" | "error">("loading");
-  const [message, setMessage] = useState("正在核验 Sub2 管理员身份…");
+  const [message, setMessage] = useState("正在核验 Kreeper & AI 管理员身份…");
 
   const loadScope = useCallback(async (nextScope: Scope) => {
     setStatus("loading");
@@ -87,7 +142,7 @@ export default function AdminContentEditor() {
       }
       if (statusCode === 403) {
         setStatus("forbidden");
-        setMessage("当前 Sub2 账号不是管理员，无法进入本站后台。");
+        setMessage("当前 Kreeper & AI 账号不是管理员，无法进入本站后台。");
         return;
       }
       setStatus("error");
@@ -103,10 +158,9 @@ export default function AdminContentEditor() {
       .then(([session, settings]) => {
         if (session.user.role !== "admin") {
           setStatus("forbidden");
-          setMessage("当前 Sub2 账号不是管理员，无法进入本站后台。");
+          setMessage("当前 Kreeper & AI 账号不是管理员，无法进入本站后台。");
           return;
         }
-        setUser(session.user);
         setSub2PublicUrl(settings.sub2_public_url);
         void loadScope(scope);
       })
@@ -170,21 +224,16 @@ export default function AdminContentEditor() {
     setResets((current) => new Set(current).add(field.id));
   };
 
-  const logout = async () => {
-    await fetchJson("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => undefined);
-    window.location.assign("/");
-  };
-
   const currentPage = pages.find((page) => page.id === scope) ?? pages[0];
 
   if (status === "forbidden") {
     return (
       <main className="admin-gate">
         <p className="admin-kicker">Access</p>
-        <h1>需要 Sub2 管理员身份</h1>
+        <h1>需要 Kreeper & AI 管理员身份</h1>
         <p>{message}</p>
         <div className="admin-actions">
-          <a className="btn primary" href={`${sub2PublicUrl}/login`} data-testid="admin-sub2-login">前往 Sub2 登录</a>
+          <a className="btn primary" href={`${sub2PublicUrl}/login`} data-testid="admin-sub2-login">前往 Kreeper & AI 登录</a>
           <a className="btn secondary" href="/" data-testid="admin-gate-return">返回网站</a>
         </div>
       </main>
@@ -194,20 +243,9 @@ export default function AdminContentEditor() {
   return (
     <main className="admin-shell">
       <aside className="admin-rail" aria-label="页面文案导航">
-        <div className="admin-rail__identity">
-          <span className="admin-kicker">Website editor</span>
-          <strong>页面文案</strong>
+        <div className="admin-mobile-select">
+          <AdminScopePicker scope={scope} onChange={changeScope} />
         </div>
-        <label className="admin-mobile-select">
-          <span>选择页面</span>
-          <select
-            value={scope}
-            onChange={(event) => changeScope(event.target.value as Scope)}
-            data-testid="admin-page-select"
-          >
-            {pages.map((page) => <option key={page.id} value={page.id}>{page.label}</option>)}
-          </select>
-        </label>
         <nav className="admin-rail__groups">
           {groups.map((group) => (
             <section key={group}>
@@ -230,21 +268,6 @@ export default function AdminContentEditor() {
       </aside>
 
       <section className="admin-workspace">
-        <header className="admin-toolbar">
-          <div className="admin-toolbar__identity">
-            <span>{user?.username || user?.email || "Sub2 管理员"}</span>
-            <span className="admin-role">admin</span>
-          </div>
-          <div className="admin-toolbar__tools">
-            <a href={`${sub2PublicUrl}/admin/dashboard`} target="_blank" rel="noreferrer" data-testid="admin-sub2-dashboard">
-              Sub2 后台 <ExternalLink size={15} aria-hidden="true" />
-            </a>
-            <button type="button" onClick={logout} data-testid="admin-logout">
-              退出 <LogOut size={15} aria-hidden="true" />
-            </button>
-          </div>
-        </header>
-
         <div className="admin-page-head">
           <div>
             <p className="admin-kicker">Content / {scope}</p>

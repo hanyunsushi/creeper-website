@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { unstable_noStore as noStore } from "next/cache";
 import { notFound } from "next/navigation";
+import { getSub2PublicUrl } from "./sub2/client";
 import { applyContentOverrides, extractContentDefaults } from "./content/render";
 import { ContentStoreCorruptError, websiteContentStore } from "./content/store";
 import type { ContentOverrides, ContentScope } from "./content/types";
@@ -56,10 +57,13 @@ const extractAll = (source: string, regexp: RegExp) => Array.from(source.matchAl
 
 export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
   <div class="page-wrapper topbar-inner">
-    <a class="brand" href="/" data-od-id="brand-link">Creeper &amp; Co</a>
+    <a class="brand brand-motion" href="/" data-kreeper-brand aria-label="Kreeper &amp; Co">
+      <span class="brand-motion__lottie" data-kreeper-brand-lottie aria-hidden="true"></span>
+      <span class="brand-motion__label" data-od-id="brand-link" data-kreeper-brand-label>Kreeper &amp; Co</span>
+    </a>
     <nav class="nav" aria-label="主导航" data-od-id="main-nav">
       <div class="nav-demo" data-od-id="nav-services">
-        <a class="nav-item" href="/#services" aria-haspopup="true" data-od-id="nav-services-trigger">
+        <a class="nav-item" href="/#services" aria-haspopup="true" aria-expanded="false" data-od-id="nav-services-trigger">
           <span data-od-id="nav-services-label">服务</span>
           <span class="caret" aria-hidden="true"></span>
         </a>
@@ -67,13 +71,13 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
           <div class="mega mega-single">
             <div class="mega-list">
               <a class="mega-card" href="/pricing" data-od-id="nav-service-sprint">
-                <strong data-od-id="nav-service-sprint-title">品牌启动冲刺</strong>
+                <strong data-od-id="nav-service-sprint-title">影像制作</strong>
               </a>
               <a class="mega-card" href="/pricing" data-od-id="nav-service-system">
-                <strong data-od-id="nav-service-system-title">文化科技品牌系统</strong>
+                <strong data-od-id="nav-service-system-title">品牌与 IP 运营</strong>
               </a>
               <a class="mega-card" href="/contact" data-od-id="nav-service-partner">
-                <strong data-od-id="nav-service-partner-title">年度共创伙伴</strong>
+                <strong data-od-id="nav-service-partner-title">内容创意与运营</strong>
               </a>
             </div>
           </div>
@@ -95,13 +99,78 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
   </div>
 </header>`;
 
+export type CanonicalTopbarUser = {
+  id: number;
+  username: string;
+  email: string;
+  role: "admin" | "user";
+};
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>'"]/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;",
+  })[character] ?? character);
+
+const authenticatedNavActions = (user: CanonicalTopbarUser) => {
+  const accountName = escapeHtml(user.username || user.email);
+  const adminAction = user.role === "admin"
+    ? `<a class="mega-card" href="/admin" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>网站后台</strong></a>
+              <a class="mega-card" href="${escapeHtml(`${getSub2PublicUrl()}/admin/dashboard`)}" target="_blank" rel="noreferrer" role="menuitem" tabindex="-1" data-testid="auth-sub2-dashboard"><strong>Kreeper &amp; AI 后台</strong></a>`
+    : "";
+
+  return `<div class="nav-actions" data-od-id="nav-actions">
+      <div class="auth-session-actions" data-testid="auth-session-actions">
+        <div class="auth-account-menu">
+          <button class="nav-item auth-account-trigger" type="button" aria-haspopup="menu" aria-expanded="false" data-testid="auth-account-trigger">
+            <span data-testid="auth-session-name">${accountName}</span>
+            <span class="caret" aria-hidden="true"></span>
+          </button>
+          <div class="auth-account-panel" role="menu" aria-label="账户操作" aria-hidden="true" data-testid="auth-account-menu">
+            <div class="mega mega-single auth-account-paper">
+              ${adminAction}
+              <button class="mega-card" type="button" role="menuitem" tabindex="-1" data-testid="auth-logout"><strong>退出登录</strong></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="split-cta" aria-label="开始合作" data-testid="auth-collaboration-cta" data-od-id="header-split-cta">
+        <a href="/contact" data-od-id="nav-register-label">开始合作</a>
+        <a class="split-trigger" href="/pricing" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
+      </div>
+    </div>`;
+};
+
+export const getCanonicalTopbarMarkup = (user?: CanonicalTopbarUser | null) =>
+  user
+    ? CANONICAL_TOPBAR.replace(/<div class="nav-actions" data-od-id="nav-actions">[\s\S]*?<\/div>\n    <button class="nav-toggle"/, `${authenticatedNavActions(user)}\n    <button class="nav-toggle"`)
+    : CANONICAL_TOPBAR;
+
+const readContentOverrides = async (): Promise<ContentOverrides> => {
+  try {
+    return await websiteContentStore.readOverrides();
+  } catch (error) {
+    if (!(error instanceof ContentStoreCorruptError)) throw error;
+    console.error("Website content overrides are corrupt; rendering source defaults.");
+    return {};
+  }
+};
+
+export const getCanonicalTopbar = async (user?: CanonicalTopbarUser | null) => {
+  noStore();
+  return applyContentOverrides(getCanonicalTopbarMarkup(user), await readContentOverrides(), ["global"]);
+};
+
 export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od-id="footer">
   <div class="footer-contain">
     <nav class="footer-grid" aria-label="页脚导航">
       <div class="footer-grid-logo">
-        <a class="footer-logo-mark" href="/" aria-label="Creeper & Co 首页">C&amp;</a>
+        <span class="footer-logo-mark" aria-hidden="true"><img src="/site-logo.png?v=10" alt=""></span>
         <div class="footer-bottom-contain">
-          <div class="footer-bottom-text"><span>© 2026 Creeper &amp; Co</span><br><span data-od-id="footer-tagline">WILL makes it happen · 志所在，事竟成</span></div>
+          <div class="footer-bottom-text"><span>© 2026 Kreeper &amp; Co</span><br><span data-od-id="footer-tagline">WILL makes it happen · 志所在，事竟成</span></div>
           <ul class="footer-bottom-list" aria-label="常用入口">
             <li><a href="/contact" class="footer-bottom-link" aria-label="联系"><svg viewBox="0 0 32 32" fill="none"><path d="M5 9.5C5 8.12 6.12 7 7.5 7h17C25.88 7 27 8.12 27 9.5v13c0 1.38-1.12 2.5-2.5 2.5h-17A2.5 2.5 0 0 1 5 22.5v-13Z" stroke="currentColor" stroke-width="2"/><path d="m7 10 9 7 9-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
             <li><a href="/docs" class="footer-bottom-link" aria-label="文档"><svg viewBox="0 0 32 32" fill="none"><path d="M9 5h10l4 4v18H9V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 5v5h5M12 15h8M12 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></li>
@@ -114,9 +183,9 @@ export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od
           <div class="footer-group-block">
             <h3 class="footer-group-title" data-od-id="footer-service-title">服务</h3>
             <ul class="footer-group-list">
-              <li><a href="/pricing" class="footer-link" data-od-id="footer-service-sprint">品牌启动冲刺</a></li>
-              <li><a href="/pricing" class="footer-link" data-od-id="footer-service-system">文化科技品牌系统</a></li>
-              <li><a href="/contact" class="footer-link" data-od-id="footer-service-partner">年度共创伙伴</a></li>
+              <li><a href="/pricing" class="footer-link" data-od-id="footer-service-sprint">影像制作</a></li>
+              <li><a href="/pricing" class="footer-link" data-od-id="footer-service-system">品牌与 IP 运营</a></li>
+              <li><a href="/contact" class="footer-link" data-od-id="footer-service-partner">内容创意与运营</a></li>
             </ul>
           </div>
           <div class="footer-group-block">
@@ -195,8 +264,19 @@ export const rewriteOpenDesignHtml = (source: string) =>
 const replaceFooter = (source: string) =>
   source.replace(/<footer\b[^>]*data-od-id=(["'])footer\1[^>]*>[\s\S]*?<\/footer>/i, CANONICAL_FOOTER);
 
-const replaceTopbar = (source: string) =>
-  source.replace(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i, CANONICAL_TOPBAR);
+const replaceTopbar = (source: string, topbarMarkup: string) =>
+  source.replace(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i, topbarMarkup);
+
+export const addTopbarPageTitle = (topbarMarkup: string, title: string, modifierClass: string) =>
+  topbarMarkup.replace(
+    '<div class="page-wrapper topbar-inner">',
+    `<span class="topbar-page-title ${modifierClass}" aria-label="${escapeHtml(title)}">${escapeHtml(title)}</span>\n  <div class="page-wrapper topbar-inner">`,
+  );
+
+const getPageTopbarMarkup = (page: OpenDesignPageName, topbarMarkup: string) =>
+  page === "docs"
+    ? addTopbarPageTitle(topbarMarkup, "文档", "docs-topbar-title")
+    : topbarMarkup;
 
 const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) => {
   const scope = page === "index" ? ".od-base-page" : `.od-static-page--${page}`;
@@ -216,9 +296,9 @@ const pageScope = (page: OpenDesignPageName): ContentScope | undefined => {
   return undefined;
 };
 
-const defaultBodyForPage = (page: OpenDesignPageName, rawBody: string) =>
+const defaultBodyForPage = (page: OpenDesignPageName, rawBody: string, topbarMarkup = CANONICAL_TOPBAR) =>
   rewriteOpenDesignHtml(
-    replaceFooter(replaceTopbar(rawBody))
+    replaceFooter(replaceTopbar(rawBody, getPageTopbarMarkup(page, topbarMarkup)))
       .replace(/<script\b[\s\S]*?<\/script>/gi, "")
       .replace(/<style\b[\s\S]*?<\/style>/gi, ""),
   );
@@ -231,7 +311,10 @@ export const getOpenDesignContentDefaults = (scope: ContentScope) => {
   return extractContentDefaults(defaultBodyForPage(page, rawBody), scope);
 };
 
-export const parseOpenDesignPage = async (page: OpenDesignPageName): Promise<ParsedOpenDesignPage> => {
+export const parseOpenDesignPage = async (
+  page: OpenDesignPageName,
+  user?: CanonicalTopbarUser | null,
+): Promise<ParsedOpenDesignPage> => {
   noStore();
   const file = path.join(OPEN_DESIGN_PUBLIC_DIR, openDesignPages[page]);
   if (!existsSync(file)) {
@@ -258,16 +341,10 @@ export const parseOpenDesignPage = async (page: OpenDesignPageName): Promise<Par
   const inlineScripts = extractAll(rawBody, /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi).map((match) => ({
     content: match[1],
   }));
-  let overrides: ContentOverrides = {};
-  try {
-    overrides = await websiteContentStore.readOverrides();
-  } catch (error) {
-    if (!(error instanceof ContentStoreCorruptError)) throw error;
-    console.error("Website content overrides are corrupt; rendering source defaults.");
-  }
+  const overrides = await readContentOverrides();
   const scope = pageScope(page);
   const body = applyContentOverrides(
-    defaultBodyForPage(page, rawBody),
+    defaultBodyForPage(page, rawBody, getCanonicalTopbarMarkup(user)),
     overrides,
     scope ? ["global", scope] : ["global"],
   );

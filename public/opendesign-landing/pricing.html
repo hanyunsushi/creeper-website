@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>产品价格方案 · Creeper & Co</title>
-<meta name="description" content="Creeper & Co 的品牌共创方案与价格：从品牌启动冲刺、文化科技品牌系统到年度共创伙伴，按项目阶段与节奏选择合适的合作方式。">
+<title>合作方式 · Kreeper & Co</title>
+<meta name="description" content="Kreeper & Co 围绕影像制作、品牌与 IP 运营、内容创意和数字运营，按真实业务目标组织合作。">
 <link rel="stylesheet" href="./css/site.css">
 <style>
 /* Pricing-only layout */
@@ -17,10 +17,9 @@
 .save-hint b { color: var(--accent-deep); font-weight: 500; }
 
 .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
-.price-card { position: relative; display: grid; align-content: start; gap: 18px; padding: 28px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--page); transition: background-color .22s ease, border-color .22s ease; }
-.price-card:hover { border-color: var(--border-hover); background: var(--hover-next-page); }
-.price-card.featured { background: var(--panel); border-color: var(--border); }
-.price-card.featured:hover { background: var(--raised); }
+.price-card { --price-card-bg: var(--page); position: relative; display: grid; align-content: start; gap: 18px; padding: 28px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--price-card-bg); box-shadow: none; transition: background-color 350ms ease, border-color .25s ease, box-shadow .25s ease; }
+.price-card:hover, .price-card:focus-within { border-color: var(--border-subtle); background: var(--price-card-bg); box-shadow: 0 8px 28px rgba(0, 0, 0, .08); transform: none; }
+.price-card.featured { --price-card-bg: var(--panel); border-color: var(--border); }
 .price-card__tag { position: absolute; top: -11px; left: 28px; }
 .price-card h3 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 500; }
 .price-card .rule { line-height: 1.55; }
@@ -40,30 +39,29 @@
 .compare-wrap { margin-top: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
 table.compare { width: 100%; border-collapse: collapse; background: var(--page); }
 table.compare th, table.compare td { text-align: left; padding: 15px 18px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
-table.compare thead th { background: var(--section); font-family: var(--font-display); font-weight: 500; font-size: 16px; }
-table.compare thead th:first-child { color: var(--quiet); font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+table.compare thead th { background: var(--page); font-family: var(--font-display); font-weight: 500; font-size: 16px; }
+table.compare tbody td { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; transition: text-decoration-color .2s ease; }
+table.compare tbody tr:hover td,
+table.compare tbody tr:focus-within td { text-decoration-color: currentColor; }
 table.compare td { color: var(--muted); }
 table.compare td:first-child { color: var(--fg); font-weight: 500; }
-table.compare tbody tr:hover { background: var(--section); }
 table.compare .yes { color: #6ea100; font-weight: 500; }
 table.compare .no { color: var(--color-cloud-medium); }
 table.compare tr:last-child td { border-bottom: 0; }
 
-.faq-list { display: grid; gap: 1px; margin-top: 16px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); }
-.faq-item { background: var(--section); }
-.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; font-family: var(--font-display); font-size: 19px; font-weight: 500; transition: background-color .2s ease; }
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary:hover { background: var(--hover-next-section); }
-.faq-item summary .caret { transition: transform .25s var(--ease-out); }
-.faq-item[open] summary .caret { transform: translateY(1px) rotate(180deg); }
-.faq-item .faq-body { padding: 0 22px 22px; color: var(--muted); line-height: 1.65; max-width: 76ch; }
+.faq-list { display: grid; width: 100%; min-width: 0; gap: 0; margin-top: 16px; border: 0; border-radius: 0; overflow: visible; background: transparent; }
+.faq-item { width: 100%; min-width: 0; padding: 20px 22px 22px; background: transparent; border-bottom: 1px solid var(--border); }
+.faq-item:first-child { border-top: 1px solid var(--border); }
+.faq-question { margin: 0 0 12px; font-family: var(--font-display); font-size: 19px; font-weight: 500; line-height: 1.4; }
+.faq-item .faq-body { color: var(--muted); line-height: 1.65; max-width: 76ch; }
+section[data-od-id="pricing-faq"] { width: min(100%, 790px); }
 @media (max-width: 900px) { .price-grid { grid-template-columns: 1fr; } table.compare { font-size: 13px; } table.compare th, table.compare td { padding: 12px 12px; } }
 </style>
 </head>
 <body>
 <header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
   <div class="page-wrapper topbar-inner">
-    <a class="brand" href="./index.html" data-od-id="brand-link">Creeper &amp; Co</a>
+    <a class="brand" href="./index.html" data-od-id="brand-link">Kreeper &amp; Co</a>
     <nav class="nav" aria-label="主导航" data-od-id="main-nav">
       <a class="nav-item" href="./index.html#method" data-od-id="nav-method">共创机制</a>
       <a class="nav-item" href="./pricing.html" data-od-id="nav-pricing">方案价格</a>
@@ -83,44 +81,31 @@ table.compare tr:last-child td { border-bottom: 0; }
 
 <main data-od-id="main">
   <section class="page-hero page-wrapper" data-od-id="pricing-hero">
-    <div class="breadcrumb"><a href="./index.html">首页</a> / <span>产品价格</span></div>
-    <span class="kicker">合作方案</span>
-    <h1 data-reveal data-od-id="pricing-title">选一种和你节奏相符的共创方式。</h1>
-    <p class="lead" data-reveal style="--reveal-delay:.08s" data-od-id="pricing-lead">价格不是套餐，而是把品牌工作拆成可以起步、可以放大、可以长期陪伴的三种投入。先诊断卡点，再决定从哪一档开始。</p>
+    <div class="breadcrumb"><a href="./index.html">首页</a> / <span>合作方式</span></div>
+    <span class="kicker">Working together</span>
+    <h1 data-reveal data-od-id="pricing-title">按真实工作组织合作。</h1>
+    <p class="lead" data-reveal style="--reveal-delay:.08s" data-od-id="pricing-lead">我们不预设收费金额或服务组合。范围、人员配置、更新频率、数据口径和结算方式，都以项目目标与双方确认的方案为准。</p>
   </section>
 
   <section class="shell" data-od-id="pricing-plans">
-    <div class="price-switch-row" data-reveal>
-      <div class="price-switch" data-price-switch role="tablist" aria-label="计费周期">
-        <button type="button" role="tab" aria-selected="true" data-period="monthly">按月投入</button>
-        <button type="button" role="tab" aria-selected="false" data-period="yearly">按年共创</button>
-      </div>
-      <span class="save-hint">按年共创 <b>省 2 个月</b>，并含季度复盘。</span>
-    </div>
 
     <div class="price-grid">
       <article class="price-card" data-reveal data-od-id="plan-ignition">
-        <h3 data-od-id="plan-ignition-title">品牌启动冲刺</h3>
-        <p class="rule" data-od-id="plan-ignition-copy">7–14 天，让品牌先有一套能对外使用的表达。适合刚起步或急需上线的项目。</p>
-        <div class="price-amount"><span class="num numeric" data-price data-monthly="¥28k" data-yearly="¥23k">¥28k</span><span class="per" data-per>起 / 项目</span></div>
-        <span class="price-note" data-price-note data-note-month="一次性项目制 · 按年签享 ¥23k" data-note-year="按年签享 ¥23k · 省 ¥5k">一次性项目制 · 按年签享 ¥23k</span>
-        <a class="btn secondary block" href="./register.html" data-od-id="plan-ignition-cta">从冲刺开始</a>
+        <h3 data-od-id="plan-ignition-title">影像制作</h3>
+        <p class="rule" data-od-id="plan-ignition-copy">拍摄策划、现场拍摄、剪辑、短视频与系列化影像，为品牌留下可反复调用的内容素材。</p>
+        <a class="btn secondary block" href="./contact.html" data-od-id="plan-ignition-cta">沟通影像需求</a>
         <ul class="price-list">
-          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>品牌定位与一句话表达</li>
-          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>基础视觉系统（Logo 应用 + 色板 + 字体）</li>
-          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>官网落地页 + Pitch deck</li>
-          <li class="off"><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>持续内容与渠道运营</li>
-          <li class="off"><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>季度品牌复盘</li>
+          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>拍摄策划与真实现场记录</li>
+          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>剪辑、短视频与系列化影像</li>
+          <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>可持续调用的内容素材</li>
         </ul>
       </article>
 
       <article class="price-card featured" data-reveal style="--reveal-delay:.08s" data-od-id="plan-system">
         <span class="price-card__tag"><span class="badge accent"><span class="dot"></span>最受欢迎</span></span>
-        <h3 data-od-id="plan-system-title">文化科技品牌系统</h3>
-        <p class="rule" data-od-id="plan-system-copy">策略、视觉、数字体验、内容栏目一次成型，交付一套能被团队每天使用的系统。</p>
-        <div class="price-amount"><span class="num numeric" data-price data-monthly="¥18k" data-yearly="¥15k">¥18k</span><span class="per" data-per>/ 月</span></div>
-        <span class="price-note" data-price-note data-note-month="月度计费 · 按年共创享 ¥15k/月" data-note-year="按年共创 ¥15k/月 · 省 2 个月费用">月度计费 · 按年共创享 ¥15k/月</span>
-        <a class="btn primary block" href="./register.html" data-od-id="plan-system-cta">开始共创</a>
+        <h3 data-od-id="plan-system-title">品牌与 IP 运营</h3>
+        <p class="rule" data-od-id="plan-system-copy">梳理品牌表达、IP 定位、账号形象、栏目与内容资产，让运营有清楚的辨识度。</p>
+        <a class="btn brand block" href="./contact.html" data-od-id="plan-system-cta">沟通运营目标</a>
         <ul class="price-list">
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>包含启动冲刺全部内容</li>
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>完整品牌系统 + 组件库</li>
@@ -131,11 +116,9 @@ table.compare tr:last-child td { border-bottom: 0; }
       </article>
 
       <article class="price-card" data-reveal style="--reveal-delay:.16s" data-od-id="plan-annual">
-        <h3 data-od-id="plan-annual-title">年度共创伙伴</h3>
-        <p class="rule" data-od-id="plan-annual-copy">月度交付、季度复盘、持续增长。把 Creeper &amp; Co 当作你的外部品牌团队。</p>
-        <div class="price-amount"><span class="num numeric" data-price data-monthly="定制" data-yearly="定制">定制</span><span class="per" data-per>按需报价</span></div>
-        <span class="price-note" data-price-note data-note-month="通常低于同级外部品牌团队 50%" data-note-year="通常低于同级外部品牌团队 50%">通常低于同级外部品牌团队 50%</span>
-        <a class="btn secondary block" href="./contact.html" data-od-id="plan-annual-cta">预约洽谈</a>
+        <h3 data-od-id="plan-annual-title">内容创意与数字运营</h3>
+        <p class="rule" data-od-id="plan-annual-copy">以选题、脚本、栏目、视觉表达、平台运营与数据复盘，让内容进入合适渠道，边做边校正。</p>
+        <a class="btn secondary block" href="./contact.html" data-od-id="plan-annual-cta">沟通服务组合</a>
         <ul class="price-list">
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>包含品牌系统全部内容</li>
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>专属共创小组 + 月度节奏</li>
@@ -143,7 +126,7 @@ table.compare tr:last-child td { border-bottom: 0; }
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>数据回顾与增长材料沉淀</li>
           <li><svg class="check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>优先响应与顾问支持</li>
         </ul>
-        <p class="value-anchor">把 Creeper &amp; Co 当作常驻品牌团队——而不是每次临时发包。</p>
+        <p class="value-anchor">把 Kreeper &amp; Co 当作常驻品牌团队——而不是每次临时发包。</p>
       </article>
     </div>
   </section>
@@ -177,10 +160,10 @@ table.compare tr:last-child td { border-bottom: 0; }
       <h2 data-od-id="pricing-faq-title">关于合作方式的几个问题。</h2>
     </div>
     <div class="faq-list" data-reveal style="--reveal-delay:.06s">
-      <details class="faq-item"><summary>可以先做诊断再决定方案吗？<span class="caret" aria-hidden="true"></span></summary><div class="faq-body">可以，也建议这样。我们会先用品牌诊断表判断卡点在定位、视觉、内容还是转化承接，再给出从哪一档起步的建议，避免一上来就买错方案。</div></details>
-      <details class="faq-item"><summary>启动冲刺和品牌系统能衔接吗？<span class="caret" aria-hidden="true"></span></summary><div class="faq-body">能。启动冲刺交付的定位与基础视觉会直接作为品牌系统的起点，不会推倒重来。很多客户从冲刺开始，验证方向后再升级为系统或年度共创。</div></details>
-      <details class="faq-item"><summary>价格包含哪些交付物？<span class="caret" aria-hidden="true"></span></summary><div class="faq-body">每一档都会在启动前明确交付清单、评审节点和时间窗口。冲刺以项目计价，品牌系统按月，年度共创根据范围定制报价。所有交付都围绕“能执行、可复用”组织。</div></details>
-      <details class="faq-item"><summary>如果只需要官网或小程序呢？<span class="caret" aria-hidden="true"></span></summary><div class="faq-body">可以在联系页说明具体范围，我们会拆出对应的轻量共创框架，而不是强行套用完整系统。</div></details>
+      <article class="faq-item"><h3 class="faq-question">如何确定服务范围？</h3><div class="faq-body">先了解业务、行业语境、目标受众、现有内容与平台情况，再共同确认问题边界和合作目标。</div></article>
+      <article class="faq-item"><h3 class="faq-question">可以只做拍摄或内容运营吗？</h3><div class="faq-body">可以。服务可以按真实需求组合；我们会明确内容形态、人员配置、更新频率与协作边界。</div></article>
+      <article class="faq-item"><h3 class="faq-question">如何约定费用和结算？</h3><div class="faq-body">合作可采用月固定服务费、结果协同分成或组合模式。所有商业条款、数据口径和结算方式，以双方协议为准。</div></article>
+      <article class="faq-item"><h3 class="faq-question">医疗类项目可以合作吗？</h3><div class="faq-body">可以。内容、广告与导流方式须遵循法规、行业要求和平台规则；资质、诊疗信息与审核责任由相应主体依法负责。</div></article>
     </div>
     <div class="btn-row" data-reveal style="justify-content:center;margin-top:32px">
       <a class="btn primary" href="./register.html">免费注册看示例</a>
@@ -192,8 +175,8 @@ table.compare tr:last-child td { border-bottom: 0; }
 <footer class="site-footer" data-od-id="footer">
   <div class="footer-grid">
     <div class="footer-brand">
-      <h3>Creeper &amp; Co</h3>
-      <p>文化科技创意公司。以文化理解、技术落地和创意执行，让有志向的品牌被看见、被信任、被传播。</p>
+      <h3>Kreeper &amp; Co</h3>
+      <p>以影像留住现场，以创意梳理表达，以运营延展传播。</p>
     </div>
     <div class="footer-col"><h4>产品</h4>
       <a href="./index.html#pillars">三支柱</a><a href="./index.html#method">共创机制</a><a href="./pricing.html">产品价格</a><a href="./docs.html">文档</a>
@@ -206,7 +189,7 @@ table.compare tr:last-child td { border-bottom: 0; }
     </div>
   </div>
   <div class="footer-base"><div class="footer-base-inner">
-    <span>Creeper &amp; Co · WILL makes it happen · 志所在，事竟成</span>
+    <span>Kreeper &amp; Co · WILL makes it happen · 志所在，事竟成</span>
     <span>Cultural × Tech × Creative</span>
   </div></div>
 </footer>

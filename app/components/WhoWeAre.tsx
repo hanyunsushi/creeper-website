@@ -9,6 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const WhoWeAre = () => {
   const containerRef = useRef<HTMLElement>(null);
   const scrollTriggersRef = useRef<ScrollTrigger[]>([]);
+  const horizontalScrollSpeed = 1.3;
 
   useGSAP(() => {
     const section = containerRef.current;
@@ -28,7 +29,7 @@ const WhoWeAre = () => {
 
     const getScrollDistance = () => {
       measureScrollWidth();
-      return Math.max(window.innerHeight * 6, maxTranslateX + window.innerHeight * 1.25);
+      return Math.max(window.innerHeight * 6, maxTranslateX + window.innerHeight * 1.25) / horizontalScrollSpeed;
     };
 
     const images = [
@@ -105,22 +106,21 @@ const WhoWeAre = () => {
       <div className="dify-layout-frame whoweare-frame">
         <aside className="whoweare-copy dify-layout-cell">
           <p className="process-detail-kicker stacked-label">
-            <span>我们的方式</span>
-            <small>Our Method</small>
+            <span>工作方式</span>
+            <small>Our way of working</small>
           </p>
           <h2 className="whoweare-brand">
-            <span>creeper</span>
+            <span>Kreeper</span>
             <small>& co</small>
           </h2>
           <p>
-            A culture-tech creative partner for brands, spaces, creators and
-            founders with quiet ambition and a need for precise impact.
+            Kreeper & Co 从业务与内容现场出发，把拍摄、创意与运营组织在同一条工作链上。
           </p>
         </aside>
         <div className="whoweare-container dify-layout-cell">
           <div className="whoweare-scroll">
             <div className="whoweare-header">
-              <h1>creeper & co</h1>
+              <h1>Kreeper &amp; Co</h1>
             </div>
 
             <div className="whoweare-img" id="whoweare-img-1">

@@ -136,7 +136,7 @@ export default function AtelierZeroRooms() {
           <blockquote>
             “独立不是小，而是重心属于自己。”
           </blockquote>
-          <div className="atelier-quote-credit">Editorial signal · Creeper & Co</div>
+          <div className="atelier-quote-credit">Editorial signal · Kreeper & Co</div>
           <div className="atelier-glyph-grid" aria-label="Abstract partner glyphs">
             {glyphPaths.map((glyph, index) => (
               <div className="atelier-glyph" key={index}>

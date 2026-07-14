@@ -30,6 +30,11 @@ const landingHtmlFiles = [
 const extractTopbar = (source) =>
   source.match(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i)?.[0] ?? "";
 
+const globeAssetPaths = (html) => ({
+  script: html.match(/<script[^>]+src="\.\/assets\/([^"']+\.js)"/)?.[1],
+  stylesheet: html.match(/<link[^>]+href="\.\/assets\/([^"']+\.css)"/)?.[1],
+});
+
 const checks = [
   {
     name: "homepage is directly based on the Open Design landing component",
@@ -108,16 +113,14 @@ const checks = [
     },
   },
   {
-    name: "global project header is hidden on every Open Design-owned route",
+    name: "legacy React header system is removed from the global layout",
     pass: () => {
-      const source = read("app/components/HeaderWrapper.tsx");
+      const source = read("app/layout.tsx");
       return (
-        source.includes("openDesignOwnedRoutes") &&
-        ["/", "/contact", "/docs", "/pricing", "/pricing-v1", "/login", "/register", "/example", "/globe"].every((route) =>
-          source.includes(`'${route}'`),
-        ) &&
-        source.includes("openDesignOwnedRoutes.has(pathname)") &&
-        source.includes("return null")
+        !existsSync(join("app/components/HeaderWrapper.tsx")) &&
+        !existsSync(join("app/components/Header.tsx")) &&
+        !source.includes("HeaderWrapper") &&
+        !source.includes("HeaderVisibilityProvider")
       );
     },
   },
@@ -127,7 +130,8 @@ const checks = [
       const source = read("app/components/OpenDesignBaseLanding.tsx");
       const exported = read("public/opendesign-landing/index.html");
       return (
-        source.includes('parseOpenDesignPage("index")') &&
+        source.includes('parseOpenDesignPage("index", initialUser)') &&
+        source.includes("getInitialTopbarUser") &&
         source.includes('href="/opendesign-landing/css/site.css"') &&
         source.includes("dangerouslySetInnerHTML") &&
         source.includes("data-od-react-slot=\"video\"") &&
@@ -158,7 +162,7 @@ const checks = [
     },
   },
   {
-    name: "Open Design routes share one canonical topbar without the pillars link",
+    name: "Open Design routes share one canonical nav while page titles align with their left rails",
     pass: () => {
       const parser = read("app/lib/openDesignPage.ts");
       const topbarStart = parser.indexOf("const CANONICAL_TOPBAR");
@@ -183,7 +187,14 @@ const checks = [
         topbar.indexOf('data-od-id="nav-method"') >= 0 &&
         topbar.indexOf('data-od-id="nav-services"') < topbar.indexOf('data-od-id="nav-method"') &&
         !topbar.includes("我的服务") &&
-        parser.includes("replaceTopbar(rawBody)") &&
+        !topbar.includes("docs-topbar-title") &&
+        parser.includes('topbar-page-title ${modifierClass}') &&
+        parser.includes('addTopbarPageTitle(topbarMarkup, "文档", "docs-topbar-title")') &&
+        parser.includes("getPageTopbarMarkup") &&
+        parser.includes("replaceTopbar(rawBody, getPageTopbarMarkup(page, topbarMarkup))") &&
+        !read("public/opendesign-landing/docs.html").includes("docs-article-rail__title") &&
+        read("public/opendesign-landing/css/site.css").includes("left: clamp(20px, 2.5vw, 40px)") &&
+        parser.includes("getCanonicalTopbarMarkup(user)") &&
         parser.includes("<(header|div)\\b") &&
         read("public/opendesign-landing/css/site.css").includes("z-index: 120 !important") &&
         !topbar.includes("nav-pillars") &&
@@ -255,15 +266,18 @@ const checks = [
     pass: () => {
       const base = read("app/components/OpenDesignBaseLanding.tsx");
       const globeHtml = read("public/opendesign-landing/anthropic-globe/index.html");
+      const globeAssets = globeAssetPaths(globeHtml);
       return (
         base.includes('src="/opendesign-landing/anthropic-globe/index.html"') &&
-        base.includes("Creeper &amp; Co globe brand workbench visual") &&
+        base.includes("Kreeper &amp; Co globe brand workbench visual") &&
         !base.includes('img src={asset("hero.png")}') &&
         globeHtml.includes(".wordmark") &&
         globeHtml.includes("display: none !important") &&
         existsSync(join("public/opendesign-landing/anthropic-globe/index.html")) &&
-        existsSync(join("public/opendesign-landing/anthropic-globe/assets/index-2i_wQxYP.js")) &&
-        existsSync(join("public/opendesign-landing/anthropic-globe/assets/index-CUNN0Acn.css")) &&
+        Boolean(globeAssets.script) &&
+        Boolean(globeAssets.stylesheet) &&
+        existsSync(join(`public/opendesign-landing/anthropic-globe/assets/${globeAssets.script}`)) &&
+        existsSync(join(`public/opendesign-landing/anthropic-globe/assets/${globeAssets.stylesheet}`)) &&
         existsSync(join("public/opendesign-landing/anthropic-globe/worldTopoJson.json"))
       );
     },
@@ -272,14 +286,20 @@ const checks = [
     name: "anthropic globe assets are self-contained under Open Design resources",
     pass: () => {
       const html = read("public/opendesign-landing/anthropic-globe/index.html");
-      const js = read("public/opendesign-landing/anthropic-globe/assets/index-2i_wQxYP.js");
-      const css = read("public/opendesign-landing/anthropic-globe/assets/index-CUNN0Acn.css");
+      const assets = globeAssetPaths(html);
+      if (!assets.script || !assets.stylesheet) return false;
+      const js = read(`public/opendesign-landing/anthropic-globe/assets/${assets.script}`);
+      const css = read(`public/opendesign-landing/anthropic-globe/assets/${assets.stylesheet}`);
       const landingCss = read("public/opendesign-landing/css/site.css");
       return (
-        html.includes('src="./assets/index-2i_wQxYP.js"') &&
-        html.includes('href="./assets/index-CUNN0Acn.css"') &&
         js.includes('fetch("./worldTopoJson.json")') &&
-        js.includes("Fy=3;") &&
+        js.includes("is-behind") &&
+        js.includes("--globe-radius") &&
+        js.includes("clipAngle(null)") &&
+        js.includes("globe-labels-inside-mask") &&
+        js.includes("globe-labels-outside-mask") &&
+        css.includes("city-svg-label--muted") &&
+        !html.includes(".city-location.is-behind") &&
         css.includes("url(../fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2)") &&
         landingCss.includes("transform: scale(1)") &&
         landingCss.includes("transform-origin: 50% 50%")
@@ -389,7 +409,7 @@ const checks = [
     },
   },
   {
-    name: "pricing and contact Open Design pages keep the document scroll root unlocked",
+    name: "pricing, contact, and docs Open Design pages keep the document scroll root unlocked",
     pass: () => {
       const renderer = read("app/components/OpenDesignStaticPage.tsx");
       const runtime = read("app/components/OpenDesignStaticPageRuntime.tsx");
@@ -397,7 +417,7 @@ const checks = [
       return (
         renderer.includes("OpenDesignStaticPageRuntime") &&
         renderer.includes("<OpenDesignStaticPageRuntime page={page} />") &&
-        runtime.includes('new Set(["pricing", "contact"])') &&
+        runtime.includes('new Set(["pricing", "contact", "docs"])') &&
         runtime.includes("od-static-scroll-route") &&
         runtime.includes('root.classList.remove("od-smooth-scroll")') &&
         css.includes("html.od-static-scroll-route") &&
@@ -405,7 +425,8 @@ const checks = [
         css.includes("overflow-y: auto !important") &&
         css.includes("overflow-y: visible !important") &&
         css.includes(".od-static-page--pricing") &&
-        css.includes(".od-static-page--contact")
+        css.includes(".od-static-page--contact") &&
+        css.includes(".od-static-page--docs")
       );
     },
   },
@@ -417,21 +438,30 @@ const checks = [
       const css = read("app/admin/admin.css");
       return (
         page.includes('href="/opendesign-landing/css/site.css"') &&
-        page.includes('import { CANONICAL_TOPBAR } from "../lib/openDesignPage"') &&
-        page.includes("dangerouslySetInnerHTML={{ __html: CANONICAL_TOPBAR }}") &&
-        page.includes('<OpenDesignAuthRuntime page="admin" />') &&
+        page.includes('import { addTopbarPageTitle, getCanonicalTopbar } from "../lib/openDesignPage"') &&
+        page.includes("const initialUser = await getInitialTopbarUser()") &&
+        page.includes('addTopbarPageTitle(await getCanonicalTopbar(initialUser), "后台", "admin-topbar-title")') &&
+        page.includes("dangerouslySetInnerHTML={{ __html: topbar }}") &&
+        page.includes('<OpenDesignAuthRuntime page="admin" initialUser={initialUser} />') &&
         page.includes("AdminContentEditor") &&
         editor.includes('data-testid="admin-save"') &&
         editor.includes('data-testid="admin-preview"') &&
-        editor.includes('data-testid="admin-logout"') &&
+        !editor.includes("admin-toolbar") &&
+        !editor.includes('data-testid="admin-logout"') &&
         editor.includes('className="btn primary"') &&
         editor.includes('className="btn secondary"') &&
         editor.includes('className="btn tiny"') &&
         !editor.includes("admin-button") &&
         css.includes("--admin-page: #faf9f5") &&
         css.includes("--admin-focus: #2c84db") &&
+        css.includes("grid-template-columns: 220px minmax(0, 1fr)") &&
+        css.includes("left: calc(clamp(20px, 2.5vw, 40px) + 220px)") &&
+        css.includes("position: sticky") &&
+        css.includes("top: 104px") &&
         css.includes("min-height: 32px") &&
+        css.includes("font-size: 14px") &&
         css.includes("border-radius: 8px") &&
+        !editor.includes("admin-rail__identity") &&
         !css.includes(".admin-button")
       );
     },
@@ -442,7 +472,7 @@ const checks = [
       const admin = read("app/lib/auth/admin.ts");
       const session = read("app/lib/auth/session.ts");
       const runtime = read("app/components/OpenDesignAuthRuntime.tsx");
-      const headerWrapper = read("app/components/HeaderWrapper.tsx");
+      const layout = read("app/layout.tsx");
       return (
         admin.includes("getCurrentSub2User") &&
         admin.includes('user.role !== "admin"') &&
@@ -450,9 +480,10 @@ const checks = [
         session.includes('sameSite: "lax"') &&
         runtime.includes("/api/auth/me") &&
         runtime.includes("/api/auth/logout") &&
+        runtime.includes("useLayoutEffect") &&
         !runtime.includes("localStorage") &&
         !runtime.includes("sessionStorage") &&
-        headerWrapper.includes("'/admin'")
+        !layout.includes("HeaderWrapper")
       );
     },
   },
@@ -475,8 +506,8 @@ const checks = [
     },
   },
   {
-    name: "Dify external menu link has been removed",
-    pass: () => !read("app/components/FullScreenMenu.tsx").includes("172.31.192.1/signin"),
+    name: "obsolete React full-screen menu has been removed",
+    pass: () => !existsSync(join("app/components/FullScreenMenu.tsx")),
   },
   {
     name: "global CSS uses the Anthropic warm paper token",

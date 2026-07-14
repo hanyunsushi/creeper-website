@@ -53,7 +53,7 @@ const OpenDesignVideoShowcase = () => {
   return (
     <section
       className="lead-showcase od-video-showcase"
-      aria-label="Creeper & Co 品牌方法视频"
+      aria-label="Kreeper & Co 品牌方法视频"
     >
       <span id="technology" className="lead-showcase__anchor" aria-hidden="true" />
       <div className="od-video-showcase__launch-stage">
@@ -100,7 +100,7 @@ const OpenDesignVideoShowcase = () => {
 
         <div
           className="od-video-showcase__launch-shell"
-          aria-label="Creeper & Co 视频预览容器"
+          aria-label="Kreeper & Co 视频预览容器"
         >
           <div className="od-video-showcase__launch-shell-bar" aria-hidden="true">
             <span />

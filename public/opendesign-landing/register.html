@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>创建账户 — Creeper & Co</title>
-<meta name="description" content="创建 Creeper & Co 账户，从品牌诊断开始，把想法做成能被看见、被信任、被传播的结果。">
+<title>创建账户 — Kreeper & Co</title>
+<meta name="description" content="创建 Kreeper & Co 账户，保存项目沟通、协作进度与内容资产。">
 <link rel="stylesheet" href="./css/site.css">
 </head>
 <body>
 <header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
   <div class="page-wrapper topbar-inner">
-    <a class="brand" href="./index.html" data-od-id="brand-link">Creeper &amp; Co</a>
+    <a class="brand" href="./index.html" data-od-id="brand-link">Kreeper &amp; Co</a>
     <nav class="nav" aria-label="主导航" data-od-id="main-nav">
       <a class="nav-item" href="./index.html#method" data-od-id="nav-method">共创机制</a>
       <a class="nav-item" href="./pricing.html" data-od-id="nav-pricing">方案价格</a>
@@ -31,27 +31,27 @@
 <main class="auth" data-od-id="main">
   <section class="auth-aside" data-od-id="auth-aside">
     <div class="auth-aside-inner" data-reveal>
-      <span class="kicker">潜伏计划 · Join</span>
-      <h2 class="auth-quote" data-od-id="auth-quote">先诊断，<br>再爆发。</h2>
-      <p data-od-id="auth-aside-text">创建账户后，我们从一次品牌诊断开始：把“感觉不对”拆成定位、表达、渠道和交付问题，再决定轻量冲刺还是系统共创。</p>
+      <span class="kicker">Working together</span>
+      <h2 class="auth-quote" data-od-id="auth-quote">察势知微，<br>偕行成事。</h2>
+      <p data-od-id="auth-aside-text">创建账户后，可以保存项目沟通、协作进度与内容资产。我们从真实业务和内容现场出发，一起确定如何推进。</p>
       <div class="auth-points" data-od-id="auth-points">
-        <div class="auth-point"><span class="numeric">01</span><span>免费获取一次品牌诊断模板</span></div>
-        <div class="auth-point"><span class="numeric">02</span><span>保存项目简报与方向共识</span></div>
-        <div class="auth-point"><span class="numeric">03</span><span>随时查看交付进度与资产</span></div>
+        <div class="auth-point"><span class="numeric">01</span><span>保存业务现场与合作目标</span></div>
+        <div class="auth-point"><span class="numeric">02</span><span>查看内容协作与项目进度</span></div>
+        <div class="auth-point"><span class="numeric">03</span><span>沉淀可持续调用的内容资产</span></div>
       </div>
     </div>
   </section>
   <section class="auth-main" data-od-id="auth-main">
     <div class="auth-card" data-reveal data-reveal-delay=".06s">
       <div class="auth-view-header">
-        <span class="kicker">开始共创</span>
+        <span class="kicker">开始协作</span>
         <h1 class="auth-title" data-od-id="register-title">创建账户</h1>
         <p class="auth-sub"><span data-od-id="register-sub-copy">已有账户？</span><a href="./login.html">直接登录</a>。</p>
       </div>
       <form data-auth-form="register" data-od-id="register-form" novalidate>
         <div class="field">
           <label for="username">用户名<span aria-hidden="true"> *</span></label>
-          <input id="username" name="username" required placeholder="用于本站和 Sub2" autocomplete="username" data-od-id="register-username" data-testid="register-username">
+          <input id="username" name="username" required placeholder="用于本站和 Kreeper &amp; AI" autocomplete="username" data-od-id="register-username" data-testid="register-username">
           <span class="field-error" aria-live="polite"></span>
         </div>
         <div class="field">
@@ -69,7 +69,7 @@
         </div>
         <div class="field" data-auth-invitation hidden>
           <label for="invitation_code">邀请码<span aria-hidden="true"> *</span></label>
-          <input id="invitation_code" name="invitation_code" autocomplete="off" placeholder="输入 Sub2 邀请码" disabled data-testid="register-invitation-code">
+          <input id="invitation_code" name="invitation_code" autocomplete="off" placeholder="输入 Kreeper &amp; AI 邀请码" disabled data-testid="register-invitation-code">
           <span class="field-error" aria-live="polite"></span>
         </div>
         <div data-auth-turnstile data-testid="register-turnstile" hidden></div>
@@ -93,7 +93,7 @@
         <div class="btn-row" style="margin-top:20px;">
           <button class="btn primary block" type="submit" data-od-id="register-submit" data-testid="register-submit">创建账户</button>
         </div>
-        <p class="form-status" data-form-status data-od-id="register-status">创建即代表你愿意从一次诚实的品牌诊断开始。</p>
+        <p class="form-status" data-form-status data-od-id="register-status">创建后即可保存项目沟通与协作进度。</p>
       </form>
     </div>
   </section>
@@ -101,7 +101,7 @@
 
 <style>
 .auth { position: fixed; inset: 68px 0 0; display: grid; grid-template-columns: minmax(340px, .9fr) minmax(360px, 1.1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-.auth-aside { min-height: 0; background: var(--fg); color: var(--page); display: grid; align-items: center; justify-items: end; padding: 48px clamp(32px, 5vw, 64px); }
+.auth-aside { min-height: 0; background: var(--fg); color: var(--page); display: grid; align-items: center; justify-items: center; padding: 48px clamp(32px, 5vw, 64px); }
 .auth-aside-inner { width: min(100%, 440px); display: grid; gap: 0; }
 .auth-aside .kicker { color: color-mix(in srgb, var(--page) 62%, transparent); margin-bottom: 16px; }
 .auth-aside-inner p { color: color-mix(in srgb, var(--page) 74%, transparent); line-height: 1.65; margin: 0 0 28px; }
@@ -111,7 +111,7 @@
 .auth-point:hover, .auth-point:focus-within { background: color-mix(in srgb, var(--page) 7%, transparent); color: color-mix(in srgb, var(--page) 94%, transparent); }
 .auth-point .numeric { color: color-mix(in srgb, var(--page) 55%, transparent); font-family: var(--font-mono); font-size: 12px; padding-top: 2px; transition: color .18s ease; }
 .auth-point:hover .numeric, .auth-point:focus-within .numeric { color: color-mix(in srgb, var(--page) 72%, transparent); }
-.auth-main { min-height: 0; display: grid; align-items: start; justify-items: start; padding: 0 clamp(32px, 5vw, 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.auth-main { min-height: 0; display: grid; align-items: start; justify-items: center; padding: 0 clamp(32px, 5vw, 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .auth-card { width: 100%; max-width: 460px; margin: auto 0; padding: 48px 0; }
 .auth-view-header { display: grid; gap: 6px; margin-bottom: 24px; }
 .auth-view-header .kicker, .auth-view-header .auth-sub { display: block; margin: 0; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 1.55; letter-spacing: 0; min-height: calc(1em * 1.55); text-transform: none; }

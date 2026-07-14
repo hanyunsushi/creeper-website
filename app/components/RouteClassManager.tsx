@@ -19,7 +19,7 @@ export default function RouteClassManager() {
     documentElement.classList.remove(...managedClasses);
 
     const isHome = pathname === "/";
-    const isDocs = pathname === "/docs";
+    const isDocs = pathname === "/docs" || pathname.startsWith("/docs/");
     const isAdmin = pathname === "/admin";
     const nextClasses = [
       isHome && "home-route",

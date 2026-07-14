@@ -1,22 +1,33 @@
 import Script from "next/script";
+import { DocsArticleSlug } from "../lib/docsArticles";
 import { OpenDesignPageName, parseOpenDesignPage } from "../lib/openDesignPage";
+import { getInitialTopbarUser } from "../lib/auth/topbar-session";
 import OpenDesignAuthRuntime from "./OpenDesignAuthRuntime";
 import OpenDesignStaticPageRuntime from "./OpenDesignStaticPageRuntime";
 
 export type OpenDesignStaticPageName = Exclude<OpenDesignPageName, "index">;
 
-export default async function OpenDesignStaticPage({ page }: { page: OpenDesignStaticPageName }) {
-  const parsed = await parseOpenDesignPage(page);
+export default async function OpenDesignStaticPage({
+  page,
+  docsArticle,
+}: {
+  page: OpenDesignStaticPageName;
+  docsArticle?: DocsArticleSlug;
+}) {
+  const initialUser = await getInitialTopbarUser();
+  const parsed = await parseOpenDesignPage(page, initialUser);
 
   return (
     <div
       className={`od-static-page od-static-page--${page}`}
       aria-label={parsed.title ?? `Open Design ${page} page`}
       data-od-static-page={page}
+      data-docs-article-page={page === "docs" ? docsArticle ?? "handbook" : undefined}
     >
       <OpenDesignStaticPageRuntime page={page} />
-      <OpenDesignAuthRuntime page={page} />
+      <OpenDesignAuthRuntime page={page} initialUser={initialUser} />
       <link rel="stylesheet" href="/opendesign-landing/css/site.css" />
+      <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}
       {parsed.styles.map((style, index) => (
         <style key={`${page}-style-${index}`} dangerouslySetInnerHTML={{ __html: style }} />

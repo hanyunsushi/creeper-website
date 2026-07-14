@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { useHeaderVisibility } from "../context/HeaderVisibilityContext";
 import styles from "./page.module.css";
 
 function drawAsciiField(
@@ -106,11 +105,9 @@ function AsciiBackground({ lowPower }: { lowPower: boolean }) {
 }
 
 export default function GuizangPptPreviewPage() {
-  const { setHeaderVisible } = useHeaderVisibility();
   const [lowPower, setLowPower] = useState(false);
 
   useEffect(() => {
-    setHeaderVisible(false);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -125,9 +122,8 @@ export default function GuizangPptPreviewPage() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      setHeaderVisible(true);
     };
-  }, [setHeaderVisible]);
+  }, []);
 
   return (
     <section className={styles.page} aria-label="Guizang PPT ASCII preview">

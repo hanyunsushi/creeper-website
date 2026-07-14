@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
 type PublicUser = {
@@ -9,6 +9,8 @@ type PublicUser = {
   email: string;
   role: "admin" | "user";
 };
+
+type InitialTopbarUser = PublicUser;
 
 type PublicSettings = {
   registration_enabled: boolean;
@@ -47,6 +49,7 @@ declare global {
 
 let settingsRequest: Promise<PublicSettings> | undefined;
 let turnstileScriptRequest: Promise<void> | undefined;
+const TERMS_REQUIRED_MESSAGE = "请先阅读并同意相关条款后再继续。";
 
 const fetchJson = async <T,>(url: string, init?: RequestInit): Promise<T> => {
   const response = await fetch(url, {
@@ -96,7 +99,7 @@ const validateForm = (form: HTMLFormElement) => {
   form.querySelectorAll<HTMLInputElement>("input:not(:disabled)").forEach((input) => {
     let message = "";
     const value = input.value.trim();
-    if (input.required && input.type === "checkbox" && !input.checked) message = "请先勾选此项。";
+    if (input.required && input.type === "checkbox" && !input.checked) message = TERMS_REQUIRED_MESSAGE;
     else if (input.required && !value) message = "此项为必填。";
     else if (input.type === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       message = "请填写有效的邮箱地址。";
@@ -175,7 +178,7 @@ function AccountActions({
     <>
       <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />
       <div className="split-cta" aria-label="开始合作" data-testid="auth-collaboration-cta">
-        <a href="/register" data-od-id="nav-register-label">{labels.register}</a>
+        <a href="/contact" data-od-id="nav-register-label">{labels.register}</a>
         <a className="split-trigger" href="/pricing" aria-label="查看方案">
           <span className="caret" aria-hidden="true" />
         </a>
@@ -186,17 +189,32 @@ function AccountActions({
 
 function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onLogout(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dashboardUrl, setDashboardUrl] = useState<string | null>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (user.role !== "admin") return;
+    void getSettings()
+      .then((settings) => setDashboardUrl(`${settings.sub2_public_url}/admin/dashboard`))
+      .catch(() => setDashboardUrl(null));
+  }, [user.role]);
+
+  useEffect(() => {
     if (!menuOpen) return;
+    window.dispatchEvent(new Event("od-account-menu-open"));
     const closeOnOutsidePointer = (event: PointerEvent) => {
       if (!menuRoot.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     document.addEventListener("pointerdown", closeOnOutsidePointer);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
   }, [menuOpen]);
+
+  useEffect(() => {
+    const closeForMobileNavigation = () => setMenuOpen(false);
+    window.addEventListener("od-mobile-nav-open", closeForMobileNavigation);
+    return () => window.removeEventListener("od-mobile-nav-open", closeForMobileNavigation);
+  }, []);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
@@ -245,32 +263,56 @@ function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onL
           aria-hidden={!menuOpen}
           data-testid="auth-account-menu"
         >
-          {user.role === "admin" ? (
-            <a href="/admin" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
-              后台
-            </a>
-          ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={menuOpen ? 0 : -1}
-            onClick={onLogout}
-            data-testid="auth-logout"
-          >
-            退出
-          </button>
+          <div className="mega mega-single auth-account-paper">
+            {user.role === "admin" ? (
+              <>
+                <a className="mega-card" href="/admin" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
+                  <strong>网站后台</strong>
+                </a>
+                {dashboardUrl ? (
+                  <a className="mega-card" href={dashboardUrl} target="_blank" rel="noreferrer" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-sub2-dashboard">
+                    <strong>Kreeper &amp; AI 后台</strong>
+                  </a>
+                ) : null}
+              </>
+            ) : null}
+            <button
+              className="mega-card"
+              type="button"
+              role="menuitem"
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={onLogout}
+              data-testid="auth-logout"
+            >
+              <strong>退出登录</strong>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-export default function OpenDesignAuthRuntime({ page }: { page: string }) {
+const sameUser = (left: PublicUser | undefined, right: PublicUser) =>
+  left?.id === right.id &&
+  left.username === right.username &&
+  left.email === right.email &&
+  left.role === right.role;
+
+export default function OpenDesignAuthRuntime({
+  page,
+  initialUser = null,
+}: {
+  page: string;
+  initialUser?: InitialTopbarUser | null;
+}) {
   const [navHost, setNavHost] = useState<HTMLElement | null>(null);
-  const [session, setSession] = useState<SessionState>({ status: "anonymous" });
+  const [session, setSession] = useState<SessionState>(() =>
+    initialUser ? { status: "authenticated", user: initialUser } : { status: "anonymous" },
+  );
   const [navLabels, setNavLabels] = useState({ login: "登陆", register: "开始合作" });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = document.querySelector<HTMLElement>('[data-od-id="nav-actions"]');
     if (host) {
       setNavLabels({
@@ -281,9 +323,19 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
       setNavHost(host);
     }
 
+  }, [page]);
+
+  useEffect(() => {
+    let active = true;
     void fetchJson<{ user: PublicUser }>("/api/auth/me").then((result) => {
-      setSession({ status: "authenticated", user: result.user });
+      if (!active) return;
+      setSession((current) =>
+        current.status === "authenticated" && sameUser(current.user, result.user)
+          ? current
+          : { status: "authenticated", user: result.user },
+      );
     }).catch(() => undefined);
+    return () => { active = false; };
   }, [page]);
 
   useEffect(() => {
@@ -328,7 +380,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
 
         if (!settings.registration_enabled) {
           if (submit) submit.disabled = true;
-          setStatus(form, "Sub2 当前未开放注册，请使用已有账号登录。", "error");
+          setStatus(form, "Kreeper & AI 当前未开放注册，请使用已有账号登录。", "error");
           return;
         }
         showSetting(form.querySelector("[data-auth-email-verify]"), settings.email_verify_enabled);
@@ -339,7 +391,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
         }
 
       } catch (error) {
-        setStatus(form, error instanceof Error ? error.message : "无法读取 Sub2 登录设置。", "error");
+        setStatus(form, error instanceof Error ? error.message : "无法读取 Kreeper & AI 登录设置。", "error");
       }
     };
 
@@ -378,7 +430,8 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (!validateForm(form)) {
-        setStatus(form, "请检查表单后再继续。", "error");
+        const firstInvalid = form.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+        setStatus(form, firstInvalid?.type === "checkbox" ? TERMS_REQUIRED_MESSAGE : "请检查表单后再继续。", "error");
         return;
       }
       if (submit) {
@@ -409,7 +462,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
               submit.textContent = "验证并登录";
             }
             getInput(form, "totp_code")?.focus();
-            setStatus(form, "请输入 Sub2 双重验证码。", "ok");
+            setStatus(form, "请输入 Kreeper & AI 双重验证码。", "ok");
             return;
           }
         } else {
@@ -434,7 +487,7 @@ export default function OpenDesignAuthRuntime({ page }: { page: string }) {
         }
 
         if (result.user) setSession({ status: "authenticated", user: result.user });
-        setStatus(form, page === "login" ? "登录成功，正在进入…" : "账户已写入 Sub2，正在进入…", "ok");
+        setStatus(form, page === "login" ? "登录成功，正在进入…" : "账户已写入 Kreeper & AI，正在进入…", "ok");
         const next = new URLSearchParams(window.location.search).get("next");
         const destination = next?.startsWith("/") && !next.startsWith("//")
           ? next

@@ -1,13 +1,15 @@
 import Script from "next/script";
 import { parseOpenDesignPage } from "../lib/openDesignPage";
+import { getInitialTopbarUser } from "../lib/auth/topbar-session";
 import OpenDesignAuthRuntime from "./OpenDesignAuthRuntime";
+import OpenDesignGlobeScrollBridge from "./OpenDesignGlobeScrollBridge";
 import OpenDesignHomeSlots from "./OpenDesignHomeSlots";
 import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll";
 
 const injectIntoIndexBody = (body: string) => {
   const heroVisualPattern =
     /<div\s+class=(["'])hero-visual\1\s+data-od-id=(["'])hero-visual\2[^>]*>[\s\S]*?<\/div>/;
-  const globeVisual = `<div class="hero-visual" data-od-id="hero-visual"><iframe src="/opendesign-landing/anthropic-globe/index.html" title="Creeper &amp; Co globe brand workbench visual" loading="eager" aria-label="Creeper &amp; Co globe brand workbench visual"></iframe></div>`;
+  const globeVisual = `<div class="hero-visual" data-od-id="hero-visual"><iframe src="/opendesign-landing/anthropic-globe/index.html" title="Kreeper &amp; Co globe brand workbench visual" loading="eager" aria-label="Kreeper &amp; Co globe brand workbench visual"></iframe></div>`;
 
   const withGlobe = body.replace(heroVisualPattern, globeVisual);
   const heroEnd = "</section>";
@@ -26,14 +28,20 @@ const injectIntoIndexBody = (body: string) => {
 };
 
 export default async function OpenDesignBaseLanding() {
-  const parsed = await parseOpenDesignPage("index");
+  const initialUser = await getInitialTopbarUser();
+  const parsed = await parseOpenDesignPage("index", initialUser);
   const body = injectIntoIndexBody(parsed.body);
 
   return (
-    <div className="od-base-page" aria-label={parsed.title ?? "Creeper & Co Open Design landing base"}>
+    <div className="od-base-page" aria-label={parsed.title ?? "Kreeper & Co Open Design landing base"}>
+      <Script id="od-home-scroll-restoration" strategy="beforeInteractive">
+        {`if ("scrollRestoration" in history) history.scrollRestoration = "manual";`}
+      </Script>
       <OpenDesignSmoothScroll />
-      <OpenDesignAuthRuntime page="index" />
+      <OpenDesignGlobeScrollBridge />
+      <OpenDesignAuthRuntime page="index" initialUser={initialUser} />
       <link rel="stylesheet" href="/opendesign-landing/css/site.css" />
+      <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}
       {parsed.styles.map((style, index) => (
         <style key={`index-style-${index}`} dangerouslySetInnerHTML={{ __html: style }} />

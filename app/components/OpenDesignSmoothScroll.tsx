@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const SCROLL_REVEAL_DELAYS = [80, 260, 700, 1200];
+const SMOOTH_SCROLL_EVENT = "od-smooth-scroll-by";
 
 const easeOutExpo = (time: number) => Math.min(1, 1.001 - Math.pow(2, -10 * time));
 
@@ -38,8 +39,40 @@ export default function OpenDesignSmoothScroll() {
     const body = document.body;
     const timers = new Set<number>();
     const assetTargets = Array.from(document.querySelectorAll<HTMLImageElement | HTMLIFrameElement>(".od-base-page img, .od-base-page iframe"));
+    const scrollPositionKey = `creeper-scroll-position:${window.location.pathname}${window.location.search}`;
+    const previousScrollRestoration = window.history.scrollRestoration;
+    const hasHashTarget = Boolean(window.location.hash);
     let rafId = 0;
     let lenis: Lenis | null = null;
+
+    const readSavedScrollPosition = () => {
+      try {
+        const value = window.sessionStorage.getItem(scrollPositionKey);
+        const position = value === null ? 0 : Number(value);
+        return Number.isFinite(position) ? Math.max(0, position) : 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const saveScrollPosition = () => {
+      if (hasHashTarget) return;
+      try {
+        window.sessionStorage.setItem(scrollPositionKey, String(window.scrollY));
+      } catch {
+        // Session storage is optional; the current native position remains a safe fallback.
+      }
+    };
+
+    const restoreScrollPosition = () => {
+      if (hasHashTarget) return;
+      const position = readSavedScrollPosition();
+      if (lenis) {
+        lenis.scrollTo(position, { immediate: true, force: true });
+        return;
+      }
+      window.scrollTo({ top: position, left: 0, behavior: "auto" });
+    };
 
     const refreshScrollSystems = () => {
       lenis?.resize();
@@ -88,6 +121,21 @@ export default function OpenDesignSmoothScroll() {
       if (!href) return;
 
       const url = new URL(href, window.location.href);
+
+      if (target.matches("[data-kreeper-brand]") && url.origin === window.location.origin && url.pathname === "/" && window.location.pathname === "/") {
+        event.preventDefault();
+        if (lenis) {
+          lenis.scrollTo(0, {
+            duration: reduceMotion.matches ? 0 : 1.05,
+            easing: easeOutExpo,
+            force: true,
+          });
+          return;
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+        return;
+      }
+
       if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || !url.hash) return;
 
       if (scrollToHash(url.hash)) {
@@ -108,11 +156,26 @@ export default function OpenDesignSmoothScroll() {
       scheduleRefresh(220);
     };
 
+    const handleSmoothScrollBy = (event: Event) => {
+      const deltaY = (event as CustomEvent<{ deltaY?: unknown }>).detail?.deltaY;
+      if (typeof deltaY !== "number" || !Number.isFinite(deltaY) || !lenis || reduceMotion.matches) return;
+
+      event.preventDefault();
+      lenis.scrollTo(lenis.targetScroll + deltaY, {
+        duration: 1.05,
+        easing: easeOutExpo,
+        force: true,
+      });
+    };
+
     root.classList.add("od-smooth-scroll");
     body.classList.add("od-smooth-scroll");
+    window.history.scrollRestoration = "manual";
     document.addEventListener("click", handleAnchorClick);
     window.addEventListener("resize", handleResize);
     window.addEventListener("load", refreshScrollSystems);
+    window.addEventListener("pagehide", saveScrollPosition);
+    window.addEventListener(SMOOTH_SCROLL_EVENT, handleSmoothScrollBy);
     assetTargets.forEach((asset) => {
       if (asset instanceof HTMLImageElement && asset.complete) return;
       asset.addEventListener("load", handleAssetSettled);
@@ -146,6 +209,12 @@ export default function OpenDesignSmoothScroll() {
       rafId = window.requestAnimationFrame(raf);
     }
 
+    window.requestAnimationFrame(() => {
+      restoreScrollPosition();
+      scheduleRefresh(80);
+      scheduleRefresh(260);
+    });
+
     SCROLL_REVEAL_DELAYS.forEach(scheduleRefresh);
     if (window.location.hash) {
       const timer = window.setTimeout(() => {
@@ -160,6 +229,8 @@ export default function OpenDesignSmoothScroll() {
       document.removeEventListener("click", handleAnchorClick);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("load", refreshScrollSystems);
+      window.removeEventListener("pagehide", saveScrollPosition);
+      window.removeEventListener(SMOOTH_SCROLL_EVENT, handleSmoothScrollBy);
       assetTargets.forEach((asset) => {
         asset.removeEventListener("load", handleAssetSettled);
         asset.removeEventListener("error", handleAssetSettled);
@@ -167,7 +238,9 @@ export default function OpenDesignSmoothScroll() {
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.clear();
       if (rafId) window.cancelAnimationFrame(rafId);
+      saveScrollPosition();
       lenis?.destroy();
+      window.history.scrollRestoration = previousScrollRestoration;
       ScrollTrigger.update();
       root.classList.remove("od-smooth-scroll");
       body.classList.remove("od-smooth-scroll");

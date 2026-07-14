@@ -66,8 +66,8 @@ export async function requestSub2<T>(
     );
   } catch (error) {
     const message = error instanceof Error && error.name === "TimeoutError"
-      ? "Sub2API request timed out"
-      : "Sub2API is unavailable";
+      ? "Kreeper & AI 服务请求超时"
+      : "Kreeper & AI 服务暂不可用";
     throw new Sub2RequestError(503, message);
   }
 
@@ -77,14 +77,14 @@ export async function requestSub2<T>(
   } catch {
     throw new Sub2RequestError(
       response.ok ? 502 : response.status,
-      response.ok ? "Sub2API returned an invalid response" : "Sub2API request failed",
+      response.ok ? "Kreeper & AI 服务返回无效响应" : "Kreeper & AI 服务请求失败",
     );
   }
 
   if (!response.ok || envelope.code !== 0 || envelope.data === undefined) {
     throw new Sub2RequestError(
       response.status,
-      envelope.message || "Sub2API request failed",
+      envelope.message || "Kreeper & AI 服务请求失败",
       envelope.reason,
       envelope.metadata,
     );
