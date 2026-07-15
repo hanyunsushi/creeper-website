@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import OpenDesignStaticPage from "../components/OpenDesignStaticPage";
 
-export default function TeamPage() {
-  redirect("/#method");
+export default async function TeamPage() {
+  return OpenDesignStaticPage({ page: "team" });
 }

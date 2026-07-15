@@ -11,6 +11,7 @@ const checkOrder = (source, snippets) =>
 
 const openDesignRoutes = [
   ["contact", "contact.html"],
+  ["team", "team.html"],
   ["docs", "docs.html"],
   ["pricing", "pricing.html"],
   ["pricing-v1", "pricing-v1.html"],
@@ -57,6 +58,7 @@ const checks = [
       [
         "public/opendesign-landing/index.html",
         "public/opendesign-landing/contact.html",
+        "public/opendesign-landing/team.html",
         "public/opendesign-landing/docs.html",
         "public/opendesign-landing/pricing.html",
         "public/opendesign-landing/pricing-v1.html",
@@ -101,11 +103,13 @@ const checks = [
       }),
   },
   {
-    name: "legacy team page no longer renders old project structure",
+    name: "team page uses the Open Design static route without the old project structure",
     pass: () => {
       const source = read("app/team/page.tsx");
       return (
-        source.includes('redirect("/#method")') &&
+        source.includes("OpenDesignStaticPage") &&
+        source.includes('page: "team"') &&
+        !source.includes("redirect(") &&
         !source.includes("DiagonalSlider") &&
         !source.includes("ProcessCards") &&
         !source.includes("StudioFooter")
@@ -409,7 +413,7 @@ const checks = [
     },
   },
   {
-    name: "pricing, contact, and docs Open Design pages keep the document scroll root unlocked",
+    name: "pricing, contact, docs, and team Open Design pages keep the document scroll root unlocked",
     pass: () => {
       const renderer = read("app/components/OpenDesignStaticPage.tsx");
       const runtime = read("app/components/OpenDesignStaticPageRuntime.tsx");
@@ -417,7 +421,7 @@ const checks = [
       return (
         renderer.includes("OpenDesignStaticPageRuntime") &&
         renderer.includes("<OpenDesignStaticPageRuntime page={page} />") &&
-        runtime.includes('new Set(["pricing", "contact", "docs"])') &&
+        runtime.includes('new Set(["pricing", "contact", "docs", "team"])') &&
         runtime.includes("od-static-scroll-route") &&
         runtime.includes('root.classList.remove("od-smooth-scroll")') &&
         css.includes("html.od-static-scroll-route") &&

@@ -53,19 +53,19 @@
         </div>
         <div class="section light contact-channels-section" data-od-id="contact-channels">
           <h3 style="font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 12px;">直接联系</h3>
-          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:hello@creeper.co">hello@creeper.co</a></div>
-          <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>工作日 2 个工作日内</span></div>
-          <div class="channel-row" data-od-id="channel-base"><span class="rule">所在</span><span>中国 · 远程共创</span></div>
+          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:bonjour@creeperxmail.dpdns.org">bonjour@creeperxmail.dpdns.org</a></div>
+          <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>24小时内</span></div>
+          <div class="channel-row" data-od-id="channel-base"><span class="rule">地址</span><span>中国 · 长沙</span></div>
         </div>
       </aside>
       <div class="contact-form-column" data-reveal>
-        <form class="section light" data-validate data-mailto="hello@creeper.co" data-subject="Kreeper & Co 合作沟通" data-success="已生成邮件草稿，我们会尽快回复。" data-od-id="contact-form">
+        <form class="section light" novalidate data-validate data-endpoint="/api/send-email" data-success="邮件已发送，我们会尽快回复。" data-od-id="contact-form">
           <span class="kicker">合作沟通</span>
           <h2 style="font-family:var(--font-display);font-weight:500;font-size:28px;margin:0 0 4px;">告诉我们你正在做的事</h2>
           <div class="field-row">
             <div class="field">
               <label for="name">称呼<span aria-hidden="true"> *</span></label>
-              <input id="name" name="name" data-label="称呼" required placeholder="如何称呼你" data-od-id="field-name">
+              <input id="name" name="name" data-label="称呼" required placeholder="如何称呼您" data-od-id="field-name">
               <span class="field-error" aria-live="polite"></span>
             </div>
             <div class="field">
@@ -92,15 +92,16 @@
             <small>写清楚实际服务对象，更容易判断内容与平台方向。</small>
           </div>
           <div class="field">
-            <label for="brief">当前卡点<span aria-hidden="true"> *</span></label>
-            <textarea id="brief" name="brief" data-label="当前卡点" required data-min="12" placeholder="简单说明业务现场、现有内容、想解决的问题与希望的协作节奏。" data-od-id="field-brief"></textarea>
+            <label for="brief">您的需求<span aria-hidden="true"> *</span></label>
+            <textarea id="brief" name="brief" data-label="您的需求" required data-min="12" placeholder="简单说明业务现场、现有内容、想解决的问题与希望的协作节奏。" data-od-id="field-brief"></textarea>
             <span class="field-error" aria-live="polite"></span>
           </div>
+          <input class="contact-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="btn-row">
-            <button class="btn primary" type="submit" data-od-id="contact-submit">生成邮件草稿</button>
-            <a class="btn tertiary" href="mailto:hello@creeper.co" data-od-id="contact-direct">直接发邮件</a>
+            <button class="btn primary" type="submit" data-od-id="contact-submit">发送邮件</button>
+            <a class="btn tertiary" href="/team" data-od-id="contact-direct">更多沟通方式</a>
           </div>
-          <p class="form-status" data-form-status data-od-id="contact-status"></p>
+          <p class="form-status" data-form-status role="status" aria-live="polite" data-od-id="contact-status"></p>
         </form>
       </div>
     </section>
@@ -123,21 +124,26 @@
 .contact-side, .contact-form-column { display: grid; align-content: start; }
 .contact-hero-wrapper { width: 100%; max-width: 925px; }
 .split[data-od-id="contact-body"] { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
-.contact-side { gap: 16px; }
+.contact-side { min-width: 0; gap: 16px; }
 .contact-side .section, .contact-form-column .section { margin-top: 0; }
 .contact-form-column > form.section { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.contact-steps-section { background: var(--panel); }
-.contact-channels-section { background: var(--page); }
-.contact-steps { display: grid; gap: 0; border-top: 1px solid var(--border); margin-top: 16px; }
+.contact-steps-section { --contact-section-inset: clamp(22px, 3vw, 34px); padding-bottom: 0; background: var(--panel); }
+.contact-channels-section { min-width: 0; padding-bottom: 0; background: var(--page); }
+.contact-steps { display: grid; gap: 0; border-top: 1px solid var(--border); margin-top: calc(16px + var(--contact-section-inset)); }
 .step-row { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--border); background: transparent; transition: background-color .2s ease, color .2s ease; }
+.step-row:last-child { padding-bottom: 20.8px; border-bottom: 0; }
 .step-row:hover { background: transparent; color: inherit; }
 .step-row .numeric { color: var(--quiet); font-size: 13px; }
 .step-row strong { color: var(--fg); font-weight: 500; }
 .step-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .contact-form-column .form-status:empty { display: none; }
-.channel-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); }
+.contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form-column .btn:disabled { cursor: wait; opacity: .58; }
+.channel-row { min-width: 0; display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); }
 .channel-row:first-of-type { border-top: 0; }
+.channel-row:last-child { padding-bottom: 15.6px; }
 .channel-row .rule { min-width: 60px; }
+[data-od-id="channel-email"] a { min-width: 0; font-size: 14px; text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 900px) {
   .split[data-od-id="contact-body"] { grid-template-columns: 1fr; }
   .contact-side, .contact-form-column { order: initial; }

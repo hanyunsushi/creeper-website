@@ -5,6 +5,7 @@ import test from "node:test";
 const registerHtml = readFileSync("public/opendesign-landing/register.html", "utf8");
 const loginHtml = readFileSync("public/opendesign-landing/login.html", "utf8");
 const contactHtml = readFileSync("public/opendesign-landing/contact.html", "utf8");
+const docsHtml = readFileSync("public/opendesign-landing/docs.html", "utf8");
 const pricingHtml = readFileSync("public/opendesign-landing/pricing.html", "utf8");
 const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
 const siteRuntime = readFileSync("public/opendesign-landing/js/site.js", "utf8");
@@ -81,10 +82,43 @@ test("contact emphasizes the collaboration heading without step highlight effect
   assert.match(contactHtml, /\.contact-hero-wrapper\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*925px;/s);
   assert.match(contactHtml, /<h2 style="[^"]*font-weight:700[^"]*">三步开始协作<\/h2>/);
   assert.match(contactHtml, /\.step-row:hover\s*{[^}]*background:\s*transparent/s);
+  assert.match(contactHtml, /\.contact-steps-section\s*{[^}]*padding-bottom:\s*0/s);
+  assert.match(contactHtml, /\.contact-steps\s*{[^}]*margin-top:\s*calc\(16px \+ var\(--contact-section-inset\)\)/s);
+  assert.match(contactHtml, /\.step-row:last-child\s*{[^}]*padding-bottom:\s*20\.8px;[^}]*border-bottom:\s*0/s);
+  assert.match(contactHtml, /\.contact-channels-section\s*{[^}]*padding-bottom:\s*0/s);
+  assert.match(contactHtml, /\.channel-row:last-child\s*{[^}]*padding-bottom:\s*15\.6px/s);
+  assert.match(contactHtml, /\.contact-side\s*\{[^}]*min-width:\s*0;[^}]*gap:\s*16px/s);
+  assert.match(contactHtml, /\.contact-channels-section\s*\{[^}]*min-width:\s*0/s);
+  assert.match(contactHtml, /\.channel-row\s*\{[^}]*min-width:\s*0/s);
+  assert.match(contactHtml, /\[data-od-id="channel-email"\] a\s*\{[^}]*min-width:\s*0;[^}]*font-size:\s*14px;[^}]*overflow-wrap:\s*anywhere/s);
   assert.doesNotMatch(contactHtml, /\.step-row:hover strong, \.step-row:hover p/);
   assert.match(contactHtml, /\.contact-form-column > form\.section\s*{[^}]*border:\s*0/s);
-  assert.match(contactHtml, /<p class="form-status" data-form-status data-od-id="contact-status"><\/p>/);
+  assert.match(contactHtml, /<p class="form-status" data-form-status role="status" aria-live="polite" data-od-id="contact-status"><\/p>/);
   assert.doesNotMatch(contactHtml, /填写后可生成一封给 hello@creeper\.co 的邮件草稿。/);
+});
+
+test("contact sends the form through the website API and reserves the team route", () => {
+  assert.match(contactHtml, /href="mailto:bonjour@creeperxmail\.dpdns\.org">bonjour@creeperxmail\.dpdns\.org<\/a>/);
+  assert.match(contactHtml, /<span>24小时内<\/span>/);
+  assert.doesNotMatch(contactHtml, /工作日 2 个工作日内/);
+  assert.match(contactHtml, /data-od-id="channel-base"><span class="rule">地址<\/span><span>中国 · 长沙<\/span>/);
+  assert.doesNotMatch(contactHtml, /data-od-id="channel-base"><span class="rule">所在<\/span>/);
+  assert.match(contactHtml, /<span>中国 · 长沙<\/span>/);
+  assert.match(docsHtml, /href="mailto:bonjour@creeperxmail\.dpdns\.org">bonjour@creeperxmail\.dpdns\.org<\/a>/);
+  assert.match(contactHtml, /<form[^>]*novalidate[^>]*data-endpoint="\/api\/send-email"[^>]*data-success="邮件已发送，我们会尽快回复。"/);
+  assert.match(contactHtml, /<input[^>]*id="name"[^>]*placeholder="如何称呼您"/);
+  assert.match(contactHtml, /<label for="brief">您的需求<span aria-hidden="true"> \*<\/span><\/label>/);
+  assert.match(contactHtml, /<textarea[^>]*id="brief"[^>]*data-label="您的需求"/);
+  assert.doesNotMatch(contactHtml, /data-mailto=|data-subject=/);
+  assert.match(contactHtml, /<button class="btn primary" type="submit"[^>]*>发送邮件<\/button>/);
+  assert.match(contactHtml, /<a class="btn tertiary" href="\/team"[^>]*>更多沟通方式<\/a>/);
+  assert.match(contactHtml, /name="website"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
+  assert.match(contactHtml, /data-form-status[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(siteRuntime, /var endpoint = form\.getAttribute\("data-endpoint"\)/);
+  assert.match(siteRuntime, /fetch\(endpoint, \{\s*method: "POST"/s);
+  assert.match(siteRuntime, /submitButton\.disabled = true/);
+  assert.match(siteRuntime, /submitButton\.disabled = false/);
+  assert.doesNotMatch(siteRuntime, /window\.location\.href = href|var mailto = form\.getAttribute/);
 });
 
 test("pricing cards use independent paper-depth hover, a single brand CTA, and stable FAQ geometry", () => {

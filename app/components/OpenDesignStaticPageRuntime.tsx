@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const scrollRootPages = new Set(["pricing", "contact", "docs"]);
+const scrollRootPages = new Set(["pricing", "contact", "docs", "team"]);
 
 export default function OpenDesignStaticPageRuntime({ page }: { page: string }) {
   useEffect(() => {

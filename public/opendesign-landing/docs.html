@@ -8,11 +8,13 @@
 <link rel="stylesheet" href="./css/site.css">
 <style>
 /* ---------- Docs rails ---------- */
-.od-static-page--docs [data-od-id="docs-wrapper"] { max-width: none; padding-inline: clamp(20px, 2.5vw, 40px); }
-.docs-layout { position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr) 288px; gap: clamp(40px, 4vw, 64px); align-items: stretch; padding-top: 36px; }
+.od-static-page--docs { --docs-edge-inset: clamp(12px, 1.5vw, 24px); }
+.od-static-page--docs [data-od-id="docs-wrapper"] { max-width: none; padding-left: 0; padding-right: var(--docs-edge-inset); }
+.od-static-page--docs .docs-topbar-title { left: var(--docs-edge-inset); }
+.docs-layout { position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr) 288px; gap: clamp(40px, 4vw, 64px); align-items: stretch; padding-top: 20px; }
 .docs-layout::before { content: ""; position: absolute; top: 0; bottom: calc(-1 * clamp(64px, 9vw, 112px)); left: 264px; width: 1px; background: rgba(11, 11, 11, .1); }
 .docs-article-nav-shell { min-width: 0; align-self: stretch; }
-.platform-admin-mobilebar { display: none; }
+.docs-article-nav-toggle { display: none; }
 .platform-admin-sidebar {
   --platform-admin-surface: #f9f9f7;
   --platform-admin-search-surface: #fff;
@@ -38,7 +40,7 @@
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  margin: 16px 12px 8px;
+  margin: 10px 12px 8px;
   padding: 7px 10px;
   border: 1px solid var(--platform-admin-border);
   border-radius: 8px;
@@ -47,10 +49,10 @@
   font: 14px/1.4 var(--font-body);
   text-align: left;
   cursor: text;
-  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
 }
 .platform-admin-sidebar__search:hover { border-color: var(--platform-admin-border-strong); background: var(--platform-admin-search-hover); color: var(--platform-admin-text); }
-.platform-admin-sidebar__search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.platform-admin-sidebar__search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklch, var(--focus) 18%, transparent); outline: none; }
 .platform-admin-sidebar__search svg { color: var(--platform-admin-quiet); }
 .platform-admin-sidebar__search kbd { color: var(--platform-admin-quiet); font: 12px/1 var(--font-body); }
 .platform-admin-sidebar__search-input { min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--platform-admin-text); font: inherit; }
@@ -221,19 +223,16 @@
   .docs-layout { gap: 24px; }
 }
 @media (max-width: 960px) {
-  .docs-layout { grid-template-columns: 1fr; gap: 28px; padding-top: 16px; }
+  .docs-layout { grid-template-columns: 1fr; gap: 0; padding-top: 16px; }
   .docs-layout::before { display: none; }
-  .docs-article-nav-shell { position: sticky; top: 84px; z-index: 20; order: 0; border: 1px solid var(--border-soft); border-radius: 8px; overflow: hidden; background: var(--page); box-shadow: 0 2px 2px rgba(0,0,0,.01), 0 4px 4px rgba(0,0,0,.02), 0 16px 24px rgba(0,0,0,.04); }
-  .platform-admin-mobilebar { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--platform-admin-border, rgba(11, 11, 11, .1)); background: var(--page); color: var(--quiet); font-size: 13px; }
-  .platform-admin-mobilebar strong { color: var(--fg); font-weight: 500; }
-  .platform-admin-mobilebar__toggle { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
-  .platform-admin-sidebar { position: static; display: none; width: 100%; min-width: 0; height: auto; max-height: 560px; border-bottom: 1px solid var(--border-subtle); }
+  .docs-article-nav-shell { position: fixed; top: 84px; right: clamp(20px, 4vw, 44px); z-index: 30; width: 40px; height: 40px; min-width: 0; align-self: auto; }
+  .docs-article-nav-toggle { position: absolute; top: 0; right: 0; display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); transition: width .25s var(--ease-out), background-color .2s ease; }
+  .docs-article-nav-toggle:hover,
+  .docs-article-nav-toggle:focus-visible { width: 52px; background: var(--section); }
+  .platform-admin-sidebar { position: absolute; top: 44px; right: 0; display: none; width: min(320px, calc(100vw - 24px)); min-width: 0; height: auto; max-height: calc(100vh - 140px); overflow: hidden; border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: 0 2px 2px rgba(0,0,0,.01), 0 4px 4px rgba(0,0,0,.02), 0 16px 24px rgba(0,0,0,.04); }
   .platform-admin-sidebar.is-mobile-open { display: flex; }
-  .docs-main { order: 2; }
-  .platform-admin-toc { position: static; order: 1; width: 100%; padding: 0; border-bottom: 1px solid var(--border-faint); }
-  .platform-admin-toc__top { width: auto; min-height: 40px; gap: 8px; margin: 0; padding: 8px 0; }
-  .platform-admin-toc__top-label { display: inline; }
-  .platform-admin-toc__scroll { max-height: 320px; padding-bottom: 16px; }
+  .docs-main { padding-left: var(--docs-edge-inset); }
+  .platform-admin-toc { display: none; }
   .docs-pager { grid-template-columns: 1fr; }
   .docs-report-article .ra-hero__title { font-size: 38px; }
   .docs-report-article .ra-summary-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -267,14 +266,7 @@
 <div class="page-wrapper" data-od-id="docs-wrapper">
   <div class="docs-layout" data-od-id="docs-layout">
     <div class="docs-article-nav-shell">
-      <div class="docs-article-mobilebar platform-admin-mobilebar">
-        <button class="platform-admin-mobilebar__toggle" type="button" data-docs-article-rail-toggle data-testid="docs-article-rail-toggle" aria-expanded="false" aria-controls="docs-article-sidebar">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
-          <span>打开导航</span>
-        </button>
-        <span>文档</span>
-        <strong data-docs-article-rail-current>共创手册</strong>
-      </div>
+      <button class="docs-article-nav-toggle nav-toggle" type="button" data-docs-article-rail-toggle data-testid="docs-article-rail-toggle" aria-label="打开文章导航" aria-expanded="false" aria-controls="docs-article-sidebar"><span aria-hidden="true"></span></button>
 
       <aside class="docs-article-rail platform-admin-sidebar" id="docs-article-sidebar" aria-label="文章导航" data-od-id="docs-article-rail">
         <label class="platform-admin-sidebar__search" for="docs-article-search">
@@ -517,7 +509,7 @@
       <h4>联系</h4>
       <a href="./contact.html">发送简报</a>
       <a href="./login.html">登录</a>
-      <a href="mailto:hello@creeper.co">hello@creeper.co</a>
+      <a href="mailto:bonjour@creeperxmail.dpdns.org">bonjour@creeperxmail.dpdns.org</a>
     </div>
   </div>
   <div class="footer-base">

@@ -12,6 +12,7 @@ const OPEN_DESIGN_PUBLIC_DIR = path.join(process.cwd(), "public", "opendesign-la
 export const openDesignPages = {
   index: "index.html",
   contact: "contact.html",
+  team: "team.html",
   docs: "docs.html",
   pricing: "pricing.html",
   "pricing-v1": "pricing-v1.html",
@@ -26,6 +27,7 @@ export type OpenDesignPageName = keyof typeof openDesignPages;
 const routeByFile: Record<string, string> = {
   "index.html": "/",
   "contact.html": "/contact",
+  "team.html": "/team",
   "docs.html": "/docs",
   "pricing.html": "/pricing",
   "pricing-v1.html": "/pricing-v1",

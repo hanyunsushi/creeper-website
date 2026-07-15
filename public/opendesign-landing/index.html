@@ -255,13 +255,14 @@
 .proof-item span { color: var(--muted); font-size: 13px; line-height: 1.45; }
 
 /* Brand workbench — dark-slate panel matching Anthropic's last-releases style */
-.product-panel { min-height: 420px; border-radius: 16px; background: var(--color-slate-dark); padding: 0 20px 20px; display: grid; gap: 14px; align-content: stretch; overflow: hidden; }
+.product-panel { min-height: 420px; border-radius: 16px; background: var(--color-slate-dark); padding: 0 20px 0; display: grid; gap: 14px; align-content: stretch; overflow: hidden; }
 .hero-visual { width: calc(100% + 40px); min-height: 250px; margin-inline: -20px; border-radius: 0; overflow: hidden; background: transparent; }
 .hero-visual img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .88; }
   .panel-caption { display: block; padding: 0; color: color-mix(in srgb, var(--page) 58%, transparent); line-height: 1.5; font-size: 13px; }
   .panel-caption strong { display: block; color: var(--page); font-family: var(--font-display); font-size: 20px; font-weight: 500; line-height: 1.2; margin-bottom: 2px; }
-  .panel-list { display: grid; gap: 0; overflow: visible; border-top: 1px solid color-mix(in srgb, var(--page) 18%, transparent); border-radius: 0; background: transparent; }
+  .panel-list { display: grid; gap: 0; margin-top: 20px; overflow: visible; border-top: 1px solid color-mix(in srgb, var(--page) 18%, transparent); border-radius: 0; background: transparent; }
   .panel-row { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid color-mix(in srgb, var(--page) 14%, transparent); background: transparent; color: color-mix(in srgb, var(--page) 72%, transparent); line-height: 1.45; font-size: 13px; transition: background-color .2s ease, color .2s ease; }
+  .panel-row:last-child { padding-bottom: 20.8px; border-bottom: 0; }
   .panel-row:hover { background: color-mix(in srgb, var(--page) 6%, transparent); color: color-mix(in srgb, var(--page) 86%, transparent); }
   .panel-row strong { color: var(--page); font-weight: 500; }
   .panel-row .numeric { color: color-mix(in srgb, var(--page) 55%, transparent); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; }
@@ -340,7 +341,9 @@
 
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .hero, .editorial-band, .pillar-lab, .method-board, .work-showcase, .featured-work, .cta-band { grid-template-columns: 1fr; }
+  .hero, .editorial-band, .pillar-lab, .work-showcase, .featured-work, .cta-band { grid-template-columns: 1fr; }
+  .method-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cta-band__ko-tv { min-height: clamp(240px, 75vw, 420px); }
   .proof-strip { grid-template-columns: 1fr; }
   .method-card.large { grid-row: auto; min-height: 220px; }

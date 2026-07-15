@@ -147,8 +147,14 @@ test("canonical service dropdown is title-only and account actions use a right-a
   assert.match(siteCss, /\.topbar\.nav-open \.nav \.nav-demo\.is-open \.nav-demo-panel/);
   assert.match(siteCss, /\.topbar\.nav-open \.nav \.nav-demo:hover \.nav-demo-panel/);
   assert.match(siteCss, /width:\s*min\(216px, calc\(100vw - 40px\)\)/);
-  assert.match(siteRuntime, /bar\.addEventListener\("mouseleave", function \(\) \{\s*if \(compactViewport\.matches && hoverCapable\.matches\) setOpen\(false\);/s);
-  assert.match(siteRuntime, /bar\.addEventListener\("focusout", function \(\) \{[\s\S]*if \(compactViewport\.matches && !bar\.contains\(document\.activeElement\)\) setOpen\(false\);/);
+  assert.match(siteRuntime, /var closeTimer = null/);
+  assert.match(siteRuntime, /closeTimer = window\.setTimeout\(function \(\) \{[^}]*setOpen\(false\);[^}]*closeTimer = null;[^}]*\}, 120\)/s);
+  assert.match(siteRuntime, /bar\.addEventListener\("mouseleave", scheduleClose\)/);
+  assert.match(siteRuntime, /bar\.addEventListener\("mouseenter", cancelScheduledClose\)/);
+  assert.match(siteRuntime, /bar\.addEventListener\("focusout", function \(\) \{[\s\S]*!bar\.contains\(document\.activeElement\)[\s\S]*scheduleClose\(\)/);
+  assert.match(siteRuntime, /bar\.addEventListener\("focusin", cancelScheduledClose\)/);
+  assert.match(siteRuntime, /document\.addEventListener\("pointerdown", function \(event\) \{\s*if \(compactViewport\.matches && !bar\.contains\(event\.target\)\) setOpen\(false\);/s);
+  assert.match(siteRuntime, /document\.addEventListener\("keydown", function \(event\) \{\s*if \(event\.key === "Escape" && bar\.classList\.contains\("nav-open"\)\)/s);
   assert.match(siteRuntime, /function initCustomSelects/);
   assert.match(siteCss, /\.custom-select__menu/);
   assert.match(siteCss, /\.footer-grid-logo\s*{[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\)/s);
@@ -364,10 +370,36 @@ test("homepage workbench and proof cards follow the unboxed paper treatment", ()
   assert.doesNotMatch(homepage, /class="status-pill"|诊断中/);
   assert.match(homepage, /\.panel-list\s*{[^}]*background:\s*transparent/s);
   assert.match(homepage, /\.panel-row\s*{[^}]*background:\s*transparent/s);
+  assert.match(homepage, /\.product-panel\s*{[^}]*padding:\s*0 20px 0/s);
+  assert.match(homepage, /\.panel-list\s*{[^}]*margin-top:\s*20px/s);
+  assert.match(homepage, /\.panel-row:last-child\s*{[^}]*border-bottom:\s*0/s);
+  assert.match(homepage, /\.panel-row:last-child\s*{[^}]*padding-bottom:\s*20\.8px/s);
   assert.match(homepage, /\.proof-strip\s*{[^}]*gap:\s*clamp\(/s);
   assert.match(homepage, /\.proof-strip\s*{[^}]*background:\s*transparent/s);
   assert.match(homepage, /\.proof-item\s*{[^}]*border:\s*1px solid var\(--border-subtle\)/s);
   assert.match(homepage, /\.proof-item:hover[^{]*{[^}]*box-shadow:/s);
+});
+
+test("homepage method cards stay in two portrait columns", () => {
+  assert.match(
+    homepage,
+    /@media \(max-width: 900px\)[\s\S]*\.method-board\s*{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s,
+  );
+  assert.doesNotMatch(
+    homepage,
+    /@media \(max-width: 900px\)[\s\S]*\.hero,[^{}]*\.method-board[^{}]*\{\s*grid-template-columns:\s*1fr/s,
+  );
+});
+
+test("homepage work scene keeps the featured card full width and pairs the remaining cards in portrait", () => {
+  assert.match(
+    homepage,
+    /@media \(max-width: 900px\)[\s\S]*\.work-showcase[^{}]*\{\s*grid-template-columns:\s*1fr/s,
+  );
+  assert.match(
+    homepage,
+    /@media \(max-width: 900px\)[\s\S]*\.work-stack\s*{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s,
+  );
 });
 
 test("homepage spacing and video tab indicators stay aligned with the reference", () => {
@@ -388,7 +420,7 @@ test("homepage spacing and video tab indicators stay aligned with the reference"
 });
 
 test("homepage globe forwards wheel input to the page while retaining its drag surface", () => {
-  assert.match(homepage, /\.product-panel\s*{[^}]*padding:\s*0 20px 20px/s);
+  assert.match(homepage, /\.product-panel\s*{[^}]*padding:\s*0 20px 0/s);
   assert.match(homepage, /\.hero-visual\s*{[^}]*width:\s*calc\(100% \+ 40px\)/s);
   assert.match(homepage, /\.hero-visual\s*{[^}]*margin-inline:\s*-20px/s);
   assert.match(homepage, /\.hero-visual\s*{[^}]*background:\s*transparent/s);

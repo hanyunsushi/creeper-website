@@ -20,9 +20,8 @@ const initDocsRuntime = docsRuntime.slice(
 test("docs uses the third sidebar demo for article routes and the fourth demo for in-page anchors", () => {
   assert.doesNotMatch(docsHtml, /data-od-id="docs-hero"|data-od-id="docs-title"/);
   assert.match(docsHtml, /class="docs-article-rail platform-admin-sidebar"/);
-  assert.match(docsHtml, /class="docs-article-mobilebar platform-admin-mobilebar"/);
-  assert.match(docsHtml, /class="platform-admin-mobilebar__toggle"[^>]*data-docs-article-rail-toggle[^>]*aria-expanded="false"/);
-  assert.match(docsHtml, /data-docs-article-rail-current/);
+  assert.match(docsHtml, /class="docs-article-nav-toggle[^"]*"[^>]*data-docs-article-rail-toggle[^>]*aria-expanded="false"/);
+  assert.doesNotMatch(docsHtml, /platform-admin-mobilebar|data-docs-article-rail-current/);
   assert.match(docsHtml, /<input type="search" class="platform-admin-sidebar__search-input"[^>]*data-docs-article-search/);
   assert.match(docsHtml, /data-testid="docs-article-search"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__scroll"/);
@@ -51,7 +50,6 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(docsHtml, /\.docs-table th\s*\{[^}]*background:\s*var\(--page\);[^}]*color:\s*var\(--muted\)/s);
   assert.match(docsRuntime, /data-docs-article-route/);
   assert.match(docsRuntime, /data-docs-article-rail-toggle/);
-  assert.match(docsRuntime, /data-docs-article-rail-current/);
   assert.match(docsRuntime, /articleRail\.classList\.toggle\("is-mobile-open"/);
   assert.match(docsRuntime, /event\.key === "Escape"/);
   assert.match(docsRuntime, /!articleNavShell\.contains\(event\.target\)/);
@@ -68,7 +66,7 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(staticPage, /data-docs-article-page/);
   assert.match(pageParser, /href="\/docs#faq"/);
   assert.match(routeClasses, /pathname === "\/docs" \|\| pathname\.startsWith\("\/docs\/"\)/);
-  assert.match(staticRuntime, /new Set\(\["pricing", "contact", "docs"\]\)/);
+  assert.match(staticRuntime, /new Set\(\["pricing", "contact", "docs", "team"\]\)/);
   assert.match(globals, /html:has\(\.od-static-page--docs\)/);
   assert.match(globals, /body:has\(\.od-static-page--docs\) #main-content-wrapper/);
   assert.match(
@@ -78,17 +76,48 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(pageParser, /topbar-page-title \$\{modifierClass\}/);
   assert.match(siteCss, /\.topbar-page-title\s*\{[^}]*position:\s*absolute;[^}]*left:\s*clamp\(20px, 2\.5vw, 40px\);[^}]*font-size:\s*28px/s);
   assert.match(siteCss, /\.od-static-page--docs \.topbar\s*\{[^}]*border-bottom:\s*1px solid var\(--border-faint\) !important/s);
-  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-mobilebar\s*\{[^}]*display:\s*flex/s);
   assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.docs-layout\s*\{[^}]*grid-template-columns:\s*1fr/s);
-  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*display:\s*none;[^}]*width:\s*100%/s);
+  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*display:\s*none/s);
   assert.match(docsHtml, /\.platform-admin-sidebar\.is-mobile-open\s*\{[^}]*display:\s*flex/s);
-  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-toc\s*\{[^}]*position:\s*static;[^}]*width:\s*100%/s);
 
   const canonicalTopbar = pageParser.slice(
     pageParser.indexOf("export const CANONICAL_TOPBAR"),
     pageParser.indexOf("export type CanonicalTopbarUser"),
   );
   assert.doesNotMatch(canonicalTopbar, /docs-topbar-title/);
+});
+
+test("docs portrait navigation uses a floating hamburger and hides the section rail", () => {
+  assert.match(
+    docsHtml,
+    /@media \(max-width: 960px\)[\s\S]*\.docs-article-nav-shell\s*\{[^}]*position:\s*fixed;[^}]*top:\s*84px;[^}]*right:\s*clamp\(20px,\s*4vw,\s*44px\);[^}]*width:\s*40px;[^}]*height:\s*40px/s,
+  );
+  assert.match(
+    docsHtml,
+    /@media \(max-width: 960px\)[\s\S]*\.docs-article-nav-toggle\s*\{[^}]*display:\s*inline-flex;[^}]*width:\s*40px;[^}]*height:\s*40px;[^}]*background:\s*transparent/s,
+  );
+  assert.match(
+    docsHtml,
+    /\.docs-article-nav-toggle:hover,[\s\S]*\.docs-article-nav-toggle:focus-visible\s*\{[^}]*width:\s*52px;[^}]*background:\s*var\(--section\)/s,
+  );
+  assert.match(
+    docsHtml,
+    /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*position:\s*absolute;[^}]*top:\s*44px;[^}]*right:\s*0/s,
+  );
+  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-toc\s*\{[^}]*display:\s*none/s);
+  assert.match(initDocsRuntime, /var compactViewport = window\.matchMedia\("\(max-width: 960px\)"\)/);
+  assert.match(initDocsRuntime, /articleRailToggle\.addEventListener\("mouseenter"/);
+  assert.match(initDocsRuntime, /var articleRailCloseTimer = null/);
+  assert.match(initDocsRuntime, /var articleSearchComposing = false/);
+  assert.match(initDocsRuntime, /function scheduleArticleRailClose\(\)[\s\S]*searchInput === document\.activeElement \|\| articleSearchComposing[\s\S]*articleRailCloseTimer = window\.setTimeout\(function \(\) \{[^}]*setArticleRailOpen\(false\);[^}]*articleRailCloseTimer = null;[^}]*\}, 120\)/s);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseleave", scheduleArticleRailClose\)/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseenter", cancelArticleRailClose\)/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusout", function \(\) \{[\s\S]*!articleNavShell\.contains\(document\.activeElement\)[\s\S]*scheduleArticleRailClose\(\)/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusin", cancelArticleRailClose\)/);
+  assert.match(initDocsRuntime, /searchInput\.addEventListener\("compositionstart"[\s\S]*articleSearchComposing = true/);
+  assert.match(initDocsRuntime, /searchInput\.addEventListener\("compositionend"[\s\S]*articleSearchComposing = false/);
+  assert.match(initDocsRuntime, /document\.addEventListener\("pointerdown"[\s\S]*!articleNavShell\.contains\(event\.target\)/);
+  assert.doesNotMatch(initDocsRuntime, /document\.addEventListener\("click"[\s\S]*!articleNavShell\.contains\(event\.target\)/);
 });
 
 test("docs keeps article routing on the left and in-page routing on the right", () => {
@@ -122,6 +151,10 @@ test("docs switches only the article region while preserving the topbar and left
 
 test("docs article search filters route links and opens the first match", () => {
   assert.match(initDocsRuntime, /\[data-docs-article-search\]/);
+  assert.match(initDocsRuntime, /var articleSearchIndex = \{\}/);
+  assert.match(initDocsRuntime, /root\.querySelectorAll\("\[data-docs-article='" \+ articleId \+ "'\]"\)/);
+  assert.match(initDocsRuntime, /articleSearchIndex\[articleId\] = normalizeSearchValue/);
+  assert.match(initDocsRuntime, /articleSearchIndex\[articleId\]\.includes\(query\)/);
   assert.match(initDocsRuntime, /searchInput\.addEventListener\("input"/);
   assert.match(initDocsRuntime, /link\.hidden = !matches/);
   assert.match(initDocsRuntime, /group\.hidden = !hasVisibleLinks/);
@@ -129,6 +162,33 @@ test("docs article search filters route links and opens the first match", () => 
   assert.match(initDocsRuntime, /firstVisibleLink\.click\(\)/);
   assert.match(initDocsRuntime, /event\.key\.toLowerCase\(\) === "k"/);
   assert.match(initDocsRuntime, /searchInput\.focus\(\)/);
+});
+
+test("docs rails use symmetric search insets and begin at the sticky threshold", () => {
+  assert.match(
+    docsHtml,
+    /\.od-static-page--docs \[data-od-id="docs-wrapper"\]\s*\{[^}]*padding-left:\s*0;[^}]*padding-right:\s*var\(--docs-edge-inset\)/s,
+  );
+  assert.match(docsHtml, /--docs-edge-inset:\s*clamp\(12px,\s*1\.5vw,\s*24px\)/);
+  assert.match(docsHtml, /\.docs-layout\s*\{[^}]*padding-top:\s*20px/s);
+  assert.match(docsHtml, /\.platform-admin-sidebar__search\s*\{[^}]*margin:\s*10px 12px 8px/s);
+});
+
+test("docs search focus follows the canonical contact form treatment", () => {
+  assert.match(
+    docsHtml,
+    /\.platform-admin-sidebar__search:focus-within\s*\{[^}]*border-color:\s*var\(--focus\);[^}]*box-shadow:\s*0 0 0 3px color-mix\(in oklch, var\(--focus\) 18%, transparent\);[^}]*outline:\s*none/s,
+  );
+  assert.doesNotMatch(docsHtml, /\.platform-admin-sidebar__search:has\(\.platform-admin-sidebar__search-input:focus-visible\)/);
+});
+
+test("docs right rail routes section links to headings and reserves the top control for page top", () => {
+  assert.match(initDocsRuntime, /function scrollSectionHeadingIntoView\(link\)/);
+  assert.match(initDocsRuntime, /target\.querySelector\("h1, h2, h3, h4, h5"\) \|\| target/);
+  assert.match(initDocsRuntime, /sectionLinks\.forEach\(function \(link\)/);
+  assert.match(initDocsRuntime, /window\.history\.pushState\(null, "", "#" \+ target\.id\)/);
+  assert.match(initDocsRuntime, /sectionRailTop\.addEventListener\("click"/);
+  assert.match(initDocsRuntime, /window\.scrollTo\(\{ top: 0, left: 0, behavior: "auto" \}\)/);
 });
 
 test("legacy React header system is physically absent while the canonical Open Design topbar remains", () => {

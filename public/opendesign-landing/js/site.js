@@ -225,6 +225,22 @@
     var serviceTrigger = serviceMenu && serviceMenu.querySelector("[data-od-id='nav-services-trigger']");
     var compactViewport = window.matchMedia("(max-width: 900px)");
     var hoverCapable = window.matchMedia("(hover: hover)");
+    var closeTimer = null;
+
+    function cancelScheduledClose() {
+      if (closeTimer === null) return;
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+
+    function scheduleClose() {
+      if (!compactViewport.matches || !hoverCapable.matches) return;
+      cancelScheduledClose();
+      closeTimer = window.setTimeout(function () {
+        setOpen(false);
+        closeTimer = null;
+      }, 120);
+    }
 
     function setOpen(open) {
       bar.classList.toggle("nav-open", open);
@@ -243,15 +259,27 @@
       setOpen(!bar.classList.contains("nav-open"));
     });
     toggle.addEventListener("mouseenter", function () {
-      if (compactViewport.matches && hoverCapable.matches) setOpen(true);
+      if (compactViewport.matches && hoverCapable.matches) {
+        cancelScheduledClose();
+        setOpen(true);
+      }
     });
-    bar.addEventListener("mouseleave", function () {
-      if (compactViewport.matches && hoverCapable.matches) setOpen(false);
-    });
+    bar.addEventListener("mouseenter", cancelScheduledClose);
+    bar.addEventListener("mouseleave", scheduleClose);
+    bar.addEventListener("focusin", cancelScheduledClose);
     bar.addEventListener("focusout", function () {
       requestAnimationFrame(function () {
-        if (compactViewport.matches && !bar.contains(document.activeElement)) setOpen(false);
+        if (!bar.contains(document.activeElement)) scheduleClose();
       });
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (compactViewport.matches && !bar.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && bar.classList.contains("nav-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
     });
     window.addEventListener("od-account-menu-open", function () {
       setOpen(false);
@@ -373,13 +401,19 @@
     var articleRail = root.querySelector(".docs-article-rail");
     var articleNavShell = root.querySelector(".docs-article-nav-shell");
     var articleRailToggle = root.querySelector("[data-docs-article-rail-toggle]");
-    var articleRailCurrent = root.querySelector("[data-docs-article-rail-current]");
     var searchInput = root.querySelector("[data-docs-article-search]");
     var searchEmpty = root.querySelector("[data-docs-article-search-empty]");
     var articleGroups = Array.prototype.slice.call(root.querySelectorAll(".platform-admin-sidebar__group"));
     var rail = root.querySelector("[data-docs-section-rail-root]");
     var sectionNavs = rail ? Array.prototype.slice.call(rail.querySelectorAll("[data-docs-section-rail]")) : [];
+    var sectionLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll(".platform-admin-toc__link[href^='#']")) : [];
+    var sectionRailTop = rail ? rail.querySelector(".platform-admin-toc__top") : null;
+    var articleSearchIndex = {};
     var sectionObserver = null;
+    var compactViewport = window.matchMedia("(max-width: 960px)");
+    var hoverCapable = window.matchMedia("(hover: hover)");
+    var articleRailCloseTimer = null;
+    var articleSearchComposing = false;
 
     function normalizePath(pathname) {
       if (pathname === "/") return pathname;
@@ -398,17 +432,30 @@
       if (!articleRail || !articleRailToggle) return;
       articleRail.classList.toggle("is-mobile-open", open);
       articleRailToggle.setAttribute("aria-expanded", String(open));
-      var label = articleRailToggle.querySelector("span");
-      if (label) label.textContent = open ? "关闭导航" : "打开导航";
+      articleRailToggle.setAttribute("aria-label", open ? "关闭文章导航" : "打开文章导航");
+    }
+
+    function cancelArticleRailClose() {
+      if (articleRailCloseTimer === null) return;
+      window.clearTimeout(articleRailCloseTimer);
+      articleRailCloseTimer = null;
+    }
+
+    function scheduleArticleRailClose() {
+      if (!compactViewport.matches || !hoverCapable.matches) return;
+      cancelArticleRailClose();
+      if (searchInput === document.activeElement || articleSearchComposing) return;
+      articleRailCloseTimer = window.setTimeout(function () {
+        setArticleRailOpen(false);
+        articleRailCloseTimer = null;
+      }, 120);
     }
 
     function setArticleLinkState(nextArticle) {
-      var activeArticleLink = null;
       articleLinks.forEach(function (link) {
         var active = link.getAttribute("data-docs-article-route") === nextArticle;
         link.classList.toggle("active", active);
         if (active) {
-          activeArticleLink = link;
           link.setAttribute("data-selected", "true");
           link.setAttribute("aria-current", "page");
         } else {
@@ -416,7 +463,6 @@
           link.removeAttribute("aria-current");
         }
       });
-      if (articleRailCurrent && activeArticleLink) articleRailCurrent.textContent = activeArticleLink.textContent.trim();
     }
 
     function setActiveSection(links, id) {
@@ -489,6 +535,24 @@
       window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
     }
 
+    function scrollSectionHeadingIntoView(link) {
+      var href = link.getAttribute("href");
+      if (!href || href === "#docs-article-top") return false;
+      var target = document.getElementById(href.slice(1));
+      if (!target) return false;
+      var heading = target.matches("h1, h2, h3, h4, h5")
+        ? target
+        : target.querySelector("h1, h2, h3, h4, h5") || target;
+      var topbar = root.querySelector("[data-topbar]");
+      var topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
+      var top = heading.getBoundingClientRect().top + window.scrollY - topbarHeight - 16;
+      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+      var nav = link.closest("[data-docs-section-rail]");
+      if (nav) setActiveSection(Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']")), target.id);
+      if (window.location.hash !== "#" + target.id) window.history.pushState(null, "", "#" + target.id);
+      return true;
+    }
+
     function setDocsArticle(nextArticle, options) {
       var activeArticleLink = articleLinks.find(function (link) {
         return link.getAttribute("data-docs-article-route") === nextArticle;
@@ -519,12 +583,25 @@
       return value.toLocaleLowerCase("zh-CN").replace(/\s+/g, "");
     }
 
+    function buildArticleSearchIndex() {
+      articleLinks.forEach(function (link) {
+        var articleId = link.getAttribute("data-docs-article-route");
+        if (!articleId) return;
+        var articleText = "";
+        root.querySelectorAll("[data-docs-article='" + articleId + "']").forEach(function (section) {
+          articleText += " " + (section.textContent || "");
+        });
+        articleSearchIndex[articleId] = normalizeSearchValue((link.textContent || "") + articleText);
+      });
+    }
+
     function filterArticleLinks() {
       if (!searchInput) return;
       var query = normalizeSearchValue(searchInput.value.trim());
       var visibleCount = 0;
       articleLinks.forEach(function (link) {
-        var matches = !query || normalizeSearchValue(link.textContent || "").includes(query);
+        var articleId = link.getAttribute("data-docs-article-route");
+        var matches = !query || Boolean(articleId && articleSearchIndex[articleId].includes(query));
         link.hidden = !matches;
         if (matches) visibleCount += 1;
       });
@@ -541,13 +618,28 @@
       filterArticleLinks();
     }
 
+    buildArticleSearchIndex();
     setDocsArticle(article, { path: window.location.pathname, scroll: false });
 
     if (articleRail && articleRailToggle) {
       articleRailToggle.addEventListener("click", function () {
         setArticleRailOpen(!articleRail.classList.contains("is-mobile-open"));
       });
-      document.addEventListener("click", function (event) {
+      articleRailToggle.addEventListener("mouseenter", function () {
+        if (compactViewport.matches && hoverCapable.matches) {
+          cancelArticleRailClose();
+          setArticleRailOpen(true);
+        }
+      });
+      articleNavShell.addEventListener("mouseenter", cancelArticleRailClose);
+      articleNavShell.addEventListener("mouseleave", scheduleArticleRailClose);
+      articleNavShell.addEventListener("focusin", cancelArticleRailClose);
+      articleNavShell.addEventListener("focusout", function () {
+        requestAnimationFrame(function () {
+          if (!articleNavShell.contains(document.activeElement)) scheduleArticleRailClose();
+        });
+      });
+      document.addEventListener("pointerdown", function (event) {
         if (articleNavShell && !articleNavShell.contains(event.target)) setArticleRailOpen(false);
       });
       window.addEventListener("resize", function () {
@@ -569,7 +661,30 @@
       });
     });
 
+    sectionLinks.forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (scrollSectionHeadingIntoView(link)) event.preventDefault();
+      });
+    });
+
+    if (sectionRailTop) {
+      sectionRailTop.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.history.pushState(null, "", sectionRailTop.getAttribute("href") || "#docs-article-top");
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
+    }
+
     if (searchInput) {
+      searchInput.addEventListener("compositionstart", function () {
+        articleSearchComposing = true;
+        cancelArticleRailClose();
+      });
+      searchInput.addEventListener("compositionend", function () {
+        articleSearchComposing = false;
+      });
       searchInput.addEventListener("input", filterArticleLinks);
       searchInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter") {
@@ -785,23 +900,42 @@
         }
         return ok;
       }
-      form.addEventListener("submit", function (e) {
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
         var ok = validate();
         if (!status) return;
         if (!ok) { status.textContent = "请检查标红的字段后再继续。"; status.className = "form-status is-error"; return; }
-        var done = form.getAttribute("data-success") || "已收到，我们会尽快回复。";
-        status.textContent = done; status.className = "form-status is-ok";
-        var mailto = form.getAttribute("data-mailto");
-        if (mailto) {
-          var parts = [];
-          form.querySelectorAll("input, textarea, select").forEach(function (input) {
-            if (input.type === "password" || input.type === "checkbox") return;
-            var label = input.getAttribute("data-label") || input.name;
-            if (label && (input.value || "").trim()) parts.push(label + "：" + input.value.trim());
+        var endpoint = form.getAttribute("data-endpoint");
+        if (!endpoint) return;
+        var submitButton = form.querySelector("button[type='submit']");
+        var idleLabel = submitButton && submitButton.textContent;
+        var payload = {};
+        form.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (input) {
+          payload[input.name] = (input.value || "").trim();
+        });
+        status.textContent = "正在发送…"; status.className = "form-status";
+        if (submitButton) {
+          submitButton.disabled = true;
+          submitButton.textContent = "发送中…";
+        }
+        try {
+          var response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
           });
-          var href = "mailto:" + mailto + "?subject=" + encodeURIComponent(form.getAttribute("data-subject") || "Creeper & Co") + "&body=" + encodeURIComponent(parts.join("\n"));
-          window.setTimeout(function () { window.location.href = href; }, 250);
+          var result = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(result.error || "邮件发送暂时失败，请稍后重试。");
+          status.textContent = result.message || form.getAttribute("data-success") || "邮件已发送，我们会尽快回复。";
+          status.className = "form-status is-ok";
+        } catch (error) {
+          status.textContent = error && error.message ? error.message : "邮件发送暂时失败，请稍后重试。";
+          status.className = "form-status is-error";
+        } finally {
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = idleLabel || "发送邮件";
+          }
         }
       });
     });
