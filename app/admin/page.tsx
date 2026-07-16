@@ -20,7 +20,7 @@ export default async function AdminPage() {
 
   return (
     <>
-      <link rel="stylesheet" href="/opendesign-landing/css/site.css" />
+      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260716-2" />
       <div dangerouslySetInnerHTML={{ __html: topbar }} />
       <OpenDesignAuthRuntime page="admin" initialUser={initialUser} />
       <div className="admin-root">

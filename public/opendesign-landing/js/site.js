@@ -37,37 +37,22 @@
   function initActionMenus() {
     document.querySelectorAll("[data-split-menu]").forEach(function (menu) {
       if (menu.getAttribute("data-split-menu-ready") === "true") return;
+      var control = menu.querySelector("[data-split-menu-control]");
       var trigger = menu.querySelector(".split-trigger");
       var panel = menu.querySelector(".split-menu-panel");
       var items = panel ? Array.prototype.slice.call(panel.querySelectorAll("[role='menuitem']")) : [];
-      var closeTimer = 0;
       var pointerInteraction = false;
       var suppressFocusOpen = false;
-      if (!trigger || !panel) return;
+      if (!control || !trigger || !panel) return;
       menu.setAttribute("data-split-menu-ready", "true");
 
       function setOpen(open, focusFirst) {
-        if (open) cancelClose();
         menu.classList.toggle("is-open", open);
         trigger.setAttribute("aria-expanded", open ? "true" : "false");
         panel.setAttribute("aria-hidden", open ? "false" : "true");
         items.forEach(function (item) { item.setAttribute("tabindex", open ? "0" : "-1"); });
         if (open) window.dispatchEvent(new Event("od-action-menu-open"));
         if (open && focusFirst && items[0]) items[0].focus();
-      }
-
-      function cancelClose() {
-        if (!closeTimer) return;
-        window.clearTimeout(closeTimer);
-        closeTimer = 0;
-      }
-
-      function scheduleClose() {
-        cancelClose();
-        closeTimer = window.setTimeout(function () {
-          closeTimer = 0;
-          setOpen(false, false);
-        }, 120);
       }
 
       trigger.addEventListener("pointerdown", function () {
@@ -81,22 +66,14 @@
         else setOpen(true, false);
         pointerInteraction = false;
       });
-      trigger.addEventListener("mouseenter", function () { setOpen(true, false); });
-      trigger.addEventListener("mouseleave", scheduleClose);
+      control.addEventListener("mouseenter", function () { setOpen(true, false); });
+      control.addEventListener("mouseleave", function () { setOpen(false, false); });
       trigger.addEventListener("focus", function () {
         if (!pointerInteraction && !suppressFocusOpen) setOpen(true, false);
       });
-      trigger.addEventListener("blur", function () {
+      control.addEventListener("focusout", function () {
         window.requestAnimationFrame(function () {
-          if (!panel.contains(document.activeElement)) scheduleClose();
-        });
-      });
-      panel.addEventListener("mouseenter", cancelClose);
-      panel.addEventListener("mouseleave", scheduleClose);
-      panel.addEventListener("focusin", cancelClose);
-      panel.addEventListener("focusout", function () {
-        window.requestAnimationFrame(function () {
-          if (!panel.contains(document.activeElement) && document.activeElement !== trigger) scheduleClose();
+          if (!control.contains(document.activeElement)) setOpen(false, false);
         });
       });
       trigger.addEventListener("keydown", function (event) {
@@ -128,7 +105,6 @@
       });
       document.addEventListener("pointerdown", function (event) {
         if (!menu.contains(event.target)) {
-          cancelClose();
           setOpen(false, false);
         }
       });

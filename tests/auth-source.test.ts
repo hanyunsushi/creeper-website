@@ -9,10 +9,14 @@ const docsHtml = readFileSync("public/opendesign-landing/docs.html", "utf8");
 const pricingHtml = readFileSync("public/opendesign-landing/pricing.html", "utf8");
 const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
 const siteRuntime = readFileSync("public/opendesign-landing/js/site.js", "utf8");
+const actionMenuRuntime = siteRuntime.match(/function initActionMenus\(\) \{[\s\S]*?\n  \}\n\n  \/\* ---------- Kreeper compact wordmark/)?.[0] ?? "";
 const layout = readFileSync("app/layout.tsx", "utf8");
 const manifest = readFileSync("public/manifest.webmanifest", "utf8");
 const pageParser = readFileSync("app/lib/openDesignPage.ts", "utf8");
 const authRuntime = readFileSync("app/components/OpenDesignAuthRuntime.tsx", "utf8");
+const baseLanding = readFileSync("app/components/OpenDesignBaseLanding.tsx", "utf8");
+const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8");
+const adminPage = readFileSync("app/admin/page.tsx", "utf8");
 
 const pngHasTransparency = (path: string) => {
   const png = readFileSync(path);
@@ -71,32 +75,44 @@ test("Kreeper brand motion keeps the canonical link accessible", () => {
 
 test("the split collaboration arrow owns an accessible action menu with the team route", () => {
   assert.match(pageParser, /class="split-cta split-menu"[^>]*data-split-menu/);
-  assert.match(pageParser, /<button class="split-trigger"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"/);
+  assert.match(pageParser, /<a href="\/register"[^>]*>开始合作<\/a>\s*<div class="split-menu-control" data-split-menu-control>\s*<button class="split-trigger"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[\s\S]*?<div class="split-menu-panel"/);
   assert.match(pageParser, /class="dropdown is-action-menu"[\s\S]*?class="action-menu-group"[\s\S]*?class="action-menu-label"[\s\S]*?href="\/team"[^>]*role="menuitem"/);
   assert.doesNotMatch(pageParser, /class="dropdown is-action-menu"[\s\S]*?<small>/);
   assert.match(authRuntime, /className="split-cta split-menu"[^>]*data-split-menu/);
+  assert.match(authRuntime, /className="split-menu-control" data-split-menu-control>[\s\S]*?<button className="split-trigger"[\s\S]*?<div className="split-menu-panel"/);
   assert.match(authRuntime, /className="action-menu-group"[\s\S]*?className="action-menu-label"/);
   assert.doesNotMatch(authRuntime, /className="dropdown is-action-menu"[\s\S]*?<small>/);
-  assert.match(siteRuntime, /function initActionMenus\(\)/);
-  assert.match(siteRuntime, /trigger\.addEventListener\("mouseenter", function \(\) \{ setOpen\(true, false\); \}\);/);
-  assert.match(siteRuntime, /panel\.addEventListener\("mouseenter", cancelClose\);/);
-  assert.match(siteRuntime, /var pointerInteraction = false;/);
-  assert.match(siteRuntime, /var suppressFocusOpen = false;/);
-  assert.match(siteRuntime, /if \(pointerInteraction\) setOpen\(!menu\.classList\.contains\("is-open"\), false\);/);
-  assert.match(siteRuntime, /if \(!pointerInteraction && !suppressFocusOpen\) setOpen\(true, false\);/);
-  assert.match(siteRuntime, /suppressFocusOpen = true;\s*trigger\.focus\(\);\s*suppressFocusOpen = false;/s);
-  assert.doesNotMatch(siteRuntime, /menu\.addEventListener\("mouseenter"/);
-  assert.doesNotMatch(siteRuntime, /menu\.addEventListener\("focusin"/);
-  assert.match(siteRuntime, /event\.key === "Escape"/);
-  assert.match(siteRuntime, /event\.key === "ArrowDown"/);
+  assert.match(actionMenuRuntime, /function initActionMenus\(\)/);
+  assert.match(actionMenuRuntime, /var control = menu\.querySelector\("\[data-split-menu-control\]"\);/);
+  assert.match(actionMenuRuntime, /control\.addEventListener\("mouseenter", function \(\) \{ setOpen\(true, false\); \}\);/);
+  assert.match(actionMenuRuntime, /control\.addEventListener\("mouseleave", function \(\) \{ setOpen\(false, false\); \}\);/);
+  assert.match(actionMenuRuntime, /var pointerInteraction = false;/);
+  assert.match(actionMenuRuntime, /var suppressFocusOpen = false;/);
+  assert.match(actionMenuRuntime, /if \(pointerInteraction\) setOpen\(!menu\.classList\.contains\("is-open"\), false\);/);
+  assert.match(actionMenuRuntime, /if \(!pointerInteraction && !suppressFocusOpen\) setOpen\(true, false\);/);
+  assert.match(actionMenuRuntime, /suppressFocusOpen = true;\s*trigger\.focus\(\);\s*suppressFocusOpen = false;/s);
+  assert.doesNotMatch(actionMenuRuntime, /menu\.addEventListener\("mouseenter"/);
+  assert.doesNotMatch(actionMenuRuntime, /menu\.addEventListener\("focusin"/);
+  assert.doesNotMatch(actionMenuRuntime, /closeTimer|scheduleClose|setTimeout/);
+  assert.match(actionMenuRuntime, /event\.key === "Escape"/);
+  assert.match(actionMenuRuntime, /event\.key === "ArrowDown"/);
   assert.match(siteRuntime, /window\.addEventListener\("od-topbar-ready", initActionMenus\)/);
   assert.match(siteRuntime, /window\.dispatchEvent\(new Event\("od-action-menu-open"\)\)/);
   assert.match(siteRuntime, /window\.addEventListener\("od-action-menu-open", function \(\) \{\s*setOpen\(false\);/s);
   assert.match(siteCss, /\.split-cta > a\s*\{[^}]*border-radius:\s*8px 0 0 8px/s);
+  assert.match(siteCss, /\.split-menu-control\s*\{[^}]*position:\s*relative[^}]*width:\s*45px/s);
   assert.match(siteCss, /\.split-menu \.split-trigger\s*\{[^}]*width:\s*45px[^}]*border-radius:\s*0 8px 8px 0/s);
-  assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*252px[^}]*padding:\s*24px[^}]*border-radius:\s*16px/s);
+  assert.match(siteCss, /\.split-menu-panel\s*\{[^}]*top:\s*100%[^}]*padding-top:\s*12px/s);
+  assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*252px[^}]*padding:\s*24px[^}]*border-radius:\s*16px[^}]*box-shadow:\s*0 2px 2px rgba\(0,0,0,\.01\),\s*0 4px 4px rgba\(0,0,0,\.02\),\s*0 16px 24px rgba\(0,0,0,\.04\)/s);
   assert.match(siteCss, /\.action-menu-label\s*\{[^}]*font-size:\s*14px[^}]*line-height:\s*18\.2px/s);
   assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*16px[^}]*line-height:\s*22\.4px/s);
+});
+
+test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {
+  for (const source of [baseLanding, staticPage, adminPage]) {
+    assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260716-2"/);
+    assert.doesNotMatch(source, /href="\/opendesign-landing\/css\/site\.css"/);
+  }
 });
 
 test("installed app icons use an opaque background and a fresh cache version", () => {

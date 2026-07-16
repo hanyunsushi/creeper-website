@@ -166,21 +166,23 @@ function AccountActions({
         <a className="nav-item nav-login" href="/login" data-od-id="nav-login">{labels.login}</a>
         <div className="split-cta split-menu" aria-label="开始合作" data-split-menu data-od-id="header-split-cta">
           <a href="/register" data-od-id="nav-register-label">{labels.register}</a>
-          <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-runtime" aria-label="打开开始合作菜单">
-            <span className="caret" aria-hidden="true" />
-          </button>
-          <div className="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu-runtime">
-            <div className="dropdown is-action-menu">
-              <div className="action-menu-group">
-                <div className="action-menu-label">关于我们</div>
-                <ul className="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabIndex={-1}>团队介绍</a></li></ul>
-              </div>
-              <div className="action-menu-group">
-                <div className="action-menu-label">合作</div>
-                <ul className="action-menu-list" role="none">
-                  <li role="none"><a href="/pricing" role="menuitem" tabIndex={-1}>方案价格</a></li>
-                  <li role="none"><a href="/contact" role="menuitem" tabIndex={-1}>联系团队</a></li>
-                </ul>
+          <div className="split-menu-control" data-split-menu-control>
+            <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-runtime" aria-label="打开开始合作菜单">
+              <span className="caret" aria-hidden="true" />
+            </button>
+            <div className="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu-runtime">
+              <div className="dropdown is-action-menu">
+                <div className="action-menu-group">
+                  <div className="action-menu-label">关于我们</div>
+                  <ul className="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabIndex={-1}>团队介绍</a></li></ul>
+                </div>
+                <div className="action-menu-group">
+                  <div className="action-menu-label">合作</div>
+                  <ul className="action-menu-list" role="none">
+                    <li role="none"><a href="/pricing" role="menuitem" tabIndex={-1}>方案价格</a></li>
+                    <li role="none"><a href="/contact" role="menuitem" tabIndex={-1}>联系团队</a></li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
@@ -194,21 +196,23 @@ function AccountActions({
       <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />
       <div className="split-cta split-menu" aria-label="开始合作" data-split-menu data-testid="auth-collaboration-cta">
         <a href="/contact" data-od-id="nav-register-label">{labels.register}</a>
-        <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-auth-runtime" aria-label="打开开始合作菜单">
-          <span className="caret" aria-hidden="true" />
-        </button>
-        <div className="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu-auth-runtime">
-          <div className="dropdown is-action-menu">
-            <div className="action-menu-group">
-              <div className="action-menu-label">关于我们</div>
-              <ul className="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabIndex={-1}>团队介绍</a></li></ul>
-            </div>
-            <div className="action-menu-group">
-              <div className="action-menu-label">合作</div>
-              <ul className="action-menu-list" role="none">
-                <li role="none"><a href="/pricing" role="menuitem" tabIndex={-1}>方案价格</a></li>
-                <li role="none"><a href="/contact" role="menuitem" tabIndex={-1}>联系团队</a></li>
-              </ul>
+        <div className="split-menu-control" data-split-menu-control>
+          <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-auth-runtime" aria-label="打开开始合作菜单">
+            <span className="caret" aria-hidden="true" />
+          </button>
+          <div className="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu-auth-runtime">
+            <div className="dropdown is-action-menu">
+              <div className="action-menu-group">
+                <div className="action-menu-label">关于我们</div>
+                <ul className="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabIndex={-1}>团队介绍</a></li></ul>
+              </div>
+              <div className="action-menu-group">
+                <div className="action-menu-label">合作</div>
+                <ul className="action-menu-list" role="none">
+                  <li role="none"><a href="/pricing" role="menuitem" tabIndex={-1}>方案价格</a></li>
+                  <li role="none"><a href="/contact" role="menuitem" tabIndex={-1}>联系团队</a></li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
