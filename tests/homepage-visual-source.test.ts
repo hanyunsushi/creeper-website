@@ -35,6 +35,7 @@ const lottieAssetPath = "public/opendesign-landing/assets/kreeper-logo-lottie.js
 const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
 const stanceImagePath = "public/opendesign-landing/assets/about.png";
+const threePillarsWoodPath = "public/opendesign-landing/assets/three-pillars-white-wood.jpg";
 
 test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
   assert.match(
@@ -94,6 +95,25 @@ test("Three Pillars hover underlines both the title and supporting copy", () => 
     globals,
     /\.od-base-page \.pillar-row:hover,[\s\S]*?\.od-base-page \.pillar-row\.is-active\s*\{[^}]*(?:background|color):/s,
   );
+});
+
+test("Three Pillars renders three replaceable photographs with a physical clue network", () => {
+  assert.match(homepage, /data-pillar-image="cultural" src="\.\/assets\/lab-1\.png"/);
+  assert.match(homepage, /data-pillar-image="tech" src="\.\/assets\/lab-2\.png"/);
+  assert.match(homepage, /data-pillar-image="creative" src="\.\/assets\/lab-3\.png"/);
+  assert.match(homepage, /<svg class="pillar-camera__threads"[^>]*data-pillar-thread-network[^>]*>[\s\S]*<path[^>]*>[\s\S]*<path[^>]*>[\s\S]*<path[^>]*>[\s\S]*<\/svg>/);
+  assert.equal((homepage.match(/class="pillar-camera__pin pillar-camera__pin--/g) || []).length, 3);
+});
+
+test("Three Pillars matches the approved white-wood non-overlapping board composition", () => {
+  assert.equal(existsSync(threePillarsWoodPath), true);
+  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1;[^}]*three-pillars-white-wood\.jpg/s);
+  assert.match(globals, /\.pillar-camera__image--cultural\s*\{[^}]*top:\s*5%;[^}]*left:\s*5%;[^}]*width:\s*31%;[^}]*rotate\(-8deg\)/s);
+  assert.match(globals, /\.pillar-camera__image--tech\s*\{[^}]*top:\s*27%;[^}]*right:\s*4%;[^}]*width:\s*30%;[^}]*rotate\(6deg\)/s);
+  assert.match(globals, /\.pillar-camera__image--creative\s*\{[^}]*bottom:\s*4%;[^}]*left:\s*13%;[^}]*width:\s*30%;[^}]*rotate\(-4deg\)/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera__threads\s*\{[^}]*z-index:\s*3;[^}]*pointer-events:\s*none/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera__pin\s*\{[^}]*z-index:\s*4;[^}]*radial-gradient/s);
+  assert.doesNotMatch(globals, /pillar-camera__image--cultural\s*\{[^}]*width:\s*44%/s);
 });
 
 test("WhoWeAre horizontal travel runs thirty percent faster", () => {
