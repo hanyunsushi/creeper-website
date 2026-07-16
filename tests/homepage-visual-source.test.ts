@@ -347,12 +347,28 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
   assert.equal(koTv.fr, 30);
   assert.equal(koTv.w, 800);
   assert.equal(koTv.h, 600);
-  const koSolidOFills = koTv.layers.slice(0, 10).map(
-    (layer: { shapes: Array<{ it: Array<{ ty: string; c?: { k: number[] } }> }> }) =>
-      layer.shapes.flatMap((shape) => shape.it.filter((item) => item.ty === "fl").map((item) => item.c?.k)),
+  type KoFill = {
+    ty: string;
+    c?: {
+      a: number;
+      k: number[] | Array<{ h: number; s: number[]; t: number }>;
+    };
+  };
+  const koOFillItems = koTv.layers.slice(0, 10).map(
+    (layer: { shapes: Array<{ it: KoFill[] }> }) =>
+      layer.shapes.flatMap((shape) => shape.it.filter((item) => item.ty === "fl")),
   );
-  const expectedKoOColors = [
-    [217 / 255, 119 / 255, 87 / 255],
+  const staticOColorKeyframes = [
+    { h: 1, s: [1, 1, 1], t: 0 },
+    { h: 1, s: [217 / 255, 119 / 255, 87 / 255], t: 63 },
+    { h: 1, s: [1, 1, 1], t: 122 },
+  ];
+  assert.equal(koOFillItems[0].length, 2);
+  for (const fill of koOFillItems[0]) {
+    assert.equal(fill.c?.a, 1);
+    assert.deepEqual(fill.c?.k, staticOColorKeyframes);
+  }
+  const expectedKoTransitionColors = [
     [1, 0, 0],
     [1, 0.698, 0],
     [0.953, 1, 0],
@@ -363,11 +379,12 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
     [0.937, 0, 1],
     [1, 1, 1],
   ];
-  assert.equal(koSolidOFills.length, expectedKoOColors.length);
-  for (const [index, fills] of koSolidOFills.entries()) {
+  assert.equal(koOFillItems.length - 1, expectedKoTransitionColors.length);
+  for (const [index, fills] of koOFillItems.slice(1).entries()) {
     assert.equal(fills.length, 2);
     for (const fill of fills) {
-      assert.deepEqual(fill, expectedKoOColors[index]);
+      assert.equal(fill.c?.a, 0);
+      assert.deepEqual(fill.c?.k, expectedKoTransitionColors[index]);
     }
   }
   assert.match(homepage, /class="cta-band__meta cta-band__ko-tv"/);
