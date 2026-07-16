@@ -233,8 +233,10 @@ test("canonical Kreeper brand renders from the local Lottie asset without changi
   assert.equal(solidOLayer?.ty, 4);
   assert.equal(solidOLayer?.parent, 95);
   const solidOPath = solidOLayer?.shapes[0].it.find((shape: { ty: string }) => shape.ty === "sh");
+  const solidOFill = solidOLayer?.shapes[0].it.find((shape: { ty: string }) => shape.ty === "fl");
   assert.equal(solidOPath?.ks.k.c, true);
   assert.equal(solidOPath?.ks.k.v.length, 8);
+  assert.deepEqual(solidOFill?.c.k, [217 / 255, 119 / 255, 87 / 255, 1]);
 
   const shapeBounds = (shapes: Array<{ nm?: string; ks?: { k?: { v?: number[][] } } }>, name: string) => {
     const vertices = shapes
@@ -345,6 +347,29 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
   assert.equal(koTv.fr, 30);
   assert.equal(koTv.w, 800);
   assert.equal(koTv.h, 600);
+  const koSolidOFills = koTv.layers.slice(0, 10).map(
+    (layer: { shapes: Array<{ it: Array<{ ty: string; c?: { k: number[] } }> }> }) =>
+      layer.shapes.flatMap((shape) => shape.it.filter((item) => item.ty === "fl").map((item) => item.c?.k)),
+  );
+  const expectedKoOColors = [
+    [217 / 255, 119 / 255, 87 / 255],
+    [1, 0, 0],
+    [1, 0.698, 0],
+    [0.953, 1, 0],
+    [0, 1, 0.2],
+    [0, 0.937, 1],
+    [0, 0.396, 1],
+    [0.51, 0, 1],
+    [0.937, 0, 1],
+    [1, 1, 1],
+  ];
+  assert.equal(koSolidOFills.length, expectedKoOColors.length);
+  for (const [index, fills] of koSolidOFills.entries()) {
+    assert.equal(fills.length, 2);
+    for (const fill of fills) {
+      assert.deepEqual(fill, expectedKoOColors[index]);
+    }
+  }
   assert.match(homepage, /class="cta-band__meta cta-band__ko-tv"/);
   assert.match(homepage, /data-ko-tv-animation/);
   assert.doesNotMatch(homepage, /cta-band__meta[\s\S]{0,500}<span class="numeric">0[1-3]<\/span>/);
