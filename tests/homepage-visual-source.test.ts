@@ -60,8 +60,8 @@ test("featured work title keeps a small gap before its paragraph", () => {
   assert.match(globals, /\.od-base-page \.featured-work__body > div\s*{[^}]*display:\s*grid;[^}]*gap:\s*12px/s);
 });
 
-test("KO TV artwork shifts down while scaling past the frame edges", () => {
-  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*{[^}]*transform:\s*translateY\(8px\) scale\(1\.03\)/s);
+test("KO TV artwork shift overrides the Lottie inline transform", () => {
+  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*{[^}]*transform:\s*translateY\(55px\) scale\(1\.03\) !important/s);
 });
 
 test("KO TV keeps a visible frame after the CTA stacks in portrait layouts", () => {
@@ -102,7 +102,8 @@ test("canonical service dropdown is title-only and account actions use a right-a
   const topbarEnd = topbar.indexOf("export const CANONICAL_FOOTER");
   const canonicalTopbar = topbar.slice(topbarStart, topbarEnd);
 
-  assert.doesNotMatch(canonicalTopbar, /<small|nav-service-(?:sprint|system|partner)-copy/);
+  const serviceTopbar = canonicalTopbar.slice(0, canonicalTopbar.indexOf("split-menu"));
+  assert.doesNotMatch(serviceTopbar, /<small|nav-service-(?:sprint|system|partner)-copy/);
   assert.match(canonicalTopbar, /class="brand brand-motion"/);
   assert.match(canonicalTopbar, /class="brand brand-motion" href="\/"/);
   assert.match(canonicalTopbar, /data-kreeper-brand/);

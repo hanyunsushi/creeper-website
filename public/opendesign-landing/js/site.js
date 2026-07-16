@@ -33,6 +33,114 @@
     update();
   }
 
+  /* ---------- Collaboration action menu ---------- */
+  function initActionMenus() {
+    document.querySelectorAll("[data-split-menu]").forEach(function (menu) {
+      if (menu.getAttribute("data-split-menu-ready") === "true") return;
+      var trigger = menu.querySelector(".split-trigger");
+      var panel = menu.querySelector(".split-menu-panel");
+      var items = panel ? Array.prototype.slice.call(panel.querySelectorAll("[role='menuitem']")) : [];
+      var closeTimer = 0;
+      var pointerInteraction = false;
+      var suppressFocusOpen = false;
+      if (!trigger || !panel) return;
+      menu.setAttribute("data-split-menu-ready", "true");
+
+      function setOpen(open, focusFirst) {
+        if (open) cancelClose();
+        menu.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        panel.setAttribute("aria-hidden", open ? "false" : "true");
+        items.forEach(function (item) { item.setAttribute("tabindex", open ? "0" : "-1"); });
+        if (open) window.dispatchEvent(new Event("od-action-menu-open"));
+        if (open && focusFirst && items[0]) items[0].focus();
+      }
+
+      function cancelClose() {
+        if (!closeTimer) return;
+        window.clearTimeout(closeTimer);
+        closeTimer = 0;
+      }
+
+      function scheduleClose() {
+        cancelClose();
+        closeTimer = window.setTimeout(function () {
+          closeTimer = 0;
+          setOpen(false, false);
+        }, 120);
+      }
+
+      trigger.addEventListener("pointerdown", function () {
+        pointerInteraction = true;
+      });
+      trigger.addEventListener("pointercancel", function () {
+        pointerInteraction = false;
+      });
+      trigger.addEventListener("click", function () {
+        if (pointerInteraction) setOpen(!menu.classList.contains("is-open"), false);
+        else setOpen(true, false);
+        pointerInteraction = false;
+      });
+      trigger.addEventListener("mouseenter", function () { setOpen(true, false); });
+      trigger.addEventListener("mouseleave", scheduleClose);
+      trigger.addEventListener("focus", function () {
+        if (!pointerInteraction && !suppressFocusOpen) setOpen(true, false);
+      });
+      trigger.addEventListener("blur", function () {
+        window.requestAnimationFrame(function () {
+          if (!panel.contains(document.activeElement)) scheduleClose();
+        });
+      });
+      panel.addEventListener("mouseenter", cancelClose);
+      panel.addEventListener("mouseleave", scheduleClose);
+      panel.addEventListener("focusin", cancelClose);
+      panel.addEventListener("focusout", function () {
+        window.requestAnimationFrame(function () {
+          if (!panel.contains(document.activeElement) && document.activeElement !== trigger) scheduleClose();
+        });
+      });
+      trigger.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setOpen(true, true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false, false);
+        }
+      });
+      panel.addEventListener("keydown", function (event) {
+        var index = items.indexOf(document.activeElement);
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false, false);
+          suppressFocusOpen = true;
+          trigger.focus();
+          suppressFocusOpen = false;
+        } else if (event.key === "ArrowDown" && items[index + 1]) {
+          event.preventDefault();
+          items[index + 1].focus();
+        } else if (event.key === "ArrowUp" && items[index - 1]) {
+          event.preventDefault();
+          items[index - 1].focus();
+        } else if (event.key === "Tab") {
+          setOpen(false, false);
+        }
+      });
+      document.addEventListener("pointerdown", function (event) {
+        if (!menu.contains(event.target)) {
+          cancelClose();
+          setOpen(false, false);
+        }
+      });
+      items.forEach(function (item) {
+        item.addEventListener("click", function () { setOpen(false, false); });
+      });
+      window.addEventListener("od-account-menu-open", function () { setOpen(false, false); });
+      window.addEventListener("od-mobile-nav-open", function () { setOpen(false, false); });
+      setOpen(false, false);
+    });
+  }
+
   /* ---------- Kreeper compact wordmark ---------- */
   function initKreeperBrand() {
     var brand = document.querySelector("[data-kreeper-brand]");
@@ -282,6 +390,9 @@
       }
     });
     window.addEventListener("od-account-menu-open", function () {
+      setOpen(false);
+    });
+    window.addEventListener("od-action-menu-open", function () {
       setOpen(false);
     });
     if (serviceMenu && serviceTrigger) {
@@ -869,6 +980,10 @@
   function initForms() {
     document.querySelectorAll("form[data-validate]").forEach(function (form) {
       var status = form.querySelector("[data-form-status]");
+      var submitButton = form.querySelector("button[type='submit']");
+      var successDialogId = form.getAttribute("data-success-dialog");
+      var successDialog = successDialogId && document.getElementById(successDialogId);
+      var dialogClose = successDialog && successDialog.querySelector("[data-dialog-close]");
       function fieldError(input, msg) {
         var wrap = input.closest(".field");
         var err = wrap && wrap.querySelector(".field-error");
@@ -900,6 +1015,15 @@
         }
         return ok;
       }
+      if (successDialog) {
+        if (dialogClose) dialogClose.addEventListener("click", function () { successDialog.close(); });
+        successDialog.addEventListener("click", function (event) {
+          if (event.target === successDialog) successDialog.close();
+        });
+        successDialog.addEventListener("close", function () {
+          if (submitButton) submitButton.focus();
+        });
+      }
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
         var ok = validate();
@@ -907,7 +1031,6 @@
         if (!ok) { status.textContent = "请检查标红的字段后再继续。"; status.className = "form-status is-error"; return; }
         var endpoint = form.getAttribute("data-endpoint");
         if (!endpoint) return;
-        var submitButton = form.querySelector("button[type='submit']");
         var idleLabel = submitButton && submitButton.textContent;
         var payload = {};
         form.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (input) {
@@ -926,8 +1049,17 @@
           });
           var result = await response.json().catch(function () { return {}; });
           if (!response.ok) throw new Error(result.error || "邮件发送暂时失败，请稍后重试。");
-          status.textContent = result.message || form.getAttribute("data-success") || "邮件已发送，我们会尽快回复。";
-          status.className = "form-status is-ok";
+          form.reset();
+          form.querySelectorAll("input, textarea, select").forEach(function (input) { fieldError(input, ""); });
+          form.querySelectorAll("select").forEach(function (select) {
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          status.textContent = "";
+          status.className = "form-status";
+          if (successDialog && typeof successDialog.showModal === "function") {
+            successDialog.showModal();
+            if (dialogClose) dialogClose.focus();
+          }
         } catch (error) {
           status.textContent = error && error.message ? error.message : "邮件发送暂时失败，请稍后重试。";
           status.className = "form-status is-error";
@@ -942,9 +1074,10 @@
   }
 
   function init() {
-    initReveal(); initTopbar(); initKreeperBrand(); initKoTvMnemonic(); initPillarCamera(); initMobileMenu(); initRouteTabs();
+    initReveal(); initTopbar(); initActionMenus(); initKreeperBrand(); initKoTvMnemonic(); initPillarCamera(); initMobileMenu(); initRouteTabs();
     initPricingToggle(); initDocs(); initCustomSelects(); initForms();
   }
+  window.addEventListener("od-topbar-ready", initActionMenus);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

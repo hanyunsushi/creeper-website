@@ -11,6 +11,8 @@ const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
 const siteRuntime = readFileSync("public/opendesign-landing/js/site.js", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const manifest = readFileSync("public/manifest.webmanifest", "utf8");
+const pageParser = readFileSync("app/lib/openDesignPage.ts", "utf8");
+const authRuntime = readFileSync("app/components/OpenDesignAuthRuntime.tsx", "utf8");
 
 const pngHasTransparency = (path: string) => {
   const png = readFileSync(path);
@@ -67,6 +69,36 @@ test("Kreeper brand motion keeps the canonical link accessible", () => {
   assert.match(layout, /site-logo\.png\?v=10/);
 });
 
+test("the split collaboration arrow owns an accessible action menu with the team route", () => {
+  assert.match(pageParser, /class="split-cta split-menu"[^>]*data-split-menu/);
+  assert.match(pageParser, /<button class="split-trigger"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"/);
+  assert.match(pageParser, /class="dropdown is-action-menu"[\s\S]*?class="action-menu-group"[\s\S]*?class="action-menu-label"[\s\S]*?href="\/team"[^>]*role="menuitem"/);
+  assert.doesNotMatch(pageParser, /class="dropdown is-action-menu"[\s\S]*?<small>/);
+  assert.match(authRuntime, /className="split-cta split-menu"[^>]*data-split-menu/);
+  assert.match(authRuntime, /className="action-menu-group"[\s\S]*?className="action-menu-label"/);
+  assert.doesNotMatch(authRuntime, /className="dropdown is-action-menu"[\s\S]*?<small>/);
+  assert.match(siteRuntime, /function initActionMenus\(\)/);
+  assert.match(siteRuntime, /trigger\.addEventListener\("mouseenter", function \(\) \{ setOpen\(true, false\); \}\);/);
+  assert.match(siteRuntime, /panel\.addEventListener\("mouseenter", cancelClose\);/);
+  assert.match(siteRuntime, /var pointerInteraction = false;/);
+  assert.match(siteRuntime, /var suppressFocusOpen = false;/);
+  assert.match(siteRuntime, /if \(pointerInteraction\) setOpen\(!menu\.classList\.contains\("is-open"\), false\);/);
+  assert.match(siteRuntime, /if \(!pointerInteraction && !suppressFocusOpen\) setOpen\(true, false\);/);
+  assert.match(siteRuntime, /suppressFocusOpen = true;\s*trigger\.focus\(\);\s*suppressFocusOpen = false;/s);
+  assert.doesNotMatch(siteRuntime, /menu\.addEventListener\("mouseenter"/);
+  assert.doesNotMatch(siteRuntime, /menu\.addEventListener\("focusin"/);
+  assert.match(siteRuntime, /event\.key === "Escape"/);
+  assert.match(siteRuntime, /event\.key === "ArrowDown"/);
+  assert.match(siteRuntime, /window\.addEventListener\("od-topbar-ready", initActionMenus\)/);
+  assert.match(siteRuntime, /window\.dispatchEvent\(new Event\("od-action-menu-open"\)\)/);
+  assert.match(siteRuntime, /window\.addEventListener\("od-action-menu-open", function \(\) \{\s*setOpen\(false\);/s);
+  assert.match(siteCss, /\.split-cta > a\s*\{[^}]*border-radius:\s*8px 0 0 8px/s);
+  assert.match(siteCss, /\.split-menu \.split-trigger\s*\{[^}]*width:\s*45px[^}]*border-radius:\s*0 8px 8px 0/s);
+  assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*252px[^}]*padding:\s*24px[^}]*border-radius:\s*16px/s);
+  assert.match(siteCss, /\.action-menu-label\s*\{[^}]*font-size:\s*14px[^}]*line-height:\s*18\.2px/s);
+  assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*16px[^}]*line-height:\s*22\.4px/s);
+});
+
 test("installed app icons use an opaque background and a fresh cache version", () => {
   assert.match(layout, /apple-touch-icon\.png\?v=11/);
   assert.match(layout, /manifest\.webmanifest\?v=11/);
@@ -90,22 +122,24 @@ test("contact emphasizes the collaboration heading without step highlight effect
   assert.match(contactHtml, /\.contact-side\s*\{[^}]*min-width:\s*0;[^}]*gap:\s*16px/s);
   assert.match(contactHtml, /\.contact-channels-section\s*\{[^}]*min-width:\s*0/s);
   assert.match(contactHtml, /\.channel-row\s*\{[^}]*min-width:\s*0/s);
-  assert.match(contactHtml, /\[data-od-id="channel-email"\] a\s*\{[^}]*min-width:\s*0;[^}]*font-size:\s*14px;[^}]*overflow-wrap:\s*anywhere/s);
+  assert.match(contactHtml, /\[data-od-id="channel-email"\] > span:last-child\s*\{[^}]*min-width:\s*0;[^}]*font-size:\s*14px;[^}]*overflow-wrap:\s*anywhere/s);
   assert.doesNotMatch(contactHtml, /\.step-row:hover strong, \.step-row:hover p/);
   assert.match(contactHtml, /\.contact-form-column > form\.section\s*{[^}]*border:\s*0/s);
+  assert.match(contactHtml, /\.contact-form-column \.form-status\s*\{[^}]*margin-top:\s*14px/s);
   assert.match(contactHtml, /<p class="form-status" data-form-status role="status" aria-live="polite" data-od-id="contact-status"><\/p>/);
   assert.doesNotMatch(contactHtml, /填写后可生成一封给 hello@creeper\.co 的邮件草稿。/);
 });
 
 test("contact sends the form through the website API and reserves the team route", () => {
-  assert.match(contactHtml, /href="mailto:bonjour@creeperxmail\.dpdns\.org">bonjour@creeperxmail\.dpdns\.org<\/a>/);
+  assert.match(contactHtml, /data-od-id="channel-email"><span class="rule">邮件<\/span><span>bonjour@creeperxmail\.dpdns\.org<\/span>/);
+  assert.doesNotMatch(contactHtml, /href="mailto:bonjour@creeperxmail\.dpdns\.org"/);
   assert.match(contactHtml, /<span>24小时内<\/span>/);
   assert.doesNotMatch(contactHtml, /工作日 2 个工作日内/);
   assert.match(contactHtml, /data-od-id="channel-base"><span class="rule">地址<\/span><span>中国 · 长沙<\/span>/);
   assert.doesNotMatch(contactHtml, /data-od-id="channel-base"><span class="rule">所在<\/span>/);
   assert.match(contactHtml, /<span>中国 · 长沙<\/span>/);
   assert.match(docsHtml, /href="mailto:bonjour@creeperxmail\.dpdns\.org">bonjour@creeperxmail\.dpdns\.org<\/a>/);
-  assert.match(contactHtml, /<form[^>]*novalidate[^>]*data-endpoint="\/api\/send-email"[^>]*data-success="邮件已发送，我们会尽快回复。"/);
+  assert.match(contactHtml, /<form[^>]*novalidate[^>]*data-endpoint="\/api\/send-email"[^>]*data-success-dialog="contact-success-dialog"/);
   assert.match(contactHtml, /<input[^>]*id="name"[^>]*placeholder="如何称呼您"/);
   assert.match(contactHtml, /<label for="brief">您的需求<span aria-hidden="true"> \*<\/span><\/label>/);
   assert.match(contactHtml, /<textarea[^>]*id="brief"[^>]*data-label="您的需求"/);
@@ -119,6 +153,20 @@ test("contact sends the form through the website API and reserves the team route
   assert.match(siteRuntime, /submitButton\.disabled = true/);
   assert.match(siteRuntime, /submitButton\.disabled = false/);
   assert.doesNotMatch(siteRuntime, /window\.location\.href = href|var mailto = form\.getAttribute/);
+});
+
+test("contact success resets the form and opens an accessible dialog", () => {
+  assert.match(contactHtml, /<dialog class="contact-success-dialog"[^>]*id="contact-success-dialog"[^>]*data-form-success-dialog[^>]*aria-labelledby="contact-success-title"[^>]*aria-describedby="contact-success-description">/);
+  assert.match(contactHtml, /<h2 id="contact-success-title">邮件已发送<\/h2>/);
+  assert.match(contactHtml, /<p id="contact-success-description">我们会尽快回复。<\/p>/);
+  assert.match(contactHtml, /<button class="btn primary" type="button" data-dialog-close>知道了<\/button>/);
+  assert.match(siteRuntime, /form\.reset\(\)/);
+  assert.match(siteRuntime, /form\.querySelectorAll\("select"\)\.forEach[\s\S]*?dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/);
+  assert.match(siteRuntime, /form\.querySelectorAll\("input, textarea, select"\)\.forEach[\s\S]*?fieldError\(input, ""\)/);
+  assert.match(siteRuntime, /successDialog\.showModal\(\)/);
+  assert.match(siteRuntime, /dialogClose\.focus\(\)/);
+  assert.match(siteRuntime, /successDialog\.addEventListener\("close"[\s\S]*?submitButton\.focus\(\)/);
+  assert.doesNotMatch(siteRuntime, /status\.className = "form-status is-ok"/);
 });
 
 test("pricing cards use independent paper-depth hover, a single brand CTA, and stable FAQ geometry", () => {

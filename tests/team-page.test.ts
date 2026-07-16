@@ -17,12 +17,16 @@ test("team is a real Open Design route reached from contact", () => {
   assert.match(contactHtml, /href="\/team"[^>]*>更多沟通方式<\/a>/);
 });
 
-test("team page presents truthful role-based staff profiles without invented identities", () => {
+test("team page presents a Claude Corps-inspired editorial flow without invented identities", () => {
   assert.match(teamHtml, /<title>Kreeper &amp; Co \| 团队<\/title>/);
   assert.match(teamHtml, /data-od-id="topbar"/);
   assert.match(teamHtml, /data-od-id="footer"/);
   assert.match(teamHtml, /data-od-id="team-hero"/);
-  assert.match(teamHtml, /data-od-id="team-members"/);
+  assert.match(teamHtml, /data-od-id="team-flow-intro"/);
+  assert.match(teamHtml, /data-od-id="team-flows"/);
+  assert.match(teamHtml, /data-od-id="team-impact"/);
+  assert.match(teamHtml, /Where the work goes/);
+  assert.match(teamHtml, /让工作回到/);
   assert.match(teamHtml, /影像与现场/);
   assert.match(teamHtml, /品牌与 IP/);
   assert.match(teamHtml, /内容与运营/);
@@ -31,10 +35,10 @@ test("team page presents truthful role-based staff profiles without invented ide
   assert.doesNotMatch(teamHtml, /John Doe|Jane Doe|Lorem ipsum|虚构|占位/);
 });
 
-test("team layout keeps two role columns on portrait screens and avoids overflow", () => {
-  assert.match(teamHtml, /\.team-member-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/s);
-  assert.match(teamHtml, /@media \(max-width:\s*900px\)[\s\S]*\.team-member-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
-  assert.match(teamHtml, /@media \(max-width:\s*560px\)[\s\S]*\.team-member-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
-  assert.match(teamHtml, /\.team-member\s*\{[^}]*min-width:\s*0/s);
-  assert.match(teamHtml, /overflow-wrap:\s*anywhere/);
+test("team flow becomes a stable single-column editorial sequence on portrait screens", () => {
+  assert.match(teamHtml, /\.team-corp-hero\s*\{[^}]*grid-template-columns:\s*minmax\(0, \.88fr\) minmax\(360px, 1\.12fr\)/s);
+  assert.match(teamHtml, /\.team-flow-row\s*\{[^}]*grid-template-columns:\s*56px minmax\(220px, \.9fr\) minmax\(300px, 1\.1fr\)/s);
+  assert.match(teamHtml, /@media \(max-width:\s*900px\)[\s\S]*\.team-corp-hero\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(teamHtml, /@media \(max-width:\s*900px\)[\s\S]*\.team-flow-row\s*\{[^}]*grid-template-columns:\s*42px minmax\(0, 1fr\)/s);
+  assert.match(teamHtml, /\.team-flow-row figure\s*\{[^}]*margin:\s*0;[^}]*min-width:\s*0/s);
 });

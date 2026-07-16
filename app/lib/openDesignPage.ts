@@ -92,9 +92,24 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
     </nav>
     <div class="nav-actions" data-od-id="nav-actions">
       <a class="nav-item nav-login" href="/login" data-od-id="nav-login">登陆</a>
-      <div class="split-cta" aria-label="开始合作" data-od-id="header-split-cta">
+      <div class="split-cta split-menu" aria-label="开始合作" data-split-menu data-od-id="header-split-cta">
         <a href="/register" data-od-id="nav-register-label">开始合作</a>
-        <a class="split-trigger" href="/pricing" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
+        <button class="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu" aria-label="打开开始合作菜单"><span class="caret" aria-hidden="true"></span></button>
+        <div class="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu">
+          <div class="dropdown is-action-menu">
+            <div class="action-menu-group">
+              <div class="action-menu-label">关于我们</div>
+              <ul class="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabindex="-1">团队介绍</a></li></ul>
+            </div>
+            <div class="action-menu-group">
+              <div class="action-menu-label">合作</div>
+              <ul class="action-menu-list" role="none">
+                <li role="none"><a href="/pricing" role="menuitem" tabindex="-1">方案价格</a></li>
+                <li role="none"><a href="/contact" role="menuitem" tabindex="-1">联系团队</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <button class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false" data-nav-toggle data-od-id="nav-toggle"><span></span></button>
@@ -139,9 +154,24 @@ const authenticatedNavActions = (user: CanonicalTopbarUser) => {
           </div>
         </div>
       </div>
-      <div class="split-cta" aria-label="开始合作" data-testid="auth-collaboration-cta" data-od-id="header-split-cta">
+      <div class="split-cta split-menu" aria-label="开始合作" data-split-menu data-testid="auth-collaboration-cta" data-od-id="header-split-cta">
         <a href="/contact" data-od-id="nav-register-label">开始合作</a>
-        <a class="split-trigger" href="/pricing" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
+        <button class="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-auth" aria-label="打开开始合作菜单"><span class="caret" aria-hidden="true"></span></button>
+        <div class="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu-auth">
+          <div class="dropdown is-action-menu">
+            <div class="action-menu-group">
+              <div class="action-menu-label">关于我们</div>
+              <ul class="action-menu-list" role="none"><li role="none"><a href="/team" role="menuitem" tabindex="-1">团队介绍</a></li></ul>
+            </div>
+            <div class="action-menu-group">
+              <div class="action-menu-label">合作</div>
+              <ul class="action-menu-list" role="none">
+                <li role="none"><a href="/pricing" role="menuitem" tabindex="-1">方案价格</a></li>
+                <li role="none"><a href="/contact" role="menuitem" tabindex="-1">联系团队</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>`;
 };

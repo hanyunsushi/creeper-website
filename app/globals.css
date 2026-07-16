@@ -14356,7 +14356,7 @@ body:has(.admin-root) .admin-root {
 
 .od-base-page .cta-band__ko-tv .cta-ko-tv__animation > svg {
   display: block;
-  transform: translateY(8px) scale(1.03);
+  transform: translateY(55px) scale(1.03) !important;
   transform-origin: center center;
 }
 

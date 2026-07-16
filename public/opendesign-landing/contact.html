@@ -53,13 +53,13 @@
         </div>
         <div class="section light contact-channels-section" data-od-id="contact-channels">
           <h3 style="font-family:var(--font-display);font-weight:500;font-size:20px;margin:0 0 12px;">直接联系</h3>
-          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><a href="mailto:bonjour@creeperxmail.dpdns.org">bonjour@creeperxmail.dpdns.org</a></div>
+          <div class="channel-row" data-od-id="channel-email"><span class="rule">邮件</span><span>bonjour@creeperxmail.dpdns.org</span></div>
           <div class="channel-row" data-od-id="channel-hours"><span class="rule">响应</span><span>24小时内</span></div>
           <div class="channel-row" data-od-id="channel-base"><span class="rule">地址</span><span>中国 · 长沙</span></div>
         </div>
       </aside>
       <div class="contact-form-column" data-reveal>
-        <form class="section light" novalidate data-validate data-endpoint="/api/send-email" data-success="邮件已发送，我们会尽快回复。" data-od-id="contact-form">
+        <form class="section light" novalidate data-validate data-endpoint="/api/send-email" data-success-dialog="contact-success-dialog" data-od-id="contact-form">
           <span class="kicker">合作沟通</span>
           <h2 style="font-family:var(--font-display);font-weight:500;font-size:28px;margin:0 0 4px;">告诉我们你正在做的事</h2>
           <div class="field-row">
@@ -108,6 +108,17 @@
   </div>
 </main>
 
+<dialog class="contact-success-dialog" id="contact-success-dialog" data-form-success-dialog aria-labelledby="contact-success-title" aria-describedby="contact-success-description">
+  <div class="contact-success-panel">
+    <span class="kicker">Message sent</span>
+    <h2 id="contact-success-title">邮件已发送</h2>
+    <p id="contact-success-description">我们会尽快回复。</p>
+    <div class="btn-row contact-success-actions">
+      <button class="btn primary" type="button" data-dialog-close>知道了</button>
+    </div>
+  </div>
+</dialog>
+
 <footer class="site-footer" data-od-id="footer">
   <div class="footer-grid">
     <div class="footer-brand">
@@ -136,6 +147,7 @@
 .step-row .numeric { color: var(--quiet); font-size: 13px; }
 .step-row strong { color: var(--fg); font-weight: 500; }
 .step-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.contact-form-column .form-status { margin-top: 14px; }
 .contact-form-column .form-status:empty { display: none; }
 .contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .contact-form-column .btn:disabled { cursor: wait; opacity: .58; }
@@ -143,10 +155,19 @@
 .channel-row:first-of-type { border-top: 0; }
 .channel-row:last-child { padding-bottom: 15.6px; }
 .channel-row .rule { min-width: 60px; }
-[data-od-id="channel-email"] a { min-width: 0; font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+[data-od-id="channel-email"] > span:last-child { min-width: 0; font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+.contact-success-dialog { width: min(420px, calc(100% - 32px)); max-width: none; padding: 0; border: 1px solid var(--border); border-radius: 0; background: var(--page); color: var(--fg); box-shadow: 0 24px 64px rgba(31, 39, 38, .2); }
+.contact-success-dialog::backdrop { background: rgba(31, 39, 38, .48); }
+.contact-success-panel { padding: 30px; }
+.contact-success-panel h2 { margin: 10px 0 8px; font-family: var(--font-display); font-size: 28px; font-weight: 500; }
+.contact-success-panel p { margin: 0; color: var(--muted); }
+.contact-success-actions { justify-content: flex-end; margin-top: 24px; }
 @media (max-width: 900px) {
   .split[data-od-id="contact-body"] { grid-template-columns: 1fr; }
   .contact-side, .contact-form-column { order: initial; }
+}
+@media (max-width: 520px) {
+  .contact-success-panel { padding: 24px; }
 }
 </style>
 <script src="./js/site.js"></script>
