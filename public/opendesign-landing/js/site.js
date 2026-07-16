@@ -3,6 +3,11 @@
 (function () {
   "use strict";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var activeKreeperBrand = null;
+  var activeKreeperBrandCleanup = null;
+  var kreeperBrandRetryTimer = 0;
+  var activeHeroInkTitle = null;
+  var activeHeroInkTitleCleanup = null;
 
   /* ---------- Scroll reveal ---------- */
   function initReveal() {
@@ -117,25 +122,76 @@
     });
   }
 
+  /* ---------- Bilingual hero ink title ---------- */
+  function initHeroInkTitle() {
+    var title = document.querySelector("[data-hero-ink-title]");
+    if (!title) {
+      if (activeHeroInkTitleCleanup) activeHeroInkTitleCleanup();
+      return;
+    }
+    if (activeHeroInkTitle === title) return;
+    if (activeHeroInkTitleCleanup) activeHeroInkTitleCleanup();
+
+    var phrases = title.querySelectorAll(".hero-ink-title__phrase");
+    Array.prototype.forEach.call(phrases, function (phrase) {
+      var lines = phrase.textContent.replace(/\r\n?/g, "\n").split("\n");
+      if (lines.length !== 2 || lines.some(function (lineText) { return !lineText.trim(); })) return;
+      phrase.textContent = "";
+      lines.forEach(function (lineText, index) {
+        var line = document.createElement("span");
+        line.className = "hero-ink-title__line hero-ink-title__line--" + (index === 0 ? "one" : "two");
+        line.textContent = lineText;
+        phrase.appendChild(line);
+      });
+    });
+
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function syncPlayback() {
+      title.classList.toggle("is-paused", document.hidden);
+      title.classList.toggle("is-reduced-motion", reducedMotion.matches);
+    }
+
+    document.addEventListener("visibilitychange", syncPlayback);
+    reducedMotion.addEventListener("change", syncPlayback);
+    activeHeroInkTitle = title;
+    activeHeroInkTitleCleanup = function () {
+      document.removeEventListener("visibilitychange", syncPlayback);
+      reducedMotion.removeEventListener("change", syncPlayback);
+      title.classList.remove("is-paused", "is-reduced-motion");
+      if (activeHeroInkTitle === title) activeHeroInkTitle = null;
+      if (activeHeroInkTitleCleanup) activeHeroInkTitleCleanup = null;
+    };
+    syncPlayback();
+  }
+
   /* ---------- Kreeper compact wordmark ---------- */
   function initKreeperBrand() {
     var brand = document.querySelector("[data-kreeper-brand]");
-    if (!brand) return;
+    if (!brand) {
+      if (activeKreeperBrandCleanup) activeKreeperBrandCleanup();
+      return;
+    }
     var label = brand.querySelector("[data-kreeper-brand-label]");
     var container = brand.querySelector("[data-kreeper-brand-lottie]");
     if (!label || !container) return;
+    if (activeKreeperBrand === brand && brand.getAttribute("data-kreeper-lottie-initialized") === "true") return;
+    if (activeKreeperBrandCleanup) activeKreeperBrandCleanup();
     if (!window.bodymovin) {
       var attempts = Number(brand.getAttribute("data-kreeper-lottie-attempts") || "0");
-      if (attempts < 120) {
+      if (attempts < 120 && !kreeperBrandRetryTimer) {
         brand.setAttribute("data-kreeper-lottie-attempts", String(attempts + 1));
-        window.setTimeout(initKreeperBrand, 16);
+        kreeperBrandRetryTimer = window.setTimeout(function () {
+          kreeperBrandRetryTimer = 0;
+          initKreeperBrand();
+        }, 16);
       }
       return;
     }
-    if (brand.getAttribute("data-kreeper-lottie-initialized") === "true") return;
     brand.setAttribute("data-kreeper-lottie-initialized", "true");
+    brand.removeAttribute("data-kreeper-lottie-attempts");
     var expandedByInteraction = false;
-    var scheduled = false;
+    var animationFrame = 0;
     var lottieReady = false;
     var targetCollapsed = false;
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -171,13 +227,12 @@
 
     function update() {
       setCollapsed(window.scrollY > 0 && !expandedByInteraction);
-      scheduled = false;
+      animationFrame = 0;
     }
 
     function scheduleUpdate() {
-      if (scheduled) return;
-      scheduled = true;
-      window.requestAnimationFrame(update);
+      if (animationFrame) return;
+      animationFrame = window.requestAnimationFrame(update);
     }
 
     function expand() {
@@ -190,32 +245,72 @@
       update();
     }
 
-    brand.setAttribute("aria-label", (label.textContent || "Kreeper & Co").trim());
-    animation.addEventListener("DOMLoaded", function () {
+    function handleAnimationReady() {
       lottieReady = true;
       brand.classList.add("is-lottie-ready");
       syncAnimation();
-    });
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    reducedMotion.addEventListener("change", syncAnimation);
-    brand.addEventListener("mouseenter", expand);
-    brand.addEventListener("mouseleave", restore);
-    brand.addEventListener("focusin", expand);
-    brand.addEventListener("focusout", restore);
-    brand.addEventListener("click", function (event) {
+    }
+
+    function handleClick(event) {
+      var plainClick = !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+      if (plainClick && window.location.pathname === "/") {
+        event.preventDefault();
+        try {
+          window.sessionStorage.removeItem("creeper-scroll-position:/");
+        } catch (_error) {
+          // Session storage can be unavailable without affecting normal navigation.
+        }
+        expand();
+        var homeScrollEvent = new Event("od-scroll-home", { cancelable: true });
+        if (window.dispatchEvent(homeScrollEvent)) {
+          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        }
+        return;
+      }
       if (window.matchMedia("(hover: none)").matches && brand.classList.contains("is-collapsed")) {
         event.preventDefault();
         expand();
         return;
       }
-      if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.pathname !== "/") {
+      if (plainClick) {
         try {
           window.sessionStorage.removeItem("creeper-scroll-position:/");
         } catch (_error) {
           // Session storage can be unavailable without affecting normal navigation.
         }
       }
-    });
+    }
+
+    function cleanup() {
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      reducedMotion.removeEventListener("change", syncAnimation);
+      brand.removeEventListener("mouseenter", expand);
+      brand.removeEventListener("mouseleave", restore);
+      brand.removeEventListener("focusin", expand);
+      brand.removeEventListener("focusout", restore);
+      brand.removeEventListener("click", handleClick);
+      animation.removeEventListener("DOMLoaded", handleAnimationReady);
+      animation.destroy();
+      brand.removeAttribute("data-kreeper-lottie-initialized");
+      brand.classList.remove("is-lottie-ready");
+      if (activeKreeperBrand === brand) {
+        activeKreeperBrand = null;
+        activeKreeperBrandCleanup = null;
+      }
+    }
+
+    activeKreeperBrand = brand;
+    activeKreeperBrandCleanup = cleanup;
+    brand.setAttribute("aria-label", (label.textContent || "Kreeper & Co").trim());
+    animation.addEventListener("DOMLoaded", handleAnimationReady);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    reducedMotion.addEventListener("change", syncAnimation);
+    brand.addEventListener("mouseenter", expand);
+    brand.addEventListener("mouseleave", restore);
+    brand.addEventListener("focusin", expand);
+    brand.addEventListener("focusout", restore);
+    brand.addEventListener("click", handleClick);
     update();
   }
 
@@ -305,26 +400,12 @@
     var bar = document.querySelector("[data-topbar]");
     var toggle = document.querySelector("[data-nav-toggle]");
     if (!bar || !toggle) return;
+    var nav = bar.querySelector(".nav");
+    if (!nav) return;
     var serviceMenu = bar.querySelector(".nav-demo");
     var serviceTrigger = serviceMenu && serviceMenu.querySelector("[data-od-id='nav-services-trigger']");
     var compactViewport = window.matchMedia("(max-width: 900px)");
     var hoverCapable = window.matchMedia("(hover: hover)");
-    var closeTimer = null;
-
-    function cancelScheduledClose() {
-      if (closeTimer === null) return;
-      window.clearTimeout(closeTimer);
-      closeTimer = null;
-    }
-
-    function scheduleClose() {
-      if (!compactViewport.matches || !hoverCapable.matches) return;
-      cancelScheduledClose();
-      closeTimer = window.setTimeout(function () {
-        setOpen(false);
-        closeTimer = null;
-      }, 120);
-    }
 
     function setOpen(open) {
       bar.classList.toggle("nav-open", open);
@@ -339,23 +420,36 @@
       }
     }
 
+    function isWithinMenuControl(target) {
+      return Boolean(target && (toggle.contains(target) || nav.contains(target)));
+    }
+
+    function openForHover() {
+      if (compactViewport.matches && hoverCapable.matches) setOpen(true);
+    }
+
+    function closeForHover(event) {
+      if (!compactViewport.matches || !hoverCapable.matches || isWithinMenuControl(event.relatedTarget)) return;
+      setOpen(false);
+    }
+
+    function closeAfterFocusLeaves() {
+      window.requestAnimationFrame(function () {
+        if (!isWithinMenuControl(document.activeElement)) setOpen(false);
+      });
+    }
+
     toggle.addEventListener("click", function () {
       setOpen(!bar.classList.contains("nav-open"));
     });
-    toggle.addEventListener("mouseenter", function () {
-      if (compactViewport.matches && hoverCapable.matches) {
-        cancelScheduledClose();
-        setOpen(true);
-      }
-    });
-    bar.addEventListener("mouseenter", cancelScheduledClose);
-    bar.addEventListener("mouseleave", scheduleClose);
-    bar.addEventListener("focusin", cancelScheduledClose);
-    bar.addEventListener("focusout", function () {
-      requestAnimationFrame(function () {
-        if (!bar.contains(document.activeElement)) scheduleClose();
-      });
-    });
+    toggle.addEventListener("mouseenter", openForHover);
+    toggle.addEventListener("mouseleave", closeForHover);
+    nav.addEventListener("mouseenter", openForHover);
+    nav.addEventListener("mouseleave", closeForHover);
+    toggle.addEventListener("focusin", openForHover);
+    toggle.addEventListener("focusout", closeAfterFocusLeaves);
+    nav.addEventListener("focusin", openForHover);
+    nav.addEventListener("focusout", closeAfterFocusLeaves);
     document.addEventListener("pointerdown", function (event) {
       if (compactViewport.matches && !bar.contains(event.target)) setOpen(false);
     });
@@ -499,7 +593,6 @@
     var sectionObserver = null;
     var compactViewport = window.matchMedia("(max-width: 960px)");
     var hoverCapable = window.matchMedia("(hover: hover)");
-    var articleRailCloseTimer = null;
     var articleSearchComposing = false;
 
     function normalizePath(pathname) {
@@ -522,20 +615,14 @@
       articleRailToggle.setAttribute("aria-label", open ? "关闭文章导航" : "打开文章导航");
     }
 
-    function cancelArticleRailClose() {
-      if (articleRailCloseTimer === null) return;
-      window.clearTimeout(articleRailCloseTimer);
-      articleRailCloseTimer = null;
+    function openArticleRailForHover() {
+      if (compactViewport.matches && hoverCapable.matches) setArticleRailOpen(true);
     }
 
-    function scheduleArticleRailClose() {
+    function closeArticleRailForHover() {
       if (!compactViewport.matches || !hoverCapable.matches) return;
-      cancelArticleRailClose();
       if (searchInput === document.activeElement || articleSearchComposing) return;
-      articleRailCloseTimer = window.setTimeout(function () {
-        setArticleRailOpen(false);
-        articleRailCloseTimer = null;
-      }, 120);
+      setArticleRailOpen(false);
     }
 
     function setArticleLinkState(nextArticle) {
@@ -712,18 +799,12 @@
       articleRailToggle.addEventListener("click", function () {
         setArticleRailOpen(!articleRail.classList.contains("is-mobile-open"));
       });
-      articleRailToggle.addEventListener("mouseenter", function () {
-        if (compactViewport.matches && hoverCapable.matches) {
-          cancelArticleRailClose();
-          setArticleRailOpen(true);
-        }
-      });
-      articleNavShell.addEventListener("mouseenter", cancelArticleRailClose);
-      articleNavShell.addEventListener("mouseleave", scheduleArticleRailClose);
-      articleNavShell.addEventListener("focusin", cancelArticleRailClose);
+      articleNavShell.addEventListener("mouseenter", openArticleRailForHover);
+      articleNavShell.addEventListener("mouseleave", closeArticleRailForHover);
+      articleNavShell.addEventListener("focusin", openArticleRailForHover);
       articleNavShell.addEventListener("focusout", function () {
         requestAnimationFrame(function () {
-          if (!articleNavShell.contains(document.activeElement)) scheduleArticleRailClose();
+          if (!articleNavShell.contains(document.activeElement)) closeArticleRailForHover();
         });
       });
       document.addEventListener("pointerdown", function (event) {
@@ -767,7 +848,7 @@
     if (searchInput) {
       searchInput.addEventListener("compositionstart", function () {
         articleSearchComposing = true;
-        cancelArticleRailClose();
+        setArticleRailOpen(true);
       });
       searchInput.addEventListener("compositionend", function () {
         articleSearchComposing = false;
@@ -1050,10 +1131,13 @@
   }
 
   function init() {
-    initReveal(); initTopbar(); initActionMenus(); initKreeperBrand(); initKoTvMnemonic(); initPillarCamera(); initMobileMenu(); initRouteTabs();
+    initReveal(); initHeroInkTitle(); initTopbar(); initActionMenus(); initKreeperBrand(); initKoTvMnemonic(); initPillarCamera(); initMobileMenu(); initRouteTabs();
     initPricingToggle(); initDocs(); initCustomSelects(); initForms();
   }
   window.addEventListener("od-topbar-ready", initActionMenus);
+  window.addEventListener("od-topbar-ready", initKreeperBrand);
+  window.addEventListener("page-component-ready", initKreeperBrand);
+  window.addEventListener("page-component-ready", initHeroInkTitle);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

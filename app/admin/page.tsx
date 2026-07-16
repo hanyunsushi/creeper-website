@@ -27,7 +27,7 @@ export default async function AdminPage() {
         <AdminContentEditor />
       </div>
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
-      <Script src="/opendesign-landing/js/site.js" strategy="afterInteractive" />
+      <Script src="/opendesign-landing/js/site.js?v=20260716-3" strategy="afterInteractive" />
     </>
   );
 }

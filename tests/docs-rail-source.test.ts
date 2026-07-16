@@ -98,22 +98,22 @@ test("docs portrait navigation uses a floating hamburger and hides the section r
   );
   assert.match(
     docsHtml,
-    /\.docs-article-nav-toggle:hover,[\s\S]*\.docs-article-nav-toggle:focus-visible\s*\{[^}]*width:\s*52px;[^}]*background:\s*var\(--section\)/s,
+    /\.docs-article-nav-toggle:hover,[\s\S]*\.docs-article-nav-toggle:focus-visible\s*\{[^}]*width:\s*40px;[^}]*background:\s*var\(--section\)/s,
   );
   assert.match(
     docsHtml,
-    /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*position:\s*absolute;[^}]*top:\s*44px;[^}]*right:\s*0/s,
+    /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*position:\s*absolute;[^}]*top:\s*40px;[^}]*right:\s*0;[^}]*padding-top:\s*4px;[^}]*background:\s*transparent/s,
   );
+  assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar::before\s*\{[^}]*top:\s*4px;[^}]*background:\s*var\(--platform-admin-surface\)/s);
   assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-toc\s*\{[^}]*display:\s*none/s);
   assert.match(initDocsRuntime, /var compactViewport = window\.matchMedia\("\(max-width: 960px\)"\)/);
-  assert.match(initDocsRuntime, /articleRailToggle\.addEventListener\("mouseenter"/);
-  assert.match(initDocsRuntime, /var articleRailCloseTimer = null/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseenter", openArticleRailForHover\)/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseleave", closeArticleRailForHover\)/);
   assert.match(initDocsRuntime, /var articleSearchComposing = false/);
-  assert.match(initDocsRuntime, /function scheduleArticleRailClose\(\)[\s\S]*searchInput === document\.activeElement \|\| articleSearchComposing[\s\S]*articleRailCloseTimer = window\.setTimeout\(function \(\) \{[^}]*setArticleRailOpen\(false\);[^}]*articleRailCloseTimer = null;[^}]*\}, 120\)/s);
-  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseleave", scheduleArticleRailClose\)/);
-  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("mouseenter", cancelArticleRailClose\)/);
-  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusout", function \(\) \{[\s\S]*!articleNavShell\.contains\(document\.activeElement\)[\s\S]*scheduleArticleRailClose\(\)/);
-  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusin", cancelArticleRailClose\)/);
+  assert.match(initDocsRuntime, /function closeArticleRailForHover\(\)[\s\S]*searchInput === document\.activeElement \|\| articleSearchComposing[\s\S]*setArticleRailOpen\(false\)/s);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusout", function \(\) \{[\s\S]*!articleNavShell\.contains\(document\.activeElement\)[\s\S]*closeArticleRailForHover\(\)/);
+  assert.match(initDocsRuntime, /articleNavShell\.addEventListener\("focusin", openArticleRailForHover\)/);
+  assert.doesNotMatch(initDocsRuntime, /articleRailCloseTimer|scheduleArticleRailClose|setTimeout/);
   assert.match(initDocsRuntime, /searchInput\.addEventListener\("compositionstart"[\s\S]*articleSearchComposing = true/);
   assert.match(initDocsRuntime, /searchInput\.addEventListener\("compositionend"[\s\S]*articleSearchComposing = false/);
   assert.match(initDocsRuntime, /document\.addEventListener\("pointerdown"[\s\S]*!articleNavShell\.contains\(event\.target\)/);

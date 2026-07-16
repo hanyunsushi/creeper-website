@@ -10,13 +10,25 @@ const pricingHtml = readFileSync("public/opendesign-landing/pricing.html", "utf8
 const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
 const siteRuntime = readFileSync("public/opendesign-landing/js/site.js", "utf8");
 const actionMenuRuntime = siteRuntime.match(/function initActionMenus\(\) \{[\s\S]*?\n  \}\n\n  \/\* ---------- Kreeper compact wordmark/)?.[0] ?? "";
+const brandRuntime = siteRuntime.match(/function initKreeperBrand\(\) \{[\s\S]*?\n  \}\n\n  \/\* ---------- KO TV mnemonic/)?.[0] ?? "";
 const layout = readFileSync("app/layout.tsx", "utf8");
 const manifest = readFileSync("public/manifest.webmanifest", "utf8");
 const pageParser = readFileSync("app/lib/openDesignPage.ts", "utf8");
 const authRuntime = readFileSync("app/components/OpenDesignAuthRuntime.tsx", "utf8");
+const smoothScrollRuntime = readFileSync("app/components/OpenDesignSmoothScroll.tsx", "utf8");
 const baseLanding = readFileSync("app/components/OpenDesignBaseLanding.tsx", "utf8");
 const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8");
 const adminPage = readFileSync("app/admin/page.tsx", "utf8");
+const openDesignSiteScriptPages = [
+  "index.html",
+  "contact.html",
+  "team.html",
+  "docs.html",
+  "pricing.html",
+  "pricing-v1.html",
+  "login.html",
+  "register.html",
+].map((file) => readFileSync(`public/opendesign-landing/${file}`, "utf8"));
 
 const pngHasTransparency = (path: string) => {
   const png = readFileSync(path);
@@ -70,7 +82,15 @@ test("Kreeper brand motion keeps the canonical link accessible", () => {
   assert.match(siteRuntime, /window\.scrollY > 0/);
   assert.match(siteRuntime, /mouseenter/);
   assert.match(siteRuntime, /focusin/);
-  assert.match(layout, /site-logo\.png\?v=10/);
+  assert.match(brandRuntime, /animation\.destroy\(\)/);
+  assert.match(brandRuntime, /window\.removeEventListener\("scroll", scheduleUpdate\)/);
+  assert.match(brandRuntime, /window\.location\.pathname === "\/"[\s\S]*?event\.preventDefault\(\)[\s\S]*?sessionStorage\.removeItem\("creeper-scroll-position:\/"\)[\s\S]*?new Event\("od-scroll-home", \{ cancelable: true \}\)[\s\S]*?window\.dispatchEvent\(homeScrollEvent\)/);
+  assert.match(siteRuntime, /window\.addEventListener\("page-component-ready", initKreeperBrand\)/);
+  assert.match(siteRuntime, /window\.addEventListener\("od-topbar-ready", initKreeperBrand\)/);
+  assert.match(smoothScrollRuntime, /const SCROLL_HOME_EVENT = "od-scroll-home";/);
+  assert.match(smoothScrollRuntime, /window\.addEventListener\(SCROLL_HOME_EVENT, handleScrollHome\)/);
+  assert.match(smoothScrollRuntime, /window\.removeEventListener\(SCROLL_HOME_EVENT, handleScrollHome\)/);
+  assert.match(layout, /site-logo\.png\?v=12/);
 });
 
 test("the split collaboration arrow owns an accessible action menu with the team route", () => {
@@ -100,12 +120,15 @@ test("the split collaboration arrow owns an accessible action menu with the team
   assert.match(siteRuntime, /window\.dispatchEvent\(new Event\("od-action-menu-open"\)\)/);
   assert.match(siteRuntime, /window\.addEventListener\("od-action-menu-open", function \(\) \{\s*setOpen\(false\);/s);
   assert.match(siteCss, /\.split-cta > a\s*\{[^}]*border-radius:\s*8px 0 0 8px/s);
+  assert.match(siteCss, /\.split-cta a:hover,[\s\S]*?\.split-cta a:focus-visible,[\s\S]*?\.split-cta button:hover,[\s\S]*?\.split-cta button:focus-visible\s*\{[^}]*background:\s*var\(--fg-hover\);[^}]*color:\s*var\(--page\)/s);
   assert.match(siteCss, /\.split-menu-control\s*\{[^}]*position:\s*relative[^}]*width:\s*45px/s);
   assert.match(siteCss, /\.split-menu \.split-trigger\s*\{[^}]*width:\s*45px[^}]*border-radius:\s*0 8px 8px 0/s);
   assert.match(siteCss, /\.split-menu-panel\s*\{[^}]*top:\s*100%[^}]*padding-top:\s*12px/s);
   assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*252px[^}]*padding:\s*24px[^}]*border-radius:\s*16px[^}]*box-shadow:\s*0 2px 2px rgba\(0,0,0,\.01\),\s*0 4px 4px rgba\(0,0,0,\.02\),\s*0 16px 24px rgba\(0,0,0,\.04\)/s);
   assert.match(siteCss, /\.action-menu-label\s*\{[^}]*font-size:\s*14px[^}]*line-height:\s*18\.2px/s);
   assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*16px[^}]*line-height:\s*22\.4px/s);
+  assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.nav-actions \.split-cta\s*\{[^}]*display:\s*inline-flex/s);
+  assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.split-menu-panel \.dropdown a,[\s\S]*?\.action-menu-label\s*\{[^}]*font-size:\s*13px;[^}]*line-height:\s*20px/s);
 });
 
 test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {
@@ -115,11 +138,21 @@ test("Open Design pages version the shared stylesheet so releases bypass stale p
   }
 });
 
-test("installed app icons use an opaque background and a fresh cache version", () => {
-  assert.match(layout, /apple-touch-icon\.png\?v=11/);
-  assert.match(layout, /manifest\.webmanifest\?v=11/);
-  assert.match(manifest, /icon-192\.png\?v=11/);
-  assert.match(manifest, /icon-512\.png\?v=11/);
+test("Open Design pages version the shared runtime so behavior releases bypass stale public caches", () => {
+  for (const source of openDesignSiteScriptPages) {
+    assert.match(source, /src="\.\/js\/site\.js\?v=20260716-3"/);
+    assert.doesNotMatch(source, /src="\.\/js\/site\.js"/);
+  }
+  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260716-3"/);
+  assert.doesNotMatch(adminPage, /src="\/opendesign-landing\/js\/site\.js"/);
+});
+
+test("static logo and installed app icons use the refreshed clay mark", () => {
+  assert.equal(pngHasTransparency("public/site-logo.png"), true, "rounded site logo must keep transparent corners");
+  assert.match(layout, /apple-touch-icon\.png\?v=12/);
+  assert.match(layout, /manifest\.webmanifest\?v=12/);
+  assert.match(manifest, /icon-192\.png\?v=12/);
+  assert.match(manifest, /icon-512\.png\?v=12/);
   for (const icon of ["public/apple-touch-icon.png", "public/icon-192.png", "public/icon-512.png"]) {
     assert.equal(pngHasTransparency(icon), false, `${icon} must have an opaque app-icon background`);
   }

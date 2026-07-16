@@ -9,6 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SCROLL_REVEAL_DELAYS = [80, 260, 700, 1200];
 const SMOOTH_SCROLL_EVENT = "od-smooth-scroll-by";
+const SCROLL_HOME_EVENT = "od-scroll-home";
 
 const easeOutExpo = (time: number) => Math.min(1, 1.001 - Math.pow(2, -10 * time));
 
@@ -168,6 +169,24 @@ export default function OpenDesignSmoothScroll() {
       });
     };
 
+    const handleScrollHome = (event: Event) => {
+      event.preventDefault();
+      try {
+        window.sessionStorage.removeItem("creeper-scroll-position:/");
+      } catch {
+        // Session storage is optional; scrolling home remains available.
+      }
+      if (lenis) {
+        lenis.scrollTo(0, {
+          duration: reduceMotion.matches ? 0 : 1.05,
+          easing: easeOutExpo,
+          force: true,
+        });
+        return;
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    };
+
     root.classList.add("od-smooth-scroll");
     body.classList.add("od-smooth-scroll");
     window.history.scrollRestoration = "manual";
@@ -176,6 +195,7 @@ export default function OpenDesignSmoothScroll() {
     window.addEventListener("load", refreshScrollSystems);
     window.addEventListener("pagehide", saveScrollPosition);
     window.addEventListener(SMOOTH_SCROLL_EVENT, handleSmoothScrollBy);
+    window.addEventListener(SCROLL_HOME_EVENT, handleScrollHome);
     assetTargets.forEach((asset) => {
       if (asset instanceof HTMLImageElement && asset.complete) return;
       asset.addEventListener("load", handleAssetSettled);
@@ -231,6 +251,7 @@ export default function OpenDesignSmoothScroll() {
       window.removeEventListener("load", refreshScrollSystems);
       window.removeEventListener("pagehide", saveScrollPosition);
       window.removeEventListener(SMOOTH_SCROLL_EVENT, handleSmoothScrollBy);
+      window.removeEventListener(SCROLL_HOME_EVENT, handleScrollHome);
       assetTargets.forEach((asset) => {
         asset.removeEventListener("load", handleAssetSettled);
         asset.removeEventListener("error", handleAssetSettled);

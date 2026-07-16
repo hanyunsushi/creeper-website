@@ -204,7 +204,7 @@ export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od
   <div class="footer-contain">
     <nav class="footer-grid" aria-label="页脚导航">
       <div class="footer-grid-logo">
-        <span class="footer-logo-mark" aria-hidden="true"><img src="/site-logo.png?v=10" alt=""></span>
+        <span class="footer-logo-mark" aria-hidden="true"><img src="/footer-logo.png?v=1" alt=""></span>
         <div class="footer-bottom-contain">
           <div class="footer-bottom-text"><span>© 2026 Kreeper &amp; Co</span><br><span data-od-id="footer-tagline">WILL makes it happen · 志所在，事竟成</span></div>
           <ul class="footer-bottom-list" aria-label="常用入口">

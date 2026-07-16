@@ -29,8 +29,8 @@ Both variants always contain exactly two non-empty lines. The title container re
 Use real HTML text with an animated ink mask, not SVG glyph outlines and not a typewriter effect.
 
 - Reveal each phrase from left to right with a slightly irregular brush edge.
-- Stagger the second line about 100ms after the first line.
-- Use an approximately 750ms reveal, 3.4s hold, 450ms dry-brush erase, and a short neutral gap before the next phrase.
+- Finish writing the first line before starting the second line; erase the two lines in the same sequential order.
+- Keep each language active for 12 seconds, using a 24-second bilingual cycle with the Chinese phrase offset by 12 seconds.
 - Keep the existing display serif typography and current ink color.
 - Do not introduce a new animation dependency.
 - Pause animation while the document is hidden.
@@ -40,7 +40,7 @@ The irregular edge may use a small inline SVG mask/filter with restrained turbul
 
 ## Markup And Accessibility
 
-The hero heading owns two stacked title layers in the same grid cell. Each layer preserves explicit line breaks from text content. The inactive layer is visually hidden without affecting container geometry.
+The hero heading owns two stacked title layers in the same grid cell. Each layer preserves explicit line breaks from text content, and the runtime wraps those two text lines in independently animated line spans. The inactive layer is visually hidden without affecting container geometry.
 
 The heading exposes a stable accessible label containing both phrases. Automatic rotation must not use an assertive live region or repeatedly announce changes to assistive technology.
 

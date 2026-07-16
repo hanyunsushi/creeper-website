@@ -28,7 +28,10 @@ export function extractContentDefaults(html: string, scope: ContentScope) {
   for (const field of contentFieldsForScope(scope)) {
     const element = $(`[data-od-id="${field.id}"]`).first();
     if (!element.length) continue;
-    defaults[field.id] = element.text().replace(/\s+/g, " ").trim();
+    const text = element.text().replace(/\r\n?/g, "\n").trim();
+    defaults[field.id] = field.lineCount
+      ? text.split("\n").map((line) => line.trim()).join("\n")
+      : text.replace(/\s+/g, " ");
   }
 
   return defaults;

@@ -226,10 +226,12 @@
   .docs-layout { grid-template-columns: 1fr; gap: 0; padding-top: 16px; }
   .docs-layout::before { display: none; }
   .docs-article-nav-shell { position: fixed; top: 84px; right: clamp(20px, 4vw, 44px); z-index: 30; width: 40px; height: 40px; min-width: 0; align-self: auto; }
-  .docs-article-nav-toggle { position: absolute; top: 0; right: 0; display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); transition: width .25s var(--ease-out), background-color .2s ease; }
+  .docs-article-nav-toggle { position: absolute; top: 0; right: 0; display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); transition: background-color .2s ease; }
   .docs-article-nav-toggle:hover,
-  .docs-article-nav-toggle:focus-visible { width: 52px; background: var(--section); }
-  .platform-admin-sidebar { position: absolute; top: 44px; right: 0; display: none; width: min(320px, calc(100vw - 24px)); min-width: 0; height: auto; max-height: calc(100vh - 140px); overflow: hidden; border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: 0 2px 2px rgba(0,0,0,.01), 0 4px 4px rgba(0,0,0,.02), 0 16px 24px rgba(0,0,0,.04); }
+  .docs-article-nav-toggle:focus-visible { width: 40px; background: var(--section); }
+  .platform-admin-sidebar { position: absolute; top: 40px; right: 0; display: none; width: min(320px, calc(100vw - 24px)); min-width: 0; height: auto; max-height: calc(100vh - 136px); padding-top: 4px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; isolation: isolate; }
+  .platform-admin-sidebar::before { content: ""; position: absolute; z-index: 0; top: 4px; right: 0; bottom: 0; left: 0; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--platform-admin-surface); box-shadow: 0 2px 2px rgba(0,0,0,.01), 0 4px 4px rgba(0,0,0,.02), 0 16px 24px rgba(0,0,0,.04); }
+  .platform-admin-sidebar > * { position: relative; z-index: 1; }
   .platform-admin-sidebar.is-mobile-open { display: flex; }
   .docs-main { padding-left: var(--docs-edge-inset); }
   .platform-admin-toc { display: none; }
@@ -520,6 +522,6 @@
   </div>
 </footer>
 
-<script src="./js/site.js"></script>
+<script src="./js/site.js?v=20260716-3"></script>
 </body>
 </html>

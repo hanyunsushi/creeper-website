@@ -17,6 +17,7 @@ export type ContentField = {
   label: string;
   type: "single" | "multi";
   maxLength: number;
+  lineCount?: number;
 };
 
 export type ContentOverrides = Partial<

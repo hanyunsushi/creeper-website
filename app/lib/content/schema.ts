@@ -6,7 +6,8 @@ const field = (
   label: string,
   type: ContentField["type"] = "single",
   maxLength = type === "multi" ? 1200 : 240,
-): ContentField => ({ scope, id, label, type, maxLength });
+  lineCount?: number,
+): ContentField => ({ scope, id, label, type, maxLength, lineCount });
 
 export const contentFields: ContentField[] = [
   field("global", "brand-link", "品牌名称"),
@@ -44,7 +45,8 @@ export const contentFields: ContentField[] = [
   field("global", "footer-account-register", "页脚账户：开始合作"),
   field("global", "footer-account-contact", "页脚账户：联系我们"),
 
-  field("home", "hero-title", "首页：主标题"),
+  field("home", "hero-title-en", "首页：英文轮换主标题", "multi", 90, 2),
+  field("home", "hero-title-zh", "首页：中文轮换主标题", "multi", 90, 2),
   field("home", "hero-lead", "首页：主说明", "multi"),
   field("home", "hero-primary", "首页：主行动"),
   field("home", "hero-secondary", "首页：次行动"),
@@ -148,6 +150,14 @@ export function validateScopeOverrides(
     }
     if (typeof value === "string" && value.includes("\0")) {
       throw new Error(`Content field contains invalid characters: ${scope}.${id}`);
+    }
+    if (typeof value === "string" && definition.lineCount) {
+      const lines = value.replace(/\r\n?/g, "\n").split("\n");
+      if (lines.length !== definition.lineCount || lines.some((line) => !line.trim())) {
+        throw new Error(
+          `Content field must contain exactly ${definition.lineCount} non-empty lines: ${scope}.${id}`,
+        );
+      }
     }
     result[id] = value;
   }

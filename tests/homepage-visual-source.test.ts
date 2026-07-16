@@ -5,6 +5,14 @@ import test from "node:test";
 const homepage = readFileSync("public/opendesign-landing/index.html", "utf8");
 const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
 const siteRuntime = readFileSync("public/opendesign-landing/js/site.js", "utf8");
+const mobileMenuRuntime = siteRuntime.slice(
+  siteRuntime.indexOf("function initMobileMenu()"),
+  siteRuntime.indexOf("/* ---------- Route tabs (services, docs, etc.) ---------- */"),
+);
+const heroInkRuntime = siteRuntime.slice(
+  siteRuntime.indexOf("function initHeroInkTitle()"),
+  siteRuntime.indexOf("/* ---------- Kreeper compact wordmark ---------- */"),
+);
 const globals = readFileSync("app/globals.css", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const topbar = readFileSync("app/lib/openDesignPage.ts", "utf8");
@@ -25,6 +33,33 @@ const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8
 const lottieAssetPath = "public/opendesign-landing/assets/kreeper-logo-lottie.json";
 const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
+
+test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
+  assert.match(
+    homepage,
+    /<h1 class="hero-ink-title"[^>]*data-hero-ink-title[^>]*aria-labelledby="hero-title-en hero-title-zh"[^>]*>[\s\S]*?<span id="hero-title-en"[^>]*data-od-id="hero-title-en"[^>]*>WILL Makes\nIt Happen\.<\/span>[\s\S]*?<span id="hero-title-zh"[^>]*data-od-id="hero-title-zh"[^>]*>志所在，\n事竟成。<\/span>[\s\S]*?<\/h1>/,
+  );
+  assert.doesNotMatch(homepage, /<h1[^>]*>WILL makes<br>it happen\.<\/h1>|WILL MAKES<br>IT HAPPEN/);
+  assert.match(homepage, /\.hero-ink-title\s*\{[^}]*display:\s*grid;[^}]*min-height:\s*1\.96em/s);
+  assert.match(homepage, /\.hero-ink-title__phrase\s*\{[^}]*grid-area:\s*1 \/ 1;[^}]*white-space:\s*pre;/s);
+  assert.match(homepage, /\.hero-ink-title__line--one\s*\{[^}]*animation:\s*hero-ink-line-one 24s linear infinite/s);
+  assert.match(homepage, /\.hero-ink-title__line--two\s*\{[^}]*animation:\s*hero-ink-line-two 24s linear infinite/s);
+  assert.match(homepage, /\.hero-ink-title__phrase--zh \.hero-ink-title__line\s*\{[^}]*animation-delay:\s*12s/s);
+  assert.match(homepage, /@keyframes hero-ink-line-one\s*\{[\s\S]*?clip-path:\s*polygon/s);
+  assert.match(homepage, /@keyframes hero-ink-line-two\s*\{[\s\S]*?clip-path:\s*polygon/s);
+  assert.match(
+    homepage,
+    /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.hero-ink-title__line\s*\{[^}]*animation:\s*none[^}]*\}[\s\S]*?\.hero-ink-title__phrase--en \.hero-ink-title__line\s*\{[^}]*opacity:\s*1[^}]*clip-path:\s*none/s,
+  );
+  assert.match(heroInkRuntime, /var title = document\.querySelector\("\[data-hero-ink-title\]"\)/);
+  assert.match(heroInkRuntime, /phrase\.textContent\.replace\(\/\\r\\n\?\/g, "\\n"\)\.split\("\\n"\)/);
+  assert.match(heroInkRuntime, /line\.className = "hero-ink-title__line hero-ink-title__line--" \+ \(index === 0 \? "one" : "two"\)/);
+  assert.match(heroInkRuntime, /document\.addEventListener\("visibilitychange", syncPlayback\)/);
+  assert.match(heroInkRuntime, /reducedMotion\.addEventListener\("change", syncPlayback\)/);
+  assert.match(heroInkRuntime, /document\.removeEventListener\("visibilitychange", syncPlayback\)/);
+  assert.match(heroInkRuntime, /reducedMotion\.removeEventListener\("change", syncPlayback\)/);
+  assert.match(siteRuntime, /initReveal\(\); initHeroInkTitle\(\); initTopbar\(\)/);
+});
 
 test("work-method heading spacing keeps the body gap at half the kicker gap", () => {
   assert.match(globals, /--stance-title-gap:\s*clamp\([^;]+\);/);
@@ -142,18 +177,24 @@ test("canonical service dropdown is title-only and account actions use a right-a
   assert.match(siteCss, /\.auth-account-panel \.mega-card\s*{[^}]*padding:\s*2px 0/s);
   assert.match(topbar, /auth-account-paper/);
   assert.match(topbar, /<a class="nav-item"(?=[^>]*data-od-id="nav-services-trigger")(?=[^>]*aria-expanded="false")[^>]*>/);
-  assert.match(topbar, /<span class="footer-logo-mark" aria-hidden="true"><img src="\/site-logo\.png\?v=10" alt=""><\/span>/);
+  assert.match(topbar, /<span class="footer-logo-mark" aria-hidden="true"><img src="\/footer-logo\.png\?v=1" alt=""><\/span>/);
+  assert.match(siteCss, /\.footer-logo-mark img\s*{[^}]*filter:\s*none/s);
   assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.auth-session-actions\s*{[^}]*margin-left:\s*auto/s);
   assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.nav-toggle\s*{[^}]*border:\s*0/s);
+  assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.nav-toggle\s*{[^}]*width:\s*40px;[^}]*height:\s*40px;[^}]*transition:\s*background-color \.2s ease/s);
+  assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.nav-toggle:hover, \.nav-toggle:focus-visible\s*{[^}]*width:\s*40px;[^}]*background:\s*var\(--section\)/s);
   assert.match(siteCss, /\.topbar\.nav-open \.nav \.nav-demo\.is-open \.nav-demo-panel/);
   assert.match(siteCss, /\.topbar\.nav-open \.nav \.nav-demo:hover \.nav-demo-panel/);
   assert.match(siteCss, /width:\s*min\(216px, calc\(100vw - 40px\)\)/);
-  assert.match(siteRuntime, /var closeTimer = null/);
-  assert.match(siteRuntime, /closeTimer = window\.setTimeout\(function \(\) \{[^}]*setOpen\(false\);[^}]*closeTimer = null;[^}]*\}, 120\)/s);
-  assert.match(siteRuntime, /bar\.addEventListener\("mouseleave", scheduleClose\)/);
-  assert.match(siteRuntime, /bar\.addEventListener\("mouseenter", cancelScheduledClose\)/);
-  assert.match(siteRuntime, /bar\.addEventListener\("focusout", function \(\) \{[\s\S]*!bar\.contains\(document\.activeElement\)[\s\S]*scheduleClose\(\)/);
-  assert.match(siteRuntime, /bar\.addEventListener\("focusin", cancelScheduledClose\)/);
+  assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.topbar\.nav-open \.nav\s*{[^}]*top:\s*54px;[^}]*padding:\s*30px 16px 12px;[^}]*background:\s*transparent !important/s);
+  assert.match(siteCss, /\.topbar\.nav-open \.nav::before\s*{[^}]*top:\s*18px;[^}]*background:\s*var\(--page\)/s);
+  assert.match(mobileMenuRuntime, /var nav = bar\.querySelector\("\.nav"\)/);
+  assert.match(mobileMenuRuntime, /toggle\.addEventListener\("mouseenter", openForHover\)/);
+  assert.match(mobileMenuRuntime, /toggle\.addEventListener\("mouseleave", closeForHover\)/);
+  assert.match(mobileMenuRuntime, /nav\.addEventListener\("mouseenter", openForHover\)/);
+  assert.match(mobileMenuRuntime, /nav\.addEventListener\("mouseleave", closeForHover\)/);
+  assert.match(mobileMenuRuntime, /isWithinMenuControl\(event\.relatedTarget\)/);
+  assert.doesNotMatch(mobileMenuRuntime, /closeTimer|scheduleClose|setTimeout/);
   assert.match(siteRuntime, /document\.addEventListener\("pointerdown", function \(event\) \{\s*if \(compactViewport\.matches && !bar\.contains\(event\.target\)\) setOpen\(false\);/s);
   assert.match(siteRuntime, /document\.addEventListener\("keydown", function \(event\) \{\s*if \(event\.key === "Escape" && bar\.classList\.contains\("nav-open"\)\)/s);
   assert.match(siteRuntime, /function initCustomSelects/);
@@ -351,7 +392,13 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
     ty: string;
     c?: {
       a: number;
-      k: number[] | Array<{ h: number; s: number[]; t: number }>;
+      k: number[] | Array<{
+        h?: number;
+        s: number[];
+        t: number;
+        i?: { x: number; y: number };
+        o?: { x: number; y: number };
+      }>;
     };
   };
   const koOFillItems = koTv.layers.slice(0, 10).map(
@@ -360,8 +407,24 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
   );
   const staticOColorKeyframes = [
     { h: 1, s: [1, 1, 1], t: 0 },
-    { h: 1, s: [217 / 255, 119 / 255, 87 / 255], t: 63 },
-    { h: 1, s: [1, 1, 1], t: 122 },
+    {
+      s: [1, 1, 1],
+      t: 54,
+      i: { x: 0.667, y: 1 },
+      o: { x: 0.333, y: 0 },
+    },
+    {
+      h: 1,
+      s: [217 / 255, 119 / 255, 87 / 255],
+      t: 63,
+    },
+    {
+      s: [217 / 255, 119 / 255, 87 / 255],
+      t: 122,
+      i: { x: 0.667, y: 1 },
+      o: { x: 0.333, y: 0 },
+    },
+    { h: 1, s: [1, 1, 1], t: 131 },
   ];
   assert.equal(koOFillItems[0].length, 2);
   for (const fill of koOFillItems[0]) {
