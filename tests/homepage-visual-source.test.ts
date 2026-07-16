@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
@@ -33,6 +34,7 @@ const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8
 const lottieAssetPath = "public/opendesign-landing/assets/kreeper-logo-lottie.json";
 const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
+const stanceImagePath = "public/opendesign-landing/assets/about.png";
 
 test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
   assert.match(
@@ -65,6 +67,14 @@ test("work-method heading spacing keeps the body gap at half the kicker gap", ()
   assert.match(globals, /--stance-title-gap:\s*clamp\([^;]+\);/);
   assert.match(globals, /\.od-base-page \.editorial-copy > \.kicker\s*{[^}]*margin-bottom:\s*var\(--stance-title-gap\)/s);
   assert.match(globals, /\.od-base-page \.editorial-copy > h2\s*{[^}]*margin:\s*0 0 calc\(var\(--stance-title-gap\) \/ 2\)/s);
+});
+
+test("work-method image uses the approved one-to-one documentary photograph", () => {
+  const stanceImageHash = createHash("sha256").update(readFileSync(stanceImagePath)).digest("hex");
+
+  assert.equal(stanceImageHash, "9299d6638b6938ba943bd7474576bdcf033ec7f14553d13ad02d93214c3f7b5c");
+  assert.match(homepage, /<img src="\.\/assets\/about\.png" alt="客户与创意团队一对一讨论内容方案">/);
+  assert.doesNotMatch(homepage, /品牌思考与系统构建的编辑式拼贴/);
 });
 
 test("Three Pillars copy has a restrained horizontal inset", () => {

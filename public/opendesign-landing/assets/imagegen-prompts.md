@@ -116,12 +116,18 @@ type: hero landing.
 ### `about.png` — 1:1 (1024×1024)
 
 ```text
-Composition: a surreal museum-vitrine arrangement of a partial plaster
-profile head facing right, with an open archway carved through the
-torso, sky cutout inside the arch, a tree seedling growing out of the
-shoulder, and a coral half-circle behind the head. Tiny dotted hairlines
-trace contours. Strong negative space top-left for a side-note overlay.
-Page type: about / manifesto plate.
+Use case: photorealistic-natural. A candid documentary photograph of
+one Chinese creative strategist and one Chinese client in their thirties
+having an equal one-to-one discussion across a real worktable. One person
+points to printed storyboards, content plans and reference photographs;
+the other listens and takes notes. Use a close three-quarter desk-level
+view with a 50mm lens, natural side profiles, complete believable hands,
+window daylight, real skin and fabric texture, subtle grain and ordinary
+studio wear. Square composition with both people inside the central safe
+area. No one looks at the camera. No staged handshake, fake smile, luxury
+boardroom, extra people, branding, readable text, floating interface,
+collage, illustration, abstract decoration or watermark. Page type:
+work-method / collaboration.
 ```
 
 ### `capabilities.png` — 1:1 (1024×1024)
