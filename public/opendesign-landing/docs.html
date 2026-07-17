@@ -189,139 +189,264 @@
 .docs-report-article .ra-table__source { margin-top: 6px; color: var(--quiet); font-size: 12px; }
 .docs-report-article ol { color: var(--muted); line-height: 1.65; }
 
-/* Report diagram system: keep evidence exact while giving native charts and flows editorial depth. */
-.docs-report-article .ra-raw__body { overflow-x: clip; }
+/* Editorial report charts: ruled, unframed, data-first. */
+.docs-report-article {
+  --chart-olive: #788c5d;
+  --chart-sky: #6a9bcc;
+  --chart-heather: #cbcadb;
+  --chart-fig: #c46686;
+  --chart-cactus: #bcd1ca;
+  --chart-coral: #ebcece;
+  --chart-rule: color-mix(in oklch, var(--fg) 12%, transparent);
+  --chart-rule-strong: color-mix(in oklch, var(--fg) 62%, transparent);
+}
+.docs-report-article .ra-raw__body {
+  overflow-x: clip;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
 .docs-report-article .ra-raw__body > svg {
   display: block;
   width: 100%;
   height: auto;
-  padding: 14px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  background: var(--section);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: none;
 }
+.docs-report-article .ra-raw__body > svg * { filter: none; }
 .docs-report-article .ra-raw__body > svg line {
-  stroke: var(--border);
-  stroke-width: 4;
+  stroke: var(--chart-rule-strong);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 .docs-report-article .ra-raw__body > svg circle {
   fill: var(--page);
-  stroke-width: 4;
-  filter: drop-shadow(0 5px 7px rgba(20, 19, 17, .08));
+  stroke: var(--chart-rule-strong);
+  stroke-width: 2;
 }
+.docs-report-article .ra-raw__body > svg circle:first-of-type { stroke: var(--accent); }
+.docs-report-article .ra-raw__body > svg circle:last-of-type { stroke: var(--chart-olive); }
+.docs-report-article .ra-raw__body > svg g:nth-of-type(1) circle { stroke: var(--accent); }
+.docs-report-article .ra-raw__body > svg g:nth-of-type(2) circle { stroke: var(--chart-olive); }
+.docs-report-article .ra-raw__body > svg g:nth-of-type(3) circle { stroke: var(--chart-sky); }
+.docs-report-article .ra-raw__body > svg g:nth-of-type(4) circle { stroke: var(--chart-heather); }
+.docs-report-article .ra-raw__body > svg g:nth-of-type(5) circle { stroke: var(--chart-fig); }
 .docs-report-article .ra-raw__body > svg text {
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
-#personal-ip-section-05 .ra-raw__body > div,
-#personal-ip-section-06 .ra-raw__body > div,
-#medical-content-section-07 .ra-raw__body > div,
-#silver-economy-section-04 .ra-raw__body > div,
-#silver-economy-section-06 .ra-raw__body > div {
-  gap: 10px !important;
+/* Metric bands use rules and aligned numerics instead of containers. */
+.docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) {
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong) !important;
+  border-bottom: 1px solid var(--chart-rule) !important;
+  border-left: 0 !important;
+  background: transparent !important;
 }
-#personal-ip-section-05 .ra-raw__body > div > div,
-#personal-ip-section-06 .ra-raw__body > div > div,
-#medical-content-section-07 .ra-raw__body > div > div,
-#silver-economy-section-04 .ra-raw__body > div > div,
-#silver-economy-section-06 .ra-raw__body > div > div {
-  position: relative;
-  min-height: 118px !important;
-  padding: 16px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 3px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--section);
-  font-size: 14px !important;
-  line-height: 1.55 !important;
+.docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) > div {
+  min-width: 0;
+  padding: 16px 18px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  background: transparent !important;
 }
-#personal-ip-section-05 .ra-raw__body > div > div:not(:last-child)::after,
-#personal-ip-section-06 .ra-raw__body > div > div:not(:last-child)::after,
-#medical-content-section-07 .ra-raw__body > div > div:not(:last-child)::after,
-#silver-economy-section-04 .ra-raw__body > div > div:not(:last-child)::after,
-#silver-economy-section-06 .ra-raw__body > div > div:not(:last-child)::after {
-  content: "\2192";
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  right: -12px;
-  width: 14px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  margin-top: -11px;
-  background: var(--page);
-  color: var(--accent);
-  font-family: var(--font-mono);
+.docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) > div:last-child { border-right: 0 !important; }
+.docs-report-article .ra-summary-stats > div:nth-child(3n) { border-right: 0 !important; }
+.docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) > div > strong {
+  color: var(--fg);
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+}
+.docs-report-article :is(.health-ip-stats, .silver-stats) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+/* Structural snapshots read as one ruled field, not four separate cards. */
+#personal-ip-section-01 .ra-raw__body > figure,
+#medical-content-section-01 .ra-raw__body > div,
+#silver-economy-section-01 .ra-raw__body > div {
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong) !important;
+  border-bottom: 1px solid var(--chart-rule) !important;
+  border-left: 0 !important;
+  background: transparent;
+}
+#personal-ip-section-01 .ra-raw__body > figure > div,
+#medical-content-section-01 .ra-raw__body > div > div,
+#silver-economy-section-01 .ra-raw__body > div > div {
+  min-height: 142px !important;
+  padding: 18px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  background: transparent;
+}
+#personal-ip-section-01 .ra-raw__body > figure > div:nth-child(2n),
+#medical-content-section-01 .ra-raw__body > div > div:nth-child(2n),
+#silver-economy-section-01 .ra-raw__body > div > div:nth-child(2n) { border-right: 0 !important; }
+#personal-ip-section-01 .ra-raw__body > figure > div:nth-child(-n+2),
+#medical-content-section-01 .ra-raw__body > div > div:nth-child(-n+2),
+#silver-economy-section-01 .ra-raw__body > div > div:nth-child(-n+2) { border-bottom: 1px solid var(--chart-rule) !important; }
+#personal-ip-section-01 .ra-raw__body strong,
+#medical-content-section-01 .ra-raw__body strong,
+#silver-economy-section-01 .ra-raw__body strong {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
-#medical-content-section-06 .ra-raw__body > div > div,
-#silver-economy-section-08 .ra-raw__body > div > div,
-#personal-ip-section-07 .ra-raw__body > div > div,
-#medical-content-section-12 .ra-raw__body > div > div,
-#silver-economy-section-12 .ra-raw__body > div > div {
-  min-height: 128px !important;
-  padding: 16px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 3px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--section);
-}
-
+/* Trend and volume bars share a quiet baseline with categorical color. */
 #personal-ip-section-03 .ra-raw__body > div,
 #medical-content-section-03 .ra-raw__body > div,
 #medical-content-section-11 .ra-raw__body > div {
-  gap: 14px !important;
-  padding: 16px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  background: var(--section);
+  gap: 12px !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 #personal-ip-section-03 .ra-raw__body > div > div,
 #medical-content-section-03 .ra-raw__body > div > div,
-#medical-content-section-11 .ra-raw__body > div > div {
-  min-height: 34px;
-}
+#medical-content-section-11 .ra-raw__body > div > div { min-height: 34px; }
 #personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2),
 #medical-content-section-03 .ra-raw__body > div > div > span:nth-child(2),
 #medical-content-section-11 .ra-raw__body > div > div > span:nth-child(2) {
-  height: 10px !important;
+  height: 5px !important;
   overflow: hidden;
   border: 0 !important;
-  border-radius: 999px;
-  background: var(--raised);
-}
-#personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2) {
-  background: var(--border-soft) !important;
+  border-bottom: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent !important;
 }
 #personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2)::after {
   content: "";
   display: block;
   width: 72%;
-  height: 100%;
-  border-radius: inherit;
+  height: 4px;
   background: currentColor;
-  opacity: .45;
 }
+#personal-ip-section-03 .ra-raw__body > div > div:nth-child(1) > span:nth-child(2) { color: var(--chart-sky); }
+#personal-ip-section-03 .ra-raw__body > div > div:nth-child(2) > span:nth-child(2) { color: var(--chart-fig); }
+#personal-ip-section-03 .ra-raw__body > div > div:nth-child(3) > span:nth-child(2) { color: var(--chart-olive); }
 #medical-content-section-03 .ra-raw__body i,
 #medical-content-section-11 .ra-raw__body i {
-  height: 10px !important;
-  border-radius: 999px;
+  height: 5px !important;
+  border-radius: 0;
+}
+#medical-content-section-03 .ra-raw__body > div > div:nth-child(1) i,
+#medical-content-section-11 .ra-raw__body > div > div:nth-child(1) i { background: var(--chart-olive) !important; }
+#medical-content-section-03 .ra-raw__body > div > div:nth-child(2) i,
+#medical-content-section-11 .ra-raw__body > div > div:nth-child(2) i { background: var(--chart-sky) !important; }
+#medical-content-section-03 .ra-raw__body > div > div:nth-child(3) i,
+#medical-content-section-11 .ra-raw__body > div > div:nth-child(3) i { background: var(--chart-heather) !important; }
+#medical-content-section-03 .ra-raw__body > div > div:nth-child(4) i,
+#medical-content-section-11 .ra-raw__body > div > div:nth-child(4) i { background: var(--chart-fig) !important; }
+#medical-content-section-03 .ra-raw__body strong,
+#medical-content-section-11 .ra-raw__body strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
+/* Sequences sit on one continuous baseline with restrained markers. */
+#personal-ip-section-05 .ra-raw__body > div,
+#personal-ip-section-06 .ra-raw__body > div {
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong);
+  border-bottom: 1px solid var(--chart-rule);
+}
+#personal-ip-section-05 .ra-raw__body > div > div,
+#personal-ip-section-06 .ra-raw__body > div > div {
+  position: relative;
+  min-height: 82px !important;
+  display: grid;
+  place-items: center;
+  padding: 18px 12px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+#personal-ip-section-05 .ra-raw__body > div > div:last-child,
+#personal-ip-section-06 .ra-raw__body > div > div:last-child { border-right: 0 !important; }
+#personal-ip-section-05 .ra-raw__body > div > div::before,
+#personal-ip-section-06 .ra-raw__body > div > div::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--chart-rule-strong);
+  transform: translateX(-50%);
+}
+#personal-ip-section-05 .ra-raw__body > div > div:first-child::before,
+#personal-ip-section-06 .ra-raw__body > div > div:first-child::before { background: var(--accent); }
+#personal-ip-section-05 .ra-raw__body > div > div:last-child::before,
+#personal-ip-section-06 .ra-raw__body > div > div:last-child::before { background: var(--chart-olive); }
+
+/* Comparative modules are divided by hairlines; titles carry the hierarchy. */
+#personal-ip-section-07 .ra-raw__body > div,
+#medical-content-section-06 .ra-raw__body > div,
+#medical-content-section-07 .ra-raw__body > div,
+#medical-content-section-12 .ra-raw__body > div,
+#silver-economy-section-04 .ra-raw__body > div,
+#silver-economy-section-06 .ra-raw__body > div,
+#silver-economy-section-08 .ra-raw__body > div {
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong);
+  border-bottom: 1px solid var(--chart-rule);
+}
+#personal-ip-section-07 .ra-raw__body > div > div,
+#medical-content-section-06 .ra-raw__body > div > div,
+#medical-content-section-07 .ra-raw__body > div > div,
+#medical-content-section-12 .ra-raw__body > div > div,
+#silver-economy-section-04 .ra-raw__body > div > div,
+#silver-economy-section-06 .ra-raw__body > div > div,
+#silver-economy-section-08 .ra-raw__body > div > div {
+  min-height: 124px !important;
+  padding: 16px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent;
+}
+#personal-ip-section-07 .ra-raw__body > div > div:last-child,
+#medical-content-section-06 .ra-raw__body > div > div:last-child,
+#medical-content-section-07 .ra-raw__body > div > div:last-child,
+#medical-content-section-12 .ra-raw__body > div > div:last-child,
+#silver-economy-section-04 .ra-raw__body > div > div:last-child,
+#silver-economy-section-06 .ra-raw__body > div > div:last-child,
+#silver-economy-section-08 .ra-raw__body > div > div:last-child { border-right: 0 !important; }
+#personal-ip-section-07 .ra-raw__body strong,
+#medical-content-section-06 .ra-raw__body strong,
+#medical-content-section-07 .ra-raw__body strong,
+#silver-economy-section-04 .ra-raw__body strong,
+#silver-economy-section-06 .ra-raw__body strong,
+#silver-economy-section-08 .ra-raw__body strong {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+#medical-content-section-12 .ra-raw__body strong {
+  color: var(--fg);
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Platform fit is a real two-axis field with typographic data points. */
 #personal-ip-section-08 .ra-raw__body > div {
-  min-height: 310px !important;
+  min-height: 290px !important;
   overflow: hidden;
-  border: 1px solid var(--border) !important;
-  border-radius: 8px;
-  background-color: var(--section);
-  background-image:
-    linear-gradient(to right, var(--border-soft) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-soft) 1px, transparent 1px);
-  background-size: 25% 25%;
+  border: 0 !important;
+  border-left: 1px solid var(--chart-rule-strong) !important;
+  border-bottom: 1px solid var(--chart-rule-strong) !important;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
 }
 #personal-ip-section-08 .ra-raw__body > div::before,
 #personal-ip-section-08 .ra-raw__body > div::after {
@@ -330,138 +455,209 @@
   font-family: var(--font-mono);
   font-size: 11px;
 }
-#personal-ip-section-08 .ra-raw__body > div::before { content: "\5173\7cfb\8f83\6d45"; top: 16px; right: 16px; }
-#personal-ip-section-08 .ra-raw__body > div::after { content: "\5173\7cfb\8f83\6df1"; bottom: 16px; left: 16px; }
-#personal-ip-section-08 .ra-raw__body > div > span:nth-child(n+3) {
-  min-width: 76px;
-  padding: 9px 12px !important;
-  border: 1px solid var(--border) !important;
-  border-top: 4px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--page);
-  box-shadow: 0 8px 20px rgba(20, 19, 17, .08);
-  font-weight: 600;
-  text-align: center;
+#personal-ip-section-08 .ra-raw__body > div::before { content: "\5173\7cfb\8f83\6d45"; top: 10px; right: 10px; }
+#personal-ip-section-08 .ra-raw__body > div::after { content: "\5173\7cfb\8f83\6df1"; bottom: 10px; left: 10px; }
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(-n+2) {
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(n+3) {
+  min-width: 0;
+  padding: 4px 4px 4px 18px !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-align: left;
+}
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(n+3)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  transform: translateY(-50%);
+}
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(4)::before { background: var(--chart-sky); }
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(5)::before { background: var(--chart-olive); }
 
+/* Trade-off fields and governance ledgers use a common ruled grammar. */
 #personal-ip-section-09 .ra-raw__body > div {
-  gap: 12px !important;
-  padding: 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  background: var(--section);
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong);
+  border-bottom: 1px solid var(--chart-rule);
+  background: transparent;
 }
 #personal-ip-section-09 .ra-raw__body > div > div {
-  min-height: 118px !important;
+  min-height: 112px !important;
   padding: 18px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 4px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--page);
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  border-bottom: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 18px;
 }
-#personal-ip-section-09 .ra-raw__body small { display: inline-block; margin-top: 8px; color: var(--quiet); line-height: 1.5; }
+#personal-ip-section-09 .ra-raw__body > div > div:nth-child(2n) { border-right: 0 !important; }
+#personal-ip-section-09 .ra-raw__body > div > div:nth-child(n+3) { border-bottom: 0 !important; }
+#personal-ip-section-09 .ra-raw__body small {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--quiet);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+}
 
 #personal-ip-section-11 .ra-raw__body > div,
 #medical-content-section-13 .ra-raw__body > div,
 #silver-economy-section-13 .ra-raw__body > div {
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--border-soft) !important;
-  border-radius: 8px;
-  background: var(--section);
+  gap: 0 !important;
+  padding: 0;
+  border: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong) !important;
+  border-left: 1px solid var(--chart-rule) !important;
+  background: transparent;
 }
 #personal-ip-section-11 .ra-raw__body > div > div,
 #medical-content-section-13 .ra-raw__body > div > div,
 #silver-economy-section-13 .ra-raw__body > div > div {
-  min-height: 96px !important;
-  padding: 14px !important;
+  min-height: 76px !important;
+  padding: 12px !important;
   border: 0 !important;
-  border-left: 3px solid var(--accent) !important;
-  border-radius: 4px;
-  background: var(--page);
+  border-right: 1px solid var(--chart-rule) !important;
+  border-bottom: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent;
 }
 #medical-content-section-13 .ra-raw__body small,
 #silver-economy-section-13 .ra-raw__body small {
-  color: var(--accent) !important;
+  color: var(--quiet) !important;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
+#personal-ip-section-11 .ra-raw__body strong,
+#medical-content-section-13 .ra-raw__body strong,
+#silver-economy-section-13 .ra-raw__body strong { font-family: var(--font-body); font-weight: 500 !important; }
 
-#personal-ip-section-12 .ra-raw__body > div { gap: 10px !important; }
-#personal-ip-section-12 .ra-raw__body > div > div {
+/* Timelines keep a continuous datum line and compact milestones. */
+#personal-ip-section-12 .ra-raw__body > div,
+#silver-economy-section-12 .ra-raw__body > div {
+  gap: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong);
+  border-bottom: 1px solid var(--chart-rule);
+}
+#personal-ip-section-12 .ra-raw__body > div > div,
+#silver-economy-section-12 .ra-raw__body > div > div {
   position: relative;
-  min-height: 150px !important;
-  padding: 54px 16px 18px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 4px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--section);
+  min-height: 126px !important;
+  padding: 26px 16px 16px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--chart-rule) !important;
+  border-radius: 0;
+  background: transparent;
 }
-#personal-ip-section-12 .ra-raw__body > div > div::before {
+#personal-ip-section-12 .ra-raw__body > div > div:last-child,
+#silver-economy-section-12 .ra-raw__body > div > div:last-child { border-right: 0 !important; }
+#personal-ip-section-12 .ra-raw__body > div > div::before,
+#silver-economy-section-12 .ra-raw__body > div > div::before {
+  content: "";
   position: absolute;
-  top: 14px;
+  top: -4px;
   left: 16px;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  width: 7px;
+  height: 7px;
+  background: var(--chart-rule-strong);
 }
-#personal-ip-section-12 .ra-raw__body > div > div:nth-child(1)::before { content: "01 / DISCOVER"; }
-#personal-ip-section-12 .ra-raw__body > div > div:nth-child(2)::before { content: "02 / VALIDATE"; }
-#personal-ip-section-12 .ra-raw__body > div > div:nth-child(3)::before { content: "03 / SCALE"; }
+#personal-ip-section-12 .ra-raw__body > div > div:nth-child(2)::before { background: var(--accent); }
+#silver-economy-section-12 .ra-raw__body > div > div:nth-child(3)::before { background: var(--accent); }
+#personal-ip-section-12 .ra-raw__body > div > div {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+#silver-economy-section-12 .ra-raw__body strong {
+  color: var(--fg);
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
 
+/* Formulae are equations, not collections of term cards. */
 #medical-content-section-10 .ra-raw__body > div,
 #silver-economy-section-11 .ra-raw__body > div {
-  gap: 8px !important;
-  padding: 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  background: var(--section);
+  gap: 14px !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 #medical-content-section-10 .ra-raw__body > div > div,
 #silver-economy-section-11 .ra-raw__body > div > div {
-  min-height: 94px;
+  min-height: 86px;
   display: grid;
-  place-items: center;
-  padding: 14px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 4px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--page);
+  place-items: start;
+  align-content: center;
+  padding: 16px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--chart-rule-strong) !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 17px;
+  text-align: left;
 }
 #medical-content-section-10 .ra-raw__body > div > strong,
 #silver-economy-section-11 .ra-raw__body > div > strong {
+  align-self: center;
   color: var(--accent);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 400;
 }
 
+/* Narrative spectrum is a single axis with two cautionary extremes. */
 #silver-economy-section-07 .ra-raw__body > div {
   position: relative;
   gap: 18px !important;
-  padding: 18px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  background: var(--section);
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 1px solid var(--chart-rule-strong);
+  background: transparent;
 }
 #silver-economy-section-07 .ra-raw__body > div > div {
-  min-height: 116px;
-  padding: 18px !important;
-  border: 1px solid var(--border-soft) !important;
-  border-top: 4px solid var(--accent) !important;
-  border-radius: 6px;
-  background: var(--page);
+  min-height: 88px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 18px;
 }
 #silver-economy-section-07 .ra-raw__body > div > strong {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--page);
+  width: auto;
+  height: auto;
+  display: block;
+  align-self: start;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 18px;
 }
-
+#silver-economy-section-07 .ra-raw__body small {
+  color: var(--quiet);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
 .platform-admin-toc { position: sticky; top: 88px; width: 288px; align-self: start; padding: 0 0 28px; color: var(--quiet); }
 .platform-admin-toc__top { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; margin: 0 0 4px 4px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--quiet); cursor: pointer; text-decoration: none; }
 .platform-admin-toc__top:hover,
@@ -514,17 +710,29 @@
   .docs-report-article .ra-section__head,
   .docs-report-article .ra-subsection__head { grid-template-columns: 1fr; gap: 6px; }
   .docs-report-article .ra-tradeoff__cols { grid-template-columns: 1fr; }
-  .docs-report-article .ra-raw__body > svg { padding: 8px; }
+  .docs-report-article .ra-raw__body > svg text { font-size: 24px !important; }
+  .docs-report-article :is(.health-ip-stats, .silver-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) > div:nth-child(2n) { border-right: 0 !important; }
+  .docs-report-article :is(.ra-summary-stats, .health-ip-stats, .silver-stats) > div:not(:nth-last-child(-n+2)) { border-bottom: 1px solid var(--chart-rule) !important; }
   #personal-ip-section-05 .ra-raw__body > div,
   #personal-ip-section-06 .ra-raw__body > div,
+  #medical-content-section-06 .ra-raw__body > div,
   #medical-content-section-07 .ra-raw__body > div,
   #silver-economy-section-04 .ra-raw__body > div,
-  #silver-economy-section-06 .ra-raw__body > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  #personal-ip-section-05 .ra-raw__body > div > div:not(:last-child)::after,
-  #personal-ip-section-06 .ra-raw__body > div > div:not(:last-child)::after,
-  #medical-content-section-07 .ra-raw__body > div > div:not(:last-child)::after,
-  #silver-economy-section-04 .ra-raw__body > div > div:not(:last-child)::after,
-  #silver-economy-section-06 .ra-raw__body > div > div:not(:last-child)::after { display: none; }
+  #silver-economy-section-06 .ra-raw__body > div,
+  #silver-economy-section-08 .ra-raw__body > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #personal-ip-section-05 .ra-raw__body > div > div:nth-child(2n),
+  #personal-ip-section-06 .ra-raw__body > div > div:nth-child(2n),
+  #medical-content-section-06 .ra-raw__body > div > div:nth-child(2n),
+  #silver-economy-section-04 .ra-raw__body > div > div:nth-child(2n),
+  #silver-economy-section-06 .ra-raw__body > div > div:nth-child(2n),
+  #silver-economy-section-08 .ra-raw__body > div > div:nth-child(2n) { border-right: 0 !important; }
+  #personal-ip-section-05 .ra-raw__body > div > div:nth-child(-n+2),
+  #personal-ip-section-06 .ra-raw__body > div > div:nth-child(-n+2),
+  #medical-content-section-06 .ra-raw__body > div > div:nth-child(-n+2),
+  #silver-economy-section-04 .ra-raw__body > div > div:nth-child(-n+2),
+  #silver-economy-section-06 .ra-raw__body > div > div:nth-child(-n+2),
+  #silver-economy-section-08 .ra-raw__body > div > div:nth-child(-n+2) { border-bottom: 1px solid var(--chart-rule) !important; }
   #medical-content-section-03 .ra-raw__body > div > div,
   #medical-content-section-11 .ra-raw__body > div > div { grid-template-columns: minmax(0, 1fr) auto !important; }
   #medical-content-section-03 .ra-raw__body > div > div > span:nth-child(2),
@@ -534,10 +742,43 @@
   #personal-ip-section-11 .ra-raw__body > div,
   #medical-content-section-13 .ra-raw__body > div,
   #silver-economy-section-13 .ra-raw__body > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #medical-content-section-13 .ra-raw__body > div > div:last-child,
+  #silver-economy-section-13 .ra-raw__body > div > div:last-child { grid-column: 1 / -1; }
   #medical-content-section-10 .ra-raw__body > div,
-  #silver-economy-section-11 .ra-raw__body > div { grid-template-columns: 1fr !important; }
+  #silver-economy-section-11 .ra-raw__body > div {
+    grid-template-columns: 22px minmax(0, 1fr) !important;
+    gap: 0 10px !important;
+  }
+  #medical-content-section-10 .ra-raw__body > div > div,
+  #silver-economy-section-11 .ra-raw__body > div > div { grid-column: 2; }
+  #medical-content-section-10 .ra-raw__body > div > div:nth-of-type(1),
+  #silver-economy-section-11 .ra-raw__body > div > div:nth-of-type(1) { grid-row: 1; }
+  #medical-content-section-10 .ra-raw__body > div > div:nth-of-type(2),
+  #silver-economy-section-11 .ra-raw__body > div > div:nth-of-type(2) { grid-row: 2; }
+  #medical-content-section-10 .ra-raw__body > div > div:nth-of-type(3),
+  #silver-economy-section-11 .ra-raw__body > div > div:nth-of-type(3) { grid-row: 3; }
+  #medical-content-section-10 .ra-raw__body > div > div:nth-of-type(4),
+  #silver-economy-section-11 .ra-raw__body > div > div:nth-of-type(4) { grid-row: 4; }
   #medical-content-section-10 .ra-raw__body > div > strong,
-  #silver-economy-section-11 .ra-raw__body > div > strong { min-height: 28px; }
+  #silver-economy-section-11 .ra-raw__body > div > strong {
+    grid-column: 1;
+    min-height: 0;
+    align-self: center;
+    justify-self: center;
+    line-height: 1;
+  }
+  #medical-content-section-10 .ra-raw__body > div > strong:nth-of-type(1),
+  #silver-economy-section-11 .ra-raw__body > div > strong:nth-of-type(1) { grid-row: 2; }
+  #medical-content-section-10 .ra-raw__body > div > strong:nth-of-type(2),
+  #silver-economy-section-11 .ra-raw__body > div > strong:nth-of-type(2) { grid-row: 3; }
+  #medical-content-section-10 .ra-raw__body > div > strong:nth-of-type(3),
+  #silver-economy-section-11 .ra-raw__body > div > strong:nth-of-type(3) { grid-row: 4; }
+  #personal-ip-section-08 .ra-raw__body > div { min-height: 250px !important; }
+  #personal-ip-section-09 .ra-raw__body > div > div { min-height: 104px !important; padding: 14px !important; font-size: 16px; }
+  #personal-ip-section-12 .ra-raw__body > div > div,
+  #silver-economy-section-12 .ra-raw__body > div > div { min-height: 112px !important; padding-right: 10px !important; padding-left: 10px !important; }
+  #silver-economy-section-07 .ra-raw__body > div { gap: 10px !important; }
+  #silver-economy-section-07 .ra-raw__body > div > div { font-size: 16px; }
 }
 </style>
 </head>

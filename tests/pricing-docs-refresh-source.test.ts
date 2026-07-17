@@ -90,28 +90,37 @@ test("each report exposes its section headings to the right chapter rail", () =>
   }
 });
 
-test("report diagrams use the shared editorial visual system without raw-block scrolling", () => {
-  assert.match(docsHtml, /Report diagram system: keep evidence exact/);
+test("report diagrams use the shared data-first editorial chart system", () => {
+  assert.match(docsHtml, /Editorial report charts: ruled, unframed, data-first/);
   assert.match(docsHtml, /\.docs-report-article \.ra-raw__body\s*\{\s*overflow-x:\s*clip;/);
   assert.match(
     docsHtml,
-    /\.docs-report-article \.ra-raw__body > svg\s*\{[^}]*border:\s*1px solid var\(--border-soft\);[^}]*background:\s*var\(--section\);/s,
+    /\.docs-report-article \.ra-raw__body > svg\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;[^}]*filter:\s*none;/s,
   );
-  assert.match(
-    docsHtml,
-    /#personal-ip-section-05 \.ra-raw__body > div > div:not\(:last-child\)::after,[\s\S]*content:\s*"\\2192";/,
-  );
+  const chartSystem = docsHtml.match(
+    /\/\* Editorial report charts: ruled, unframed, data-first\. \*\/[\s\S]*?(?=\.platform-admin-toc \{)/,
+  )?.[0];
+  assert.ok(chartSystem);
+  assert.doesNotMatch(chartSystem, /box-shadow:/);
+  assert.match(chartSystem, /--chart-olive:\s*#788c5d;/);
+  assert.match(chartSystem, /--chart-sky:\s*#6a9bcc;/);
 });
 
 test("complex report diagrams keep their semantics and responsive layouts", () => {
-  assert.match(docsHtml, /#personal-ip-section-08 \.ra-raw__body > div::before\s*\{\s*content:\s*"\\5173\\7cfb\\8f83\\6d45";/);
-  assert.match(docsHtml, /#personal-ip-section-08 \.ra-raw__body > div::after\s*\{\s*content:\s*"\\5173\\7cfb\\8f83\\6df1";/);
   assert.match(
     docsHtml,
-    /#medical-content-section-10 \.ra-raw__body > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div\s*\{[^}]*grid-template-columns:\s*1fr !important;/,
+    /#personal-ip-section-08 \.ra-raw__body > div\s*\{[^}]*background:\s*transparent;[^}]*background-image:\s*none;/s,
   );
   assert.match(
     docsHtml,
-    /#personal-ip-section-11 \.ra-raw__body > div,[\s\S]*#silver-economy-section-13 \.ra-raw__body > div\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\) !important;/,
+    /#medical-content-section-10 \.ra-raw__body > div > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div > div\s*\{[^}]*border-top:\s*1px solid var\(--chart-rule-strong\) !important;[^}]*background:\s*transparent;/s,
+  );
+  assert.match(
+    docsHtml,
+    /#personal-ip-section-11 \.ra-raw__body > div,[\s\S]*#silver-economy-section-13 \.ra-raw__body > div\s*\{[^}]*gap:\s*0 !important;[^}]*border-top:\s*1px solid var\(--chart-rule-strong\) !important;/s,
+  );
+  assert.match(
+    docsHtml,
+    /@media \(max-width: 960px\)[\s\S]*#medical-content-section-10 \.ra-raw__body > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div\s*\{[^}]*grid-template-columns:\s*22px minmax\(0, 1fr\) !important;/,
   );
 });
