@@ -35,7 +35,12 @@ const lottieAssetPath = "public/opendesign-landing/assets/kreeper-logo-lottie.js
 const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
 const stanceImagePath = "public/opendesign-landing/assets/about.png";
-const threePillarsWoodPath = "public/opendesign-landing/assets/three-pillars-white-wood.jpg";
+const threePillarsLayoutPath = "public/opendesign-landing/assets/three-pillars-layout-reference.png";
+const threePillarsImagePaths = [
+  "public/opendesign-landing/assets/lab-1.png",
+  "public/opendesign-landing/assets/lab-2.png",
+  "public/opendesign-landing/assets/lab-3.png",
+];
 
 test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
   assert.match(
@@ -45,6 +50,7 @@ test("homepage hero rotates the approved two-line titles with a stable ink cycle
   assert.doesNotMatch(homepage, /<h1[^>]*>WILL makes<br>it happen\.<\/h1>|WILL MAKES<br>IT HAPPEN/);
   assert.match(homepage, /\.hero-ink-title\s*\{[^}]*display:\s*grid;[^}]*min-height:\s*1\.96em/s);
   assert.match(homepage, /\.hero-ink-title__phrase\s*\{[^}]*grid-area:\s*1 \/ 1;[^}]*white-space:\s*pre;/s);
+  assert.match(homepage, /\.hero-ink-title__phrase--en\s*\{[^}]*font-size:\s*\.82em;[^}]*line-height:\s*1\.08/s);
   assert.match(homepage, /\.hero-ink-title__line--one\s*\{[^}]*animation:\s*hero-ink-line-one 24s linear infinite/s);
   assert.match(homepage, /\.hero-ink-title__line--two\s*\{[^}]*animation:\s*hero-ink-line-two 24s linear infinite/s);
   assert.match(homepage, /\.hero-ink-title__phrase--zh \.hero-ink-title__line\s*\{[^}]*animation-delay:\s*12s/s);
@@ -97,23 +103,36 @@ test("Three Pillars hover underlines both the title and supporting copy", () => 
   );
 });
 
-test("Three Pillars renders three replaceable photographs with a physical clue network", () => {
-  assert.match(homepage, /data-pillar-image="cultural" src="\.\/assets\/lab-1\.png"/);
-  assert.match(homepage, /data-pillar-image="tech" src="\.\/assets\/lab-2\.png"/);
-  assert.match(homepage, /data-pillar-image="creative" src="\.\/assets\/lab-3\.png"/);
-  assert.match(homepage, /<svg class="pillar-camera__threads"[^>]*data-pillar-thread-network[^>]*>[\s\S]*<path[^>]*>[\s\S]*<path[^>]*>[\s\S]*<path[^>]*>[\s\S]*<\/svg>/);
-  assert.equal((homepage.match(/class="pillar-camera__pin pillar-camera__pin--/g) || []).length, 3);
+test("Three Pillars renders three replaceable photographs over the approved clue-board background", () => {
+  const expectedHashes = [
+    "b366e4adb7319f8be20bf959a1ada97f8a07a1a53e798f66fa57ee64418db6a6",
+    "136a146def3b411c62d0165f73c440a18bfcb98028e3ec614ab0cecb2e0c97ee",
+    "db68e55d95ab965ac3397996eaf47b6c7f2ce6aa2f37f5a85f0e07eefd25bd98",
+  ];
+
+  threePillarsImagePaths.forEach((imagePath, index) => {
+    const image = readFileSync(imagePath);
+    assert.equal(image.readUInt32BE(16), 1086);
+    assert.equal(image.readUInt32BE(20), 1448);
+    assert.equal(createHash("sha256").update(image).digest("hex"), expectedHashes[index]);
+  });
+  assert.match(homepage, /data-pillar-image="cultural" src="\.\/assets\/lab-1\.png" alt="社区街区中观察人群的文化研究者"/);
+  assert.match(homepage, /data-pillar-image="tech" src="\.\/assets\/lab-2\.png" alt="内容运营工作台前的数字内容制作人"/);
+  assert.match(homepage, /data-pillar-image="creative" src="\.\/assets\/lab-3\.png" alt="医院现场拍摄健康科普短视频的医生与创作团队"/);
+  assert.doesNotMatch(homepage, /pillar-camera__threads|pillar-camera__pin|data-pillar-thread-network/);
 });
 
-test("Three Pillars matches the approved white-wood non-overlapping board composition", () => {
-  assert.equal(existsSync(threePillarsWoodPath), true);
-  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1;[^}]*three-pillars-white-wood\.jpg/s);
-  assert.match(globals, /\.pillar-camera__image--cultural\s*\{[^}]*top:\s*5%;[^}]*left:\s*5%;[^}]*width:\s*31%;[^}]*rotate\(-8deg\)/s);
-  assert.match(globals, /\.pillar-camera__image--tech\s*\{[^}]*top:\s*27%;[^}]*right:\s*4%;[^}]*width:\s*30%;[^}]*rotate\(6deg\)/s);
-  assert.match(globals, /\.pillar-camera__image--creative\s*\{[^}]*bottom:\s*4%;[^}]*left:\s*13%;[^}]*width:\s*30%;[^}]*rotate\(-4deg\)/s);
-  assert.match(globals, /\.od-base-page \.pillar-camera__threads\s*\{[^}]*z-index:\s*3;[^}]*pointer-events:\s*none/s);
-  assert.match(globals, /\.od-base-page \.pillar-camera__pin\s*\{[^}]*z-index:\s*4;[^}]*radial-gradient/s);
-  assert.doesNotMatch(globals, /pillar-camera__image--cultural\s*\{[^}]*width:\s*44%/s);
+test("Three Pillars uses the approved layout image and fills its three photo windows", () => {
+  assert.equal(existsSync(threePillarsLayoutPath), true);
+  const layoutHash = createHash("sha256").update(readFileSync(threePillarsLayoutPath)).digest("hex");
+
+  assert.equal(layoutHash, "506eecd78a137688083df58f8a30a38f0f0834635d380ae14c05d0612dfe6b5f");
+  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera__scene\s*\{[^}]*three-pillars-layout-reference\.png[^}]*background-size:\s*cover/s);
+  assert.match(globals, /\.pillar-camera__image--cultural\s*\{[^}]*top:\s*8\.05%;[^}]*left:\s*10\.75%;[^}]*width:\s*27\.25%;[^}]*rotate\(-8\.2deg\)/s);
+  assert.match(globals, /\.pillar-camera__image--tech\s*\{[^}]*top:\s*29\.8%;[^}]*right:\s*8%;[^}]*width:\s*26%;[^}]*rotate\(9\.2deg\)/s);
+  assert.match(globals, /\.pillar-camera__image--creative\s*\{[^}]*bottom:\s*8\.2%;[^}]*left:\s*13\.65%;[^}]*width:\s*29\.8%;[^}]*rotate\(3\.5deg\)/s);
+  assert.doesNotMatch(globals, /three-pillars-white-wood\.jpg|pillar-camera__threads|pillar-camera__pin/);
 });
 
 test("WhoWeAre horizontal travel runs thirty percent faster", () => {

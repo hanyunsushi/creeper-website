@@ -14068,14 +14068,15 @@ body:has(.admin-root) .admin-root {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background-color: #f4f3ef;
-  background-image: url("/opendesign-landing/assets/three-pillars-white-wood.jpg");
-  background-position: center;
-  background-size: cover;
 }
 
 .od-base-page .pillar-camera__scene {
   position: absolute;
   inset: 0;
+  background-image: url("/opendesign-landing/assets/three-pillars-layout-reference.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   transform-origin: center;
   transition: transform 700ms cubic-bezier(0.215, 0.61, 0.355, 1);
 }
@@ -14083,55 +14084,14 @@ body:has(.admin-root) .admin-root {
 .od-base-page .pillar-camera__image {
   position: absolute;
   z-index: 2;
-  aspect-ratio: 3 / 4;
-  box-sizing: border-box;
-  border: clamp(4px, .55vw, 7px) solid rgba(255, 255, 255, .94);
   object-fit: cover;
-  filter: saturate(0.82) contrast(0.95);
-  box-shadow: 0 3px 5px rgba(20, 19, 19, .16), 0 18px 32px rgba(20, 19, 19, .13);
+  filter: none;
   transition: transform 700ms cubic-bezier(0.215, 0.61, 0.355, 1), filter 280ms ease;
 }
 
-.od-base-page .pillar-camera__image--cultural { top: 5%; left: 5%; width: 31%; transform: rotate(-8deg); }
-.od-base-page .pillar-camera__image--tech { top: 27%; right: 4%; width: 30%; transform: rotate(6deg); }
-.od-base-page .pillar-camera__image--creative { bottom: 4%; left: 13%; width: 30%; transform: rotate(-4deg); }
-
-.od-base-page .pillar-camera__threads {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(38, 16, 14, .28));
-}
-
-.od-base-page .pillar-camera__threads path {
-  fill: none;
-  stroke: #7d1d19;
-  stroke-width: .42;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.od-base-page .pillar-camera__pin {
-  position: absolute;
-  z-index: 4;
-  width: clamp(9px, 1.15vw, 15px);
-  aspect-ratio: 1;
-  border: 1px solid rgba(26, 24, 22, .72);
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fff 0 8%, #d8d5cf 14%, #77736d 46%, #211f1d 74%, #111 100%);
-  box-shadow: 1px 2px 3px rgba(20, 19, 19, .45), 0 0 0 1px rgba(255, 255, 255, .28) inset;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.od-base-page .pillar-camera__pin--cultural { top: 37.5%; left: 35%; }
-.od-base-page .pillar-camera__pin--tech { top: 57%; left: 66%; }
-.od-base-page .pillar-camera__pin--creative { top: 60.5%; left: 40.5%; }
+.od-base-page .pillar-camera__image--cultural { top: 8.05%; left: 10.75%; width: 27.25%; aspect-ratio: 3 / 4; transform: rotate(-8.2deg); }
+.od-base-page .pillar-camera__image--tech { top: 29.8%; right: 8%; width: 26%; aspect-ratio: 3 / 4; transform: rotate(9.2deg); }
+.od-base-page .pillar-camera__image--creative { bottom: 8.2%; left: 13.65%; width: 29.8%; aspect-ratio: 1.09 / 1; transform: rotate(3.5deg); }
 
 .od-base-page .pillar-camera[data-active-pillar="cultural"] .pillar-camera__scene { transform: translate(38%, 32%) scale(1.7); }
 .od-base-page .pillar-camera[data-active-pillar="tech"] .pillar-camera__scene { transform: translate(-40%, 4%) scale(1.7); }
