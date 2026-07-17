@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import { load } from "cheerio";
 
@@ -112,6 +112,47 @@ test("report diagrams use the shared data-first editorial chart system", () => {
   assert.doesNotMatch(docsHtml, /<circle[^>]*r="(?:16|17|18)"[^>]*fill="var\(--ra-color-bg\)"/);
 });
 
+test("report metric bands use responsive grids, readable numerics, and quiet hairlines", () => {
+  const chartSystem = docsHtml.match(
+    /\/\* Editorial report charts: ruled, unframed, data-first\. \*\/[\s\S]*?(?=\.platform-admin-toc \{)/,
+  )?.[0];
+  assert.ok(chartSystem);
+  assert.match(
+    chartSystem,
+    /:is\(\.ra-summary-stats, \.health-ip-stats, \.silver-stats\)\s*\{[^}]*display:\s*grid;[^}]*border-top:\s*1px solid var\(--chart-rule\)/s,
+  );
+  assert.match(
+    chartSystem,
+    /:is\(\.health-ip-stats, \.silver-stats\) > div > strong\s*\{[^}]*font-size:\s*24px/s,
+  );
+  assert.doesNotMatch(chartSystem, /border-top:\s*1px solid var\(--chart-rule-strong\)/);
+  assert.doesNotMatch(docsHtml, /border-top:\s*[2-9]px solid var\(--ra-color-[^)]+\)/);
+});
+
+test("medical and silver reports include numbered screenshots from authoritative external sources", () => {
+  const $ = load(docsHtml);
+  const contracts = [
+    ["medical-content-report", "medical-content", 2],
+    ["silver-economy-report", "silver-economy", 3],
+  ] as const;
+
+  for (const [reportId, directory, expected] of contracts) {
+    const figures = $(`#${reportId} figure.ra-image[data-external-evidence]`);
+    assert.equal(figures.length, expected);
+    figures.each((index, figure) => {
+      const image = $(figure).find("img.ra-image__img");
+      const src = image.attr("src") ?? "";
+      assert.match(src, new RegExp(`^/opendesign-landing/assets/reports/${directory}/figure-\\d{2}\\.png$`));
+      assert.match($(figure).find(".ra-image__text").text(), new RegExp(`^来源图 ${String(index + 1).padStart(2, "0")} · `));
+      assert.match($(figure).find(".ra-image__credit a").attr("href") ?? "", /^https:\/\//);
+
+      const localPath = `public${src}`;
+      assert.ok(existsSync(localPath));
+      assert.ok(statSync(localPath).size > 20_000);
+    });
+  }
+});
+
 test("silver economy decision-role connectors begin outside the center node", () => {
   const $ = load(docsHtml);
   const diagram = $("#silver-economy-section-03 .ra-raw svg").first();
@@ -146,11 +187,11 @@ test("complex report diagrams keep their semantics and responsive layouts", () =
   );
   assert.match(
     docsHtml,
-    /#medical-content-section-10 \.ra-raw__body > div > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div > div\s*\{[^}]*border-top:\s*1px solid var\(--chart-rule-strong\) !important;[^}]*background:\s*transparent;/s,
+    /#medical-content-section-10 \.ra-raw__body > div > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div > div\s*\{[^}]*border-top:\s*1px solid var\(--chart-rule\) !important;[^}]*background:\s*transparent;/s,
   );
   assert.match(
     docsHtml,
-    /#personal-ip-section-11 \.ra-raw__body > div,[\s\S]*#silver-economy-section-13 \.ra-raw__body > div\s*\{[^}]*gap:\s*0 !important;[^}]*border-top:\s*1px solid var\(--chart-rule-strong\) !important;/s,
+    /#personal-ip-section-11 \.ra-raw__body > div,[\s\S]*#silver-economy-section-13 \.ra-raw__body > div\s*\{[^}]*gap:\s*0 !important;[^}]*border-top:\s*1px solid var\(--chart-rule\) !important;/s,
   );
   assert.match(
     docsHtml,
