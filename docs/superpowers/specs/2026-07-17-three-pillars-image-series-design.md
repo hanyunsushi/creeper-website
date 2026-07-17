@@ -2,7 +2,7 @@
 
 ## Goal
 
-Create three coordinated `3:4` realistic documentary photographs for the Three Pillars evidence board, place them inside the approved clue-board layout reference, and publish the approved set through the existing `lab-1.png`, `lab-2.png`, and `lab-3.png` paths.
+Create three coordinated `3:4` realistic documentary photographs, then use all three photographs and the approved layout reference to generate one complete Three Pillars evidence-board bitmap for production.
 
 ## Shared Photography Language
 
@@ -12,7 +12,7 @@ Create three coordinated `3:4` realistic documentary photographs for the Three P
 - A clear, sharply resolved main action against optically plausible long-exposure background movement.
 - Motion intensity is scene-specific: the cultural image uses a clearly visible `1` to `2` second pedestrian flow, while the technology and medical scenes keep motion secondary to the working relationship.
 - Natural color independent of the website design system; no teal-orange grade, plastic skin, artificial bokeh, logos, readable text, or watermarks.
-- No printed photo border in the bitmap because the approved layout-reference background already contains the white frames, pins, threads, shadows, and white wood surface.
+- The three source photographs contain no printed borders. The final generated board owns the physical white paper borders, pins, red thread, shadows, and continuous white-wood surface.
 
 ## Image 1: Cultural Insight
 
@@ -45,4 +45,8 @@ Create three coordinated `3:4` realistic documentary photographs for the Three P
 - The three images feel related through lens, light, realism, and restrained motion, while remaining clearly different in setting and activity.
 - Final generated sources are `three-pillars-cultural-insight-20260717-v2.png`, `three-pillars-tech-application-20260717-v2.png`, and `three-pillars-doctor-cocreation-20260717.png` under `garden-gpt-image-2/image/`.
 - The approved layout source remains `three-pillars-layout-reference-20260716-v2.png`; its byte-identical public copy is `public/opendesign-landing/assets/three-pillars-layout-reference.png`.
-- Production keeps the stable `lab-1.png`, `lab-2.png`, and `lab-3.png` URLs. Source tests lock the three final image hashes, `1086x1448` dimensions, background hash, overlay geometry, and removal of duplicate CSS-generated pins and threads.
+- The final complete board is `garden-gpt-image-2/image/three-pillars-complete-board-20260717-v3.png`; its byte-identical production copy is `public/opendesign-landing/assets/three-pillars-complete-board.png`.
+- The upper-left photograph is pinned at its lower-right corner, the right photograph at its lower-left corner, and the doctor photograph at its upper-right corner. All three red segments remain continuously visible in the central wood area and connect pin center to pin center without passing behind paper.
+- Production renders only the complete board bitmap. The original `lab-1.png`, `lab-2.png`, and `lab-3.png` remain source inputs rather than independently positioned DOM overlays.
+- The original moving-board interaction remains: the scene translates and scales to `1.7`. Translation endpoints are constrained to `34% / 32%`, `-34% / 4%`, and `31% / -34%`, keeping every transformed edge inside the square viewport while preserving the established motion.
+- Source tests lock the final `1254x1254` board hash, single-image DOM structure, `1.7` moving-scene interaction, safe translation bounds, and removal of the independent overlay-image geometry.

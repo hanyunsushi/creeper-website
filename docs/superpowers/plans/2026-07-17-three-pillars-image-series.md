@@ -4,7 +4,7 @@
 
 **Goal:** Generate, approve, integrate, verify, and publish three coordinated `3:4` documentary photographs for cultural insight, technology application, and doctor-led short-video co-creation.
 
-**Architecture:** Keep one prompt and one final versioned source image per pillar. Use the current provider's native Responses `image_generation` path, validate each bitmap independently, copy the approved sources to the stable production `lab-*.png` paths, and position them over the approved clue-board background.
+**Architecture:** Keep one prompt and one final versioned source image per pillar, then use the three photographs plus the approved layout as four references for one generated complete-board bitmap. Production renders that single board image and preserves the existing moving `1.7x` scene interaction within edge-safe translation bounds.
 
 **Tech Stack:** Garden GPT Image 2 prompt workflow, host-native `imagegen`, local image metadata inspection.
 
@@ -93,3 +93,22 @@ Strengthen the cultural image's real long-exposure effect and regenerate the tec
 - [x] **Step 5: Build and recreate only the Dockerized `website` service on port `3000`**
 - [x] **Step 6: Verify production content integrity, routes, asset hashes, health, logs, and public rendering**
 - [x] **Step 7: Update the canonical project state document with final release facts**
+
+### Task 6: Replace The Overlay Composition With A Generated Complete Board
+
+**Files:**
+- Create: `garden-gpt-image-2/prompt/three-pillars-complete-board-20260717.md`
+- Create: `garden-gpt-image-2/image/three-pillars-complete-board-20260717-v3.png`
+- Create: `public/opendesign-landing/assets/three-pillars-complete-board.png`
+- Modify: `public/opendesign-landing/index.html`
+- Modify: `app/globals.css`
+- Modify: `tests/homepage-visual-source.test.ts`
+
+- [x] **Step 1: Generate the complete square board from the layout and three photo references**
+- [x] **Step 2: Regenerate until all three red segments connect visible pin centers without passing behind paper**
+- [x] **Step 3: Replace the independent DOM overlays with the single generated board**
+- [x] **Step 4: Restore the original translated `1.7x` scene zoom with edge-safe endpoints**
+- [x] **Step 5: Verify default and all three zoom endpoints on desktop plus portrait overflow**
+- [ ] **Step 6: Commit, push, back up production data, and deploy only the Dockerized website service**
+- [ ] **Step 7: Verify production assets, routes, content integrity, logs, and public rendering**
+- [ ] **Step 8: Update the canonical project state with the corrective release facts**

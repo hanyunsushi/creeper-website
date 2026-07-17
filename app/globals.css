@@ -14068,40 +14068,32 @@ body:has(.admin-root) .admin-root {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background-color: #f4f3ef;
+  background-image: url("/opendesign-landing/assets/three-pillars-complete-board.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .od-base-page .pillar-camera__scene {
   position: absolute;
   inset: 0;
-  background-image: url("/opendesign-landing/assets/three-pillars-layout-reference.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+  overflow: hidden;
   transform-origin: center;
   transition: transform 700ms cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
-.od-base-page .pillar-camera__image {
+.od-base-page .pillar-camera__board {
   position: absolute;
-  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  filter: none;
-  transition: transform 700ms cubic-bezier(0.215, 0.61, 0.355, 1), filter 280ms ease;
+  transform: scale(1.001);
 }
 
-.od-base-page .pillar-camera__image--cultural { top: 8.05%; left: 10.75%; width: 27.25%; aspect-ratio: 3 / 4; transform: rotate(-8.2deg); }
-.od-base-page .pillar-camera__image--tech { top: 29.8%; right: 8%; width: 26%; aspect-ratio: 3 / 4; transform: rotate(9.2deg); }
-.od-base-page .pillar-camera__image--creative { bottom: 8.2%; left: 13.65%; width: 29.8%; aspect-ratio: 1.09 / 1; transform: rotate(3.5deg); }
-
-.od-base-page .pillar-camera[data-active-pillar="cultural"] .pillar-camera__scene { transform: translate(38%, 32%) scale(1.7); }
-.od-base-page .pillar-camera[data-active-pillar="tech"] .pillar-camera__scene { transform: translate(-40%, 4%) scale(1.7); }
-.od-base-page .pillar-camera[data-active-pillar="creative"] .pillar-camera__scene { transform: translate(31%, -36%) scale(1.7); }
-
-.od-base-page .pillar-camera[data-active-pillar="cultural"] [data-pillar-image="cultural"],
-.od-base-page .pillar-camera[data-active-pillar="tech"] [data-pillar-image="tech"],
-.od-base-page .pillar-camera[data-active-pillar="creative"] [data-pillar-image="creative"] {
-  filter: saturate(1) contrast(1);
-}
+.od-base-page .pillar-camera[data-active-pillar="cultural"] .pillar-camera__scene { transform: translate(34%, 32%) scale(1.7); }
+.od-base-page .pillar-camera[data-active-pillar="tech"] .pillar-camera__scene { transform: translate(-34%, 4%) scale(1.7); }
+.od-base-page .pillar-camera[data-active-pillar="creative"] .pillar-camera__scene { transform: translate(31%, -34%) scale(1.7); }
 
 .od-base-page .pillar-stack {
   gap: 0 !important;
@@ -14406,7 +14398,6 @@ body:has(.admin-root) .admin-root {
 
 @media (prefers-reduced-motion: reduce) {
   .od-base-page .pillar-camera__scene,
-  .od-base-page .pillar-camera__image,
   .od-base-page .method-card__visual img,
   .od-base-page .featured-work__visual img {
     transition: none !important;
