@@ -4,6 +4,7 @@ import { getInitialTopbarUser } from "../lib/auth/topbar-session";
 import OpenDesignAuthRuntime from "./OpenDesignAuthRuntime";
 import OpenDesignGlobeScrollBridge from "./OpenDesignGlobeScrollBridge";
 import OpenDesignHomeSlots from "./OpenDesignHomeSlots";
+import OpenDesignMethodMotion from "./OpenDesignMethodMotion";
 import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll";
 
 const injectIntoIndexBody = (body: string) => {
@@ -40,13 +41,14 @@ export default async function OpenDesignBaseLanding() {
       <OpenDesignSmoothScroll />
       <OpenDesignGlobeScrollBridge />
       <OpenDesignAuthRuntime page="index" initialUser={initialUser} />
-      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260716-2" />
+      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260717-1" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}
       {parsed.styles.map((style, index) => (
         <style key={`index-style-${index}`} dangerouslySetInnerHTML={{ __html: style }} />
       ))}
       <div className="od-export-home" data-od-export-home dangerouslySetInnerHTML={{ __html: body }} />
+      <OpenDesignMethodMotion />
       <OpenDesignHomeSlots />
       {parsed.externalScripts.map((script, index) => (
         <Script

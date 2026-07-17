@@ -142,7 +142,7 @@ test("every static start-collaboration action opens contact", () => {
 
 test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {
   for (const source of [baseLanding, staticPage, adminPage]) {
-    assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260716-2"/);
+    assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260717-1"/);
     assert.doesNotMatch(source, /href="\/opendesign-landing\/css\/site\.css"/);
   }
 });

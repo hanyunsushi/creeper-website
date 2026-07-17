@@ -136,7 +136,7 @@ const checks = [
       return (
         source.includes('parseOpenDesignPage("index", initialUser)') &&
         source.includes("getInitialTopbarUser") &&
-        source.includes('href="/opendesign-landing/css/site.css?v=20260716-2"') &&
+        source.includes('href="/opendesign-landing/css/site.css?v=20260717-1"') &&
         source.includes("dangerouslySetInnerHTML") &&
         source.includes("data-od-react-slot=\"video\"") &&
         source.includes("data-od-react-slot=\"whoweare\"") &&
@@ -441,7 +441,7 @@ const checks = [
       const editor = read("app/admin/AdminContentEditor.tsx");
       const css = read("app/admin/admin.css");
       return (
-        page.includes('href="/opendesign-landing/css/site.css?v=20260716-2"') &&
+        page.includes('href="/opendesign-landing/css/site.css?v=20260717-1"') &&
         page.includes('import { addTopbarPageTitle, getCanonicalTopbar } from "../lib/openDesignPage"') &&
         page.includes("const initialUser = await getInitialTopbarUser()") &&
         page.includes('addTopbarPageTitle(await getCanonicalTopbar(initialUser), "后台", "admin-topbar-title")') &&
@@ -632,7 +632,7 @@ const checks = [
       return (
         base.includes('import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll"') &&
         base.includes("<OpenDesignSmoothScroll />") &&
-        base.indexOf("<OpenDesignSmoothScroll />") < base.indexOf('href="/opendesign-landing/css/site.css?v=20260716-2"')
+        base.indexOf("<OpenDesignSmoothScroll />") < base.indexOf('href="/opendesign-landing/css/site.css?v=20260717-1"')
       );
     },
   },
