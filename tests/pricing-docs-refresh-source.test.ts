@@ -89,3 +89,29 @@ test("each report exposes its section headings to the right chapter rail", () =>
     assert.match(docsHtml, new RegExp(`<a[^>]*href="#${firstId}"[^>]*>${firstTitle}<\\/a>`));
   }
 });
+
+test("report diagrams use the shared editorial visual system without raw-block scrolling", () => {
+  assert.match(docsHtml, /Report diagram system: keep evidence exact/);
+  assert.match(docsHtml, /\.docs-report-article \.ra-raw__body\s*\{\s*overflow-x:\s*clip;/);
+  assert.match(
+    docsHtml,
+    /\.docs-report-article \.ra-raw__body > svg\s*\{[^}]*border:\s*1px solid var\(--border-soft\);[^}]*background:\s*var\(--section\);/s,
+  );
+  assert.match(
+    docsHtml,
+    /#personal-ip-section-05 \.ra-raw__body > div > div:not\(:last-child\)::after,[\s\S]*content:\s*"\\2192";/,
+  );
+});
+
+test("complex report diagrams keep their semantics and responsive layouts", () => {
+  assert.match(docsHtml, /#personal-ip-section-08 \.ra-raw__body > div::before\s*\{\s*content:\s*"\\5173\\7cfb\\8f83\\6d45";/);
+  assert.match(docsHtml, /#personal-ip-section-08 \.ra-raw__body > div::after\s*\{\s*content:\s*"\\5173\\7cfb\\8f83\\6df1";/);
+  assert.match(
+    docsHtml,
+    /#medical-content-section-10 \.ra-raw__body > div,[\s\S]*#silver-economy-section-11 \.ra-raw__body > div\s*\{[^}]*grid-template-columns:\s*1fr !important;/,
+  );
+  assert.match(
+    docsHtml,
+    /#personal-ip-section-11 \.ra-raw__body > div,[\s\S]*#silver-economy-section-13 \.ra-raw__body > div\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\) !important;/,
+  );
+});

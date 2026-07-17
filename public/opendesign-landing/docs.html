@@ -189,6 +189,279 @@
 .docs-report-article .ra-table__source { margin-top: 6px; color: var(--quiet); font-size: 12px; }
 .docs-report-article ol { color: var(--muted); line-height: 1.65; }
 
+/* Report diagram system: keep evidence exact while giving native charts and flows editorial depth. */
+.docs-report-article .ra-raw__body { overflow-x: clip; }
+.docs-report-article .ra-raw__body > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--section);
+}
+.docs-report-article .ra-raw__body > svg line {
+  stroke: var(--border);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.docs-report-article .ra-raw__body > svg circle {
+  fill: var(--page);
+  stroke-width: 4;
+  filter: drop-shadow(0 5px 7px rgba(20, 19, 17, .08));
+}
+.docs-report-article .ra-raw__body > svg text {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+#personal-ip-section-05 .ra-raw__body > div,
+#personal-ip-section-06 .ra-raw__body > div,
+#medical-content-section-07 .ra-raw__body > div,
+#silver-economy-section-04 .ra-raw__body > div,
+#silver-economy-section-06 .ra-raw__body > div {
+  gap: 10px !important;
+}
+#personal-ip-section-05 .ra-raw__body > div > div,
+#personal-ip-section-06 .ra-raw__body > div > div,
+#medical-content-section-07 .ra-raw__body > div > div,
+#silver-economy-section-04 .ra-raw__body > div > div,
+#silver-economy-section-06 .ra-raw__body > div > div {
+  position: relative;
+  min-height: 118px !important;
+  padding: 16px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 3px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--section);
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+#personal-ip-section-05 .ra-raw__body > div > div:not(:last-child)::after,
+#personal-ip-section-06 .ra-raw__body > div > div:not(:last-child)::after,
+#medical-content-section-07 .ra-raw__body > div > div:not(:last-child)::after,
+#silver-economy-section-04 .ra-raw__body > div > div:not(:last-child)::after,
+#silver-economy-section-06 .ra-raw__body > div > div:not(:last-child)::after {
+  content: "\2192";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: -12px;
+  width: 14px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  margin-top: -11px;
+  background: var(--page);
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+#medical-content-section-06 .ra-raw__body > div > div,
+#silver-economy-section-08 .ra-raw__body > div > div,
+#personal-ip-section-07 .ra-raw__body > div > div,
+#medical-content-section-12 .ra-raw__body > div > div,
+#silver-economy-section-12 .ra-raw__body > div > div {
+  min-height: 128px !important;
+  padding: 16px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 3px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--section);
+}
+
+#personal-ip-section-03 .ra-raw__body > div,
+#medical-content-section-03 .ra-raw__body > div,
+#medical-content-section-11 .ra-raw__body > div {
+  gap: 14px !important;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--section);
+}
+#personal-ip-section-03 .ra-raw__body > div > div,
+#medical-content-section-03 .ra-raw__body > div > div,
+#medical-content-section-11 .ra-raw__body > div > div {
+  min-height: 34px;
+}
+#personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2),
+#medical-content-section-03 .ra-raw__body > div > div > span:nth-child(2),
+#medical-content-section-11 .ra-raw__body > div > div > span:nth-child(2) {
+  height: 10px !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 999px;
+  background: var(--raised);
+}
+#personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2) {
+  background: var(--border-soft) !important;
+}
+#personal-ip-section-03 .ra-raw__body > div > div > span:nth-child(2)::after {
+  content: "";
+  display: block;
+  width: 72%;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: .45;
+}
+#medical-content-section-03 .ra-raw__body i,
+#medical-content-section-11 .ra-raw__body i {
+  height: 10px !important;
+  border-radius: 999px;
+}
+
+#personal-ip-section-08 .ra-raw__body > div {
+  min-height: 310px !important;
+  overflow: hidden;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px;
+  background-color: var(--section);
+  background-image:
+    linear-gradient(to right, var(--border-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-soft) 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+#personal-ip-section-08 .ra-raw__body > div::before,
+#personal-ip-section-08 .ra-raw__body > div::after {
+  position: absolute;
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+#personal-ip-section-08 .ra-raw__body > div::before { content: "\5173\7cfb\8f83\6d45"; top: 16px; right: 16px; }
+#personal-ip-section-08 .ra-raw__body > div::after { content: "\5173\7cfb\8f83\6df1"; bottom: 16px; left: 16px; }
+#personal-ip-section-08 .ra-raw__body > div > span:nth-child(n+3) {
+  min-width: 76px;
+  padding: 9px 12px !important;
+  border: 1px solid var(--border) !important;
+  border-top: 4px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--page);
+  box-shadow: 0 8px 20px rgba(20, 19, 17, .08);
+  font-weight: 600;
+  text-align: center;
+}
+
+#personal-ip-section-09 .ra-raw__body > div {
+  gap: 12px !important;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--section);
+}
+#personal-ip-section-09 .ra-raw__body > div > div {
+  min-height: 118px !important;
+  padding: 18px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 4px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--page);
+}
+#personal-ip-section-09 .ra-raw__body small { display: inline-block; margin-top: 8px; color: var(--quiet); line-height: 1.5; }
+
+#personal-ip-section-11 .ra-raw__body > div,
+#medical-content-section-13 .ra-raw__body > div,
+#silver-economy-section-13 .ra-raw__body > div {
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 8px;
+  background: var(--section);
+}
+#personal-ip-section-11 .ra-raw__body > div > div,
+#medical-content-section-13 .ra-raw__body > div > div,
+#silver-economy-section-13 .ra-raw__body > div > div {
+  min-height: 96px !important;
+  padding: 14px !important;
+  border: 0 !important;
+  border-left: 3px solid var(--accent) !important;
+  border-radius: 4px;
+  background: var(--page);
+}
+#medical-content-section-13 .ra-raw__body small,
+#silver-economy-section-13 .ra-raw__body small {
+  color: var(--accent) !important;
+  font-family: var(--font-mono);
+}
+
+#personal-ip-section-12 .ra-raw__body > div { gap: 10px !important; }
+#personal-ip-section-12 .ra-raw__body > div > div {
+  position: relative;
+  min-height: 150px !important;
+  padding: 54px 16px 18px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 4px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--section);
+}
+#personal-ip-section-12 .ra-raw__body > div > div::before {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+#personal-ip-section-12 .ra-raw__body > div > div:nth-child(1)::before { content: "01 / DISCOVER"; }
+#personal-ip-section-12 .ra-raw__body > div > div:nth-child(2)::before { content: "02 / VALIDATE"; }
+#personal-ip-section-12 .ra-raw__body > div > div:nth-child(3)::before { content: "03 / SCALE"; }
+
+#medical-content-section-10 .ra-raw__body > div,
+#silver-economy-section-11 .ra-raw__body > div {
+  gap: 8px !important;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--section);
+}
+#medical-content-section-10 .ra-raw__body > div > div,
+#silver-economy-section-11 .ra-raw__body > div > div {
+  min-height: 94px;
+  display: grid;
+  place-items: center;
+  padding: 14px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 4px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--page);
+}
+#medical-content-section-10 .ra-raw__body > div > strong,
+#silver-economy-section-11 .ra-raw__body > div > strong {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+}
+
+#silver-economy-section-07 .ra-raw__body > div {
+  position: relative;
+  gap: 18px !important;
+  padding: 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--section);
+}
+#silver-economy-section-07 .ra-raw__body > div > div {
+  min-height: 116px;
+  padding: 18px !important;
+  border: 1px solid var(--border-soft) !important;
+  border-top: 4px solid var(--accent) !important;
+  border-radius: 6px;
+  background: var(--page);
+}
+#silver-economy-section-07 .ra-raw__body > div > strong {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--accent);
+}
+
 .platform-admin-toc { position: sticky; top: 88px; width: 288px; align-self: start; padding: 0 0 28px; color: var(--quiet); }
 .platform-admin-toc__top { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; margin: 0 0 4px 4px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--quiet); cursor: pointer; text-decoration: none; }
 .platform-admin-toc__top:hover,
@@ -241,6 +514,30 @@
   .docs-report-article .ra-section__head,
   .docs-report-article .ra-subsection__head { grid-template-columns: 1fr; gap: 6px; }
   .docs-report-article .ra-tradeoff__cols { grid-template-columns: 1fr; }
+  .docs-report-article .ra-raw__body > svg { padding: 8px; }
+  #personal-ip-section-05 .ra-raw__body > div,
+  #personal-ip-section-06 .ra-raw__body > div,
+  #medical-content-section-07 .ra-raw__body > div,
+  #silver-economy-section-04 .ra-raw__body > div,
+  #silver-economy-section-06 .ra-raw__body > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #personal-ip-section-05 .ra-raw__body > div > div:not(:last-child)::after,
+  #personal-ip-section-06 .ra-raw__body > div > div:not(:last-child)::after,
+  #medical-content-section-07 .ra-raw__body > div > div:not(:last-child)::after,
+  #silver-economy-section-04 .ra-raw__body > div > div:not(:last-child)::after,
+  #silver-economy-section-06 .ra-raw__body > div > div:not(:last-child)::after { display: none; }
+  #medical-content-section-03 .ra-raw__body > div > div,
+  #medical-content-section-11 .ra-raw__body > div > div { grid-template-columns: minmax(0, 1fr) auto !important; }
+  #medical-content-section-03 .ra-raw__body > div > div > span:nth-child(2),
+  #medical-content-section-11 .ra-raw__body > div > div > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  #medical-content-section-03 .ra-raw__body > div > div > strong,
+  #medical-content-section-11 .ra-raw__body > div > div > strong { grid-column: 2; grid-row: 1; }
+  #personal-ip-section-11 .ra-raw__body > div,
+  #medical-content-section-13 .ra-raw__body > div,
+  #silver-economy-section-13 .ra-raw__body > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #medical-content-section-10 .ra-raw__body > div,
+  #silver-economy-section-11 .ra-raw__body > div { grid-template-columns: 1fr !important; }
+  #medical-content-section-10 .ra-raw__body > div > strong,
+  #silver-economy-section-11 .ra-raw__body > div > strong { min-height: 28px; }
 }
 </style>
 </head>
