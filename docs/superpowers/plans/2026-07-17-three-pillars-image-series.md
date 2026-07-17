@@ -88,8 +88,8 @@ Strengthen the cultural image's real long-exposure effect and regenerate the tec
 
 - [x] **Step 1: Verify desktop default, three activation states, and portrait layout with Playwright**
 - [x] **Step 2: Run source tests, color-system verification, JavaScript check, TypeScript, build, and diff check**
-- [ ] **Step 3: Commit and push the complete release scope**
-- [ ] **Step 4: Back up production content data and tag the previous image for rollback**
-- [ ] **Step 5: Build and recreate only the Dockerized `website` service on port `3000`**
-- [ ] **Step 6: Verify production content integrity, routes, asset hashes, health, logs, and public rendering**
-- [ ] **Step 7: Update the canonical project state document with final release facts**
+- [x] **Step 3: Commit and push the complete release scope**
+- [x] **Step 4: Back up production content data and tag the previous image for rollback**
+- [x] **Step 5: Build and recreate only the Dockerized `website` service on port `3000`**
+- [x] **Step 6: Verify production content integrity, routes, asset hashes, health, logs, and public rendering**
+- [x] **Step 7: Update the canonical project state document with final release facts**
