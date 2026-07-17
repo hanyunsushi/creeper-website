@@ -20,7 +20,7 @@
     <div class="nav-actions" data-od-id="nav-actions">
       <a class="nav-item nav-login" href="./login.html" data-od-id="nav-login">登陆</a>
       <div class="split-cta" aria-label="开始合作" data-od-id="header-split-cta">
-        <a href="./register.html">开始合作</a>
+        <a href="./contact.html">开始合作</a>
         <a class="split-trigger" href="./pricing.html" aria-label="查看方案"><span class="caret" aria-hidden="true"></span></a>
       </div>
     </div>
@@ -235,7 +235,7 @@ It Happen.</span>
     <div class="footer-col">
       <h4>账户</h4>
       <a href="./login.html">登录</a>
-      <a href="./register.html">开始合作</a>
+      <a href="./contact.html">开始合作</a>
       <a href="./contact.html">联系我们</a>
     </div>
   </div>
@@ -390,14 +390,14 @@ It Happen.</span>
 .cta-band__ko-tv { position: relative; display: block; min-height: 0; padding: 0; overflow: hidden; border-radius: 0 16px 16px 0; background: var(--section); }
 .cta-ko-tv__frame { position: absolute; inset: 0; min-height: 0; margin: 0; display: block; border-radius: inherit; overflow: hidden; }
 .cta-ko-tv__animation { position: absolute; inset: 0; min-height: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.cta-ko-tv__animation > svg { display: block; }
+.cta-ko-tv__animation > svg { display: block; position: absolute; inset: 0; overflow: hidden !important; transform: none !important; }
 
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .hero, .editorial-band, .pillar-lab, .work-showcase, .featured-work, .cta-band { grid-template-columns: 1fr; }
   .method-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .work-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cta-band__ko-tv { min-height: clamp(240px, 75vw, 420px); }
+  .cta-band__ko-tv { min-height: clamp(240px, 75vw, 420px); border-radius: 0 0 16px 16px; }
   .proof-strip { grid-template-columns: 1fr; }
   .method-card.large { grid-row: auto; min-height: 220px; }
   .featured-work .tutorial-card__visual { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--border-subtle); }

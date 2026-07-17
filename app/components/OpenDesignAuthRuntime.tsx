@@ -165,7 +165,7 @@ function AccountActions({
       <>
         <a className="nav-item nav-login" href="/login" data-od-id="nav-login">{labels.login}</a>
         <div className="split-cta split-menu" aria-label="开始合作" data-split-menu data-od-id="header-split-cta">
-          <a href="/register" data-od-id="nav-register-label">{labels.register}</a>
+          <a href="/contact" data-od-id="nav-register-label">{labels.register}</a>
           <div className="split-menu-control" data-split-menu-control>
             <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-runtime" aria-label="打开开始合作菜单">
               <span className="caret" aria-hidden="true" />

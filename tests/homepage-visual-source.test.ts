@@ -129,8 +129,9 @@ test("featured work title keeps a small gap before its paragraph", () => {
   assert.match(globals, /\.od-base-page \.featured-work__body > div\s*{[^}]*display:\s*grid;[^}]*gap:\s*12px/s);
 });
 
-test("KO TV artwork shift overrides the Lottie inline transform", () => {
-  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*{[^}]*transform:\s*translateY\(55px\) scale\(1\.03\) !important/s);
+test("KO TV artwork stays clipped to the exact animation container", () => {
+  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*overflow:\s*hidden !important;[^}]*transform:\s*none !important/s);
+  assert.doesNotMatch(globals, /\.cta-ko-tv__animation > svg\s*{[^}]*translateY\(|\.cta-ko-tv__animation > svg\s*{[^}]*scale\(/s);
 });
 
 test("KO TV keeps a visible frame after the CTA stacks in portrait layouts", () => {
@@ -140,7 +141,7 @@ test("KO TV keeps a visible frame after the CTA stacks in portrait layouts", () 
   );
   assert.match(
     globals,
-    /@media \(max-width: 900px\)[\s\S]*\.od-base-page \.cta-band__ko-tv\s*\{[^}]*min-height:\s*clamp\(240px, 75vw, 420px\)/s,
+    /@media \(max-width: 900px\)[\s\S]*\.od-base-page \.cta-band__ko-tv\s*\{[^}]*min-height:\s*clamp\(240px, 75vw, 420px\);[^}]*border-radius:\s*0 0 12px 12px !important/s,
   );
 });
 
@@ -490,10 +491,10 @@ test("homepage CTA keeps its layout while the KO TV mnemonic replaces the three 
   assert.match(homepage, /\.cta-band__ko-tv\s*\{[^}]*padding:\s*0;[^}]*overflow:\s*hidden;[^}]*border-radius:\s*0 16px 16px 0/s);
   assert.match(homepage, /\.cta-band__ko-tv\s*\{[^}]*position:\s*relative;[^}]*display:\s*block/s);
   assert.match(homepage, /\.cta-ko-tv__frame\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*border-radius:\s*inherit;[^}]*overflow:\s*hidden/s);
-  assert.match(homepage, /\.cta-ko-tv__animation > svg\s*\{[^}]*display:\s*block/s);
+  assert.match(homepage, /\.cta-ko-tv__animation > svg\s*\{[^}]*display:\s*block;[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*overflow:\s*hidden !important;[^}]*transform:\s*none !important/s);
   assert.match(globals, /\.od-base-page \.cta-band__ko-tv\s*\{[^}]*padding:\s*0 !important;[^}]*overflow:\s*hidden;[^}]*border-radius:\s*0 12px 12px 0 !important/s);
   assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__frame\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*border-radius:\s*inherit;[^}]*overflow:\s*hidden/s);
-  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*\{[^}]*display:\s*block/s);
+  assert.match(globals, /\.od-base-page \.cta-band__ko-tv \.cta-ko-tv__animation > svg\s*\{[^}]*display:\s*block;[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*overflow:\s*hidden !important;[^}]*transform:\s*none !important/s);
   assert.match(siteRuntime, /function initKoTvMnemonic\(\)/);
   assert.match(siteRuntime, /path:\s*"\/opendesign-landing\/assets\/ko-tv-mnemonic\.json"/);
   assert.match(siteRuntime, /loop:\s*!reduceMotion/);

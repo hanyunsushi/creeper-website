@@ -95,10 +95,12 @@ test("Kreeper brand motion keeps the canonical link accessible", () => {
 
 test("the split collaboration arrow owns an accessible action menu with the team route", () => {
   assert.match(pageParser, /class="split-cta split-menu"[^>]*data-split-menu/);
-  assert.match(pageParser, /<a href="\/register"[^>]*>开始合作<\/a>\s*<div class="split-menu-control" data-split-menu-control>\s*<button class="split-trigger"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[\s\S]*?<div class="split-menu-panel"/);
+  assert.match(pageParser, /<a href="\/contact"[^>]*>开始合作<\/a>\s*<div class="split-menu-control" data-split-menu-control>\s*<button class="split-trigger"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[\s\S]*?<div class="split-menu-panel"/);
+  assert.match(pageParser, /<a href="\/contact" class="footer-link" data-od-id="footer-account-register">开始合作<\/a>/);
   assert.match(pageParser, /class="dropdown is-action-menu"[\s\S]*?class="action-menu-group"[\s\S]*?class="action-menu-label"[\s\S]*?href="\/team"[^>]*role="menuitem"/);
   assert.doesNotMatch(pageParser, /class="dropdown is-action-menu"[\s\S]*?<small>/);
   assert.match(authRuntime, /className="split-cta split-menu"[^>]*data-split-menu/);
+  assert.equal((authRuntime.match(/<a href="\/contact" data-od-id="nav-register-label">\{labels\.register\}<\/a>/g) || []).length, 2);
   assert.match(authRuntime, /className="split-menu-control" data-split-menu-control>[\s\S]*?<button className="split-trigger"[\s\S]*?<div className="split-menu-panel"/);
   assert.match(authRuntime, /className="action-menu-group"[\s\S]*?className="action-menu-label"/);
   assert.doesNotMatch(authRuntime, /className="dropdown is-action-menu"[\s\S]*?<small>/);
@@ -129,6 +131,13 @@ test("the split collaboration arrow owns an accessible action menu with the team
   assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*16px[^}]*line-height:\s*22\.4px/s);
   assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.nav-actions \.split-cta\s*\{[^}]*display:\s*inline-flex/s);
   assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.split-menu-panel \.dropdown a,[\s\S]*?\.action-menu-label\s*\{[^}]*font-size:\s*13px;[^}]*line-height:\s*20px/s);
+});
+
+test("every static start-collaboration action opens contact", () => {
+  for (const page of openDesignSiteScriptPages) {
+    assert.match(page, /<a href="\.\/contact\.html"[^>]*>开始合作<\/a>/);
+    assert.doesNotMatch(page, /<a href="\.\/register\.html"[^>]*>开始合作<\/a>/);
+  }
 });
 
 test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {

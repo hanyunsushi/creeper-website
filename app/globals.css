@@ -14351,8 +14351,10 @@ body:has(.admin-root) .admin-root {
 
 .od-base-page .cta-band__ko-tv .cta-ko-tv__animation > svg {
   display: block;
-  transform: translateY(55px) scale(1.03) !important;
-  transform-origin: center center;
+  position: absolute;
+  inset: 0;
+  overflow: hidden !important;
+  transform: none !important;
 }
 
 .od-base-page .cta-band__meta > div {
@@ -14387,6 +14389,7 @@ body:has(.admin-root) .admin-root {
 @media (max-width: 900px) {
   .od-base-page .cta-band__ko-tv {
     min-height: clamp(240px, 75vw, 420px);
+    border-radius: 0 0 12px 12px !important;
   }
 
   .od-base-page .featured-work__visual {

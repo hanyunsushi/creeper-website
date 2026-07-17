@@ -104,6 +104,16 @@ test("report diagrams use the shared data-first editorial chart system", () => {
   assert.doesNotMatch(chartSystem, /box-shadow:/);
   assert.match(chartSystem, /--chart-olive:\s*#788c5d;/);
   assert.match(chartSystem, /--chart-sky:\s*#6a9bcc;/);
+  assert.match(chartSystem, /> svg circle\s*\{[^}]*fill:\s*var\(--chart-rule-strong\);[^}]*stroke:\s*none;[^}]*stroke-width:\s*0;/s);
+  assert.match(docsHtml, /<circle[^>]*r="10"[^>]*fill="var\(--ra-color-bg\)"/);
+  assert.doesNotMatch(docsHtml, /<circle[^>]*r="(?:16|17|18)"[^>]*fill="var\(--ra-color-bg\)"/);
+});
+
+test("report figure captions are numbered and bibliography headings are concise", () => {
+  assert.equal((docsHtml.match(/class="ra-raw__caption">图 \d{2} · /g) || []).length, 32);
+  assert.match(docsHtml, /class="ra-raw__caption">图 02 · 统计层级：从人到账号，再到机构<\/div>/);
+  assert.equal((docsHtml.match(/<h3>参考文献<\/h3>/g) || []).length, 3);
+  assert.doesNotMatch(docsHtml, /参考文献（GB\/T 7714-2015 近似格式）/);
 });
 
 test("complex report diagrams keep their semantics and responsive layouts", () => {

@@ -182,7 +182,7 @@ const checks = [
         topbar.includes('href="/contact"') &&
         topbar.includes('href="/login"') &&
         topbar.includes("登陆") &&
-        topbar.includes('href="/register"') &&
+        topbar.includes('href="/contact" data-od-id="nav-register-label"') &&
         topbar.includes("开始合作") &&
         topbar.includes("nav-demo") &&
         topbar.includes("mega-card") &&

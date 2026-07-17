@@ -93,7 +93,7 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
     <div class="nav-actions" data-od-id="nav-actions">
       <a class="nav-item nav-login" href="/login" data-od-id="nav-login">登陆</a>
       <div class="split-cta split-menu" aria-label="开始合作" data-split-menu data-od-id="header-split-cta">
-        <a href="/register" data-od-id="nav-register-label">开始合作</a>
+        <a href="/contact" data-od-id="nav-register-label">开始合作</a>
         <div class="split-menu-control" data-split-menu-control>
           <button class="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu" aria-label="打开开始合作菜单"><span class="caret" aria-hidden="true"></span></button>
           <div class="split-menu-panel" role="menu" aria-label="开始合作入口" aria-hidden="true" id="collaboration-menu">
@@ -258,7 +258,7 @@ export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od
             <h3 class="footer-group-title" data-od-id="footer-account-title">账户</h3>
             <ul class="footer-group-list">
               <li><a href="/login" class="footer-link" data-od-id="footer-account-login">登录</a></li>
-              <li><a href="/register" class="footer-link" data-od-id="footer-account-register">开始合作</a></li>
+              <li><a href="/contact" class="footer-link" data-od-id="footer-account-register">开始合作</a></li>
               <li><a href="/contact" class="footer-link" data-od-id="footer-account-contact">联系我们</a></li>
             </ul>
           </div>
