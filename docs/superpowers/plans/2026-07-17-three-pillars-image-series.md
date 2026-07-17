@@ -109,6 +109,6 @@ Strengthen the cultural image's real long-exposure effect and regenerate the tec
 - [x] **Step 3: Replace the independent DOM overlays with the single generated board**
 - [x] **Step 4: Restore the original translated `1.7x` scene zoom with edge-safe endpoints**
 - [x] **Step 5: Verify default and all three zoom endpoints on desktop plus portrait overflow**
-- [ ] **Step 6: Commit, push, back up production data, and deploy only the Dockerized website service**
-- [ ] **Step 7: Verify production assets, routes, content integrity, logs, and public rendering**
-- [ ] **Step 8: Update the canonical project state with the corrective release facts**
+- [x] **Step 6: Commit, push, back up production data, and deploy only the Dockerized website service**
+- [x] **Step 7: Verify production assets, routes, content integrity, logs, and public rendering**
+- [x] **Step 8: Update the canonical project state with the corrective release facts**
