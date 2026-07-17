@@ -199,6 +199,7 @@
   --chart-coral: #ebcece;
   --chart-rule: color-mix(in oklch, var(--fg) 12%, transparent);
   --chart-rule-strong: color-mix(in oklch, var(--fg) 62%, transparent);
+  --chart-node-neutral: color-mix(in oklch, var(--fg) 62%, var(--page));
 }
 .docs-report-article .ra-raw__body {
   overflow-x: clip;
@@ -223,7 +224,7 @@
   stroke-linecap: round;
 }
 .docs-report-article .ra-raw__body > svg circle {
-  fill: var(--chart-rule-strong);
+  fill: var(--chart-node-neutral);
   stroke: none;
   stroke-width: 0;
 }
