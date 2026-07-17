@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { load } from "cheerio";
 
 const pricingHtml = readFileSync("public/opendesign-landing/pricing.html", "utf8");
 const siteCss = readFileSync("public/opendesign-landing/css/site.css", "utf8");
@@ -109,6 +110,26 @@ test("report diagrams use the shared data-first editorial chart system", () => {
   assert.match(chartSystem, /> svg circle\s*\{[^}]*fill:\s*var\(--chart-node-neutral\);[^}]*stroke:\s*none;[^}]*stroke-width:\s*0;/s);
   assert.match(docsHtml, /<circle[^>]*r="10"[^>]*fill="var\(--ra-color-bg\)"/);
   assert.doesNotMatch(docsHtml, /<circle[^>]*r="(?:16|17|18)"[^>]*fill="var\(--ra-color-bg\)"/);
+});
+
+test("silver economy decision-role connectors begin outside the center node", () => {
+  const $ = load(docsHtml);
+  const diagram = $("#silver-economy-section-03 .ra-raw svg").first();
+  const centerNode = diagram.children("circle").first();
+  const connectors = diagram.find("g > line");
+
+  assert.equal(centerNode.attr("cx"), "400");
+  assert.equal(centerNode.attr("cy"), "115");
+  assert.equal(centerNode.attr("r"), "34");
+  assert.equal(connectors.length, 3);
+  connectors.each((_, line) => {
+    assert.equal($(line).attr("x1"), "400");
+    assert.equal($(line).attr("y1"), "115");
+  });
+  assert.match(
+    docsHtml,
+    /#silver-economy-section-03 \.ra-raw__body > svg g > line\s*\{[^}]*stroke-dasharray:\s*0 36 1000;/s,
+  );
 });
 
 test("report figure captions are numbered and bibliography headings are concise", () => {
