@@ -19,7 +19,6 @@ const layerChoreography: Record<string, Record<string, LayerMotion>> = {
     note: { x: -7, y: -9, rotation: -11, scale: 1.1, duration: 0.66, delay: 0.16 },
   },
   plan: {
-    workspace: { y: -3, rotation: 0.8, scale: 1.04 },
     tokens: { x: 6, y: -10, rotation: 11, scale: 1.16, duration: 0.62, delay: 0.12 },
     "left-hand": { scale: 1.18, duration: 0.54 },
     "right-hand": { scale: 1.18, duration: 0.54 },
