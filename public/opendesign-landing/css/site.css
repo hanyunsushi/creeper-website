@@ -860,31 +860,46 @@ body.od-static-scroll-route #main-content-wrapper > main {
   transform-origin: right bottom;
   transition: transform 450ms var(--ease-out);
 }
-.method-card__motion > img {
+.method-card__motion-fallback,
+.method-card__motion-scene,
+.method-card__motion-base,
+.method-card__motion-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+.method-card__motion-fallback,
+.method-card__motion-base,
+.method-card__motion-layer {
   object-fit: cover;
   pointer-events: none;
   user-select: none;
+}
+.method-card__motion-fallback {
+  display: none;
+}
+.method-card__motion-scene {
+  overflow: hidden;
+}
+.method-card__motion-base {
+  z-index: 0;
+}
+.method-card__motion-layer {
+  z-index: 1;
+  transform-origin: center;
   will-change: transform;
 }
-.method-card__motion-parallax {
-  z-index: 1;
-  opacity: .96;
-  transform-origin: center;
-}
-.method-card__motion-parallax--observe { clip-path: circle(28% at 51% 53%); }
-.method-card__motion-parallax--plan { clip-path: polygon(26% 19%, 76% 19%, 77% 74%, 25% 74%); }
-.method-card__motion-parallax--produce { clip-path: polygon(8% 30%, 92% 30%, 92% 59%, 8% 59%); }
-.method-card__motion-parallax--publish { clip-path: polygon(53% 36%, 100% 24%, 100% 91%, 52% 82%); }
-.method-card__motion-parallax--review { clip-path: circle(29% at 48% 45%); }
+.method-card__motion-layer[data-method-layer="branch"],
+.method-card__motion-layer[data-method-layer="growth"] { transform-origin: 50% 82%; }
+.method-card__motion-layer[data-method-layer="wheel"] { transform-origin: 49% 49%; }
+.method-card__motion-layer[data-method-layer="left-hand"] { transform-origin: 0 52%; }
+.method-card__motion-layer[data-method-layer="right-hand"] { transform-origin: 100% 52%; }
 .method-card__motion-ink {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 20;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -915,13 +930,15 @@ body.od-static-scroll-route #main-content-wrapper > main {
 
 @media (prefers-reduced-motion: reduce) {
   .method-card__motion,
-  .method-card__motion > img {
+  .method-card__motion-fallback {
     transition: none !important;
     transform: none !important;
   }
-  .method-card__motion-parallax,
-  .method-card__motion-ink {
+  .method-card__motion-scene {
     display: none !important;
+  }
+  .method-card__motion-fallback {
+    display: block !important;
   }
 }
 

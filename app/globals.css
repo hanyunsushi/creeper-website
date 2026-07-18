@@ -14405,7 +14405,7 @@ body:has(.admin-root) .admin-root {
 @media (prefers-reduced-motion: reduce) {
   .od-base-page .pillar-camera__scene,
   .od-base-page .method-card__motion,
-  .od-base-page .method-card__motion-parallax,
+  .od-base-page .method-card__motion-layer,
   .od-base-page .featured-work__visual img {
     transition: none !important;
   }

@@ -40,6 +40,8 @@ const stanceImagePath = "public/opendesign-landing/assets/about.png";
 const threePillarsBoardPath = "public/opendesign-landing/assets/three-pillars-complete-board.png";
 const methodMotionPath = "app/components/OpenDesignMethodMotion.tsx";
 const methodMotion = existsSync(methodMotionPath) ? readFileSync(methodMotionPath, "utf8") : "";
+const handRefinementPath = "scripts/refine-co-creation-hand-masks.py";
+const handRefinement = existsSync(handRefinementPath) ? readFileSync(handRefinementPath, "utf8") : "";
 
 test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
   assert.match(
@@ -667,7 +669,7 @@ test("homepage open-design refinements use unframed linked surfaces", () => {
   assert.match(globals, /@media \(max-width: 860px\) and \(orientation: portrait\)[\s\S]*\.lead-showcase__panels\s*{[^}]*min-height:\s*clamp\(13rem,\s*28svh,\s*17rem\)/s);
 });
 
-test("co-creation cards use layered editorial motion with viewport and reduced-motion controls", () => {
+test("co-creation cards animate extracted layers only while pointer-hovered", () => {
   const assets = [
     ["public/opendesign-landing/assets/method-1.png", "b00b875887ad896d6e6ad25a5f161250afa91ea6d0ca10a915e245915ec8d174"],
     ["public/opendesign-landing/assets/method-2.png", "4d7b3b2d182bd2f2a98d12b66c4cbedf20e9906b465d5d056b794a49e2cf3f9a"],
@@ -683,14 +685,40 @@ test("co-creation cards use layered editorial motion with viewport and reduced-m
   ["observe", "plan", "produce", "publish", "review"].forEach((motion) => {
     assert.match(homepage, new RegExp(`data-method-motion="${motion}"`));
   });
-  assert.equal((homepage.match(/class="method-card__motion-parallax/g) ?? []).length, 5);
+  assert.equal((homepage.match(/class="method-card__motion-base/g) ?? []).length, 5);
+  assert.equal((homepage.match(/data-method-layer=/g) ?? []).length, 22);
+  assert.equal((homepage.match(/method-card__motion-parallax/g) ?? []).length, 0);
   assert.equal((homepage.match(/class="method-card__motion-ink/g) ?? []).length, 5);
+  assert.equal((homepage.match(/method-layers\/(?:observe|plan|produce|publish|review)\//g) ?? []).length, 27);
+  assert.match(homepage, /method-card__motion-fallback/);
   assert.match(baseLanding, /OpenDesignMethodMotion/);
   assert.match(methodMotion, /gsap\.matchMedia\(\)/);
-  assert.match(methodMotion, /IntersectionObserver/);
+  assert.match(methodMotion, /data-method-layer/);
+  assert.match(methodMotion, /layerChoreography/);
+  assert.match(methodMotion, /card\?\.addEventListener\("pointerenter", start\)/);
+  assert.match(methodMotion, /card\?\.addEventListener\("pointerleave", stop\)/);
+  assert.match(methodMotion, /timeline\.restart\(\)/);
+  assert.match(methodMotion, /timeline\.tweenTo\(0/);
+  assert.match(methodMotion, /returnTween\?\.kill\(\)/);
+  assert.match(methodMotion, /timeline\.time\(\) > 0/);
+  assert.doesNotMatch(methodMotion, /IntersectionObserver|visibleStages|timeScale|focusin|focusout|focusActive/);
+  assert.match(methodMotion, /"left-hand": \{ scale: 1\.18, duration: 0\.54/);
+  assert.match(methodMotion, /"right-hand": \{ scale: 1\.18, duration: 0\.54/);
+  assert.match(methodMotion, /signal: \{ x: 8, y: -12, rotation: 13, scale: 1\.18/);
+  assert.equal((homepage.match(/method-layers\/(?:plan\/(?:left|right)-hand|publish\/hand)\.png\?v=20260718-2/g) ?? []).length, 3);
+  assert.match(homepage, /method-layers\/review\/hand\.png\?v=20260718-3/);
+  assert.match(homepage, /data-method-layer="hand-token" src="\.\/assets\/method-layers\/publish\/hand-token\.png\?v=20260718-2"/);
+  assert.match(homepage, /data-method-layer="hand-token" src="\.\/assets\/method-layers\/review\/hand-token\.png\?v=20260718-3"/);
+  assert.equal((methodMotion.match(/\{ x: -5, y: 4, rotation: -3, scale: 1\.06, duration: 0\.68 \}/g) ?? []).length, 2);
+  assert.match(handRefinement, /connectedComponentsWithStats/);
+  assert.match(handRefinement, /MASK_ROOT \/ "vision" \/ config\["vision_mask"\]/);
+  assert.match(readFileSync("scripts/generate-co-creation-layers.py", "utf8"), /refined_path = MASK_OUTPUT \/ mode \/ f"\{name\}-alpha\.png"/);
   assert.match(methodMotion, /prefers-reduced-motion:\s*reduce/);
   assert.match(methodMotion, /visibilitychange/);
   assert.match(siteCss, /\.method-card__motion\s*{/);
   assert.match(siteCss, /\.method-card__motion-trace\s*{/);
-  assert.match(siteCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.method-card__motion-parallax/s);
+  assert.match(siteCss, /data-method-layer="left-hand"\]\s*\{\s*transform-origin:\s*0 52%/s);
+  assert.match(siteCss, /data-method-layer="right-hand"\]\s*\{\s*transform-origin:\s*100% 52%/s);
+  assert.match(siteCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.method-card__motion-scene/s);
+  assert.match(siteCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.method-card__motion-fallback/s);
 });

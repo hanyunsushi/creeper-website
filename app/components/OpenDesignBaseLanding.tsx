@@ -41,7 +41,7 @@ export default async function OpenDesignBaseLanding() {
       <OpenDesignSmoothScroll />
       <OpenDesignGlobeScrollBridge />
       <OpenDesignAuthRuntime page="index" initialUser={initialUser} />
-      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260717-1" />
+      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260718-2" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}
       {parsed.styles.map((style, index) => (
