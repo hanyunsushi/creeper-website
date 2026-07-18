@@ -150,8 +150,10 @@ def main():
 
         for name, mask in raw_masks.items():
             alpha = mask.filter(ImageFilter.GaussianBlur(1.2))
+            refined_rgba = MASK_OUTPUT / mode / f"{name}-rgba.png"
+            layer_source = Image.open(refined_rgba).convert("RGBA") if refined_rgba.exists() else source
             layer = Image.new("RGBA", source.size, (0, 0, 0, 0))
-            layer.paste(source, (0, 0), alpha)
+            layer.paste(layer_source, (0, 0), alpha)
             layer.save(mode_dir / f"{name}.png", optimize=True)
 
     for mode, shapes in CORRECTION_MASKS.items():

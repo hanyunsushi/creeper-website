@@ -28,6 +28,10 @@ CONFIGS = {
             [(0, 270), (135, 250), (188, 270), (130, 315), (55, 360), (0, 380)],
             [(205, 275), (330, 330), (310, 405), (285, 395), (295, 335), (220, 310)],
         ],
+        "tip_extension": {
+            "ellipse": (286, 336, 302, 372),
+            "mirror_x": 294,
+        },
     },
     ("plan", "right-hand"): {
         "source": "method-2.png",
@@ -43,13 +47,20 @@ CONFIGS = {
             [(660, 285), (816, 300), (816, 345), (735, 325), (685, 315)],
             [(555, 325), (610, 320), (585, 360), (570, 405), (555, 410)],
         ],
+        "tip_extension": {
+            "ellipse": (570, 354, 590, 397),
+            "mirror_x": 582,
+        },
     },
     ("publish", "hand"): {
         "source": "method-4.png",
         "crop": (470, 500, 816, 805),
         "vision_mask": "publish-hand.png",
         "remove_saturated_above": 90,
-        "hard_exclude": [[(470, 500), (575, 500), (575, 805), (470, 805)]],
+        "hard_exclude": [
+            [(470, 515), (562, 515), (562, 578), (540, 570), (510, 555), (470, 555)],
+            [(470, 515), (568, 515), (568, 580), (470, 580)],
+        ],
         "coarse": [(550, 570), (615, 545), (690, 535), (755, 555), (790, 610), (790, 710), (745, 765), (685, 775), (635, 720), (615, 655), (570, 635)],
         "foreground": [
             [(675, 575), (730, 560), (765, 585), (775, 675), (735, 720), (690, 700), (660, 640)],
@@ -87,6 +98,39 @@ CONFIGS = {
 
 def polygon(points):
     return np.array(points, dtype=np.int32)
+
+
+def extend_occluded_tip(source, alpha, extension):
+    extension_mask = np.zeros(alpha.shape, dtype=np.uint8)
+    x1, y1, x2, y2 = extension["ellipse"]
+    cv2.ellipse(
+        extension_mask,
+        ((x1 + x2) // 2, (y1 + y2) // 2),
+        ((x2 - x1) // 2, (y2 - y1) // 2),
+        0,
+        0,
+        360,
+        255,
+        -1,
+    )
+    mirror_x = extension["mirror_x"]
+
+    original_alpha = alpha.copy()
+    paint_mask = cv2.dilate(extension_mask, np.ones((7, 7), np.uint8))
+    paint_mask[original_alpha > 16] = 0
+    extended_source = source.copy()
+    for y in np.where(np.any(paint_mask > 0, axis=1))[0]:
+        known_x = np.where(original_alpha[y] > 16)[0]
+        if not len(known_x):
+            continue
+        for x in np.where(paint_mask[y] > 0)[0]:
+            reflected_x = int(round(2 * mirror_x - x))
+            if reflected_x < 0 or reflected_x >= alpha.shape[1] or original_alpha[y, reflected_x] <= 16:
+                reflected_x = int(known_x[np.argmin(np.abs(known_x - reflected_x))])
+            extended_source[y, x] = source[y, reflected_x]
+
+    alpha[extension_mask > 0] = 255
+    return extended_source, alpha
 
 
 def refine(mode, name, config):
@@ -134,13 +178,19 @@ def refine(mode, name, config):
     for shape in config.get("hard_exclude", []):
         cv2.fillPoly(alpha, [polygon(shape)], 0)
 
+    layer_source = source
+    if "tip_extension" in config:
+        layer_source, alpha = extend_occluded_tip(source, alpha, config["tip_extension"])
+
     mask_dir = MASK_ROOT / mode
     mask_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(alpha, mode="L").save(mask_dir / f"{name}-alpha.png", optimize=True)
 
-    rgba = cv2.cvtColor(source, cv2.COLOR_BGR2RGBA)
+    rgba = cv2.cvtColor(layer_source, cv2.COLOR_BGR2RGBA)
     rgba[:, :, 3] = alpha
     rgba[alpha == 0, :3] = 0
+    if "tip_extension" in config:
+        Image.fromarray(rgba, mode="RGBA").save(mask_dir / f"{name}-rgba.png", optimize=True)
     layer_dir = LAYER_ROOT / mode
     layer_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, mode="RGBA").save(layer_dir / f"{name}.png", optimize=True)
@@ -184,6 +234,10 @@ def main():
             vision_path = MASK_ROOT / "vision" / config["vision_mask"]
             if not vision_path.exists():
                 missing.append(str(vision_path))
+        for mode, name in (("plan", "left-hand"), ("plan", "right-hand")):
+            rgba_path = MASK_ROOT / mode / f"{name}-rgba.png"
+            if not rgba_path.exists():
+                missing.append(str(rgba_path))
         if missing:
             raise SystemExit("Missing refined hand masks:\n" + "\n".join(missing))
         return
