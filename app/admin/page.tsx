@@ -20,14 +20,14 @@ export default async function AdminPage() {
 
   return (
     <>
-      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260716-2" />
+      <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260717-1" />
       <div dangerouslySetInnerHTML={{ __html: topbar }} />
       <OpenDesignAuthRuntime page="admin" initialUser={initialUser} />
       <div className="admin-root">
         <AdminContentEditor />
       </div>
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
-      <Script src="/opendesign-landing/js/site.js?v=20260716-3" strategy="afterInteractive" />
+      <Script src="/opendesign-landing/js/site.js?v=20260718-1" strategy="afterInteractive" />
     </>
   );
 }

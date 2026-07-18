@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useHomepageContent } from "../lib/homepageContent";
-import { IntroVideoPreview } from "./IntroAnimation";
 
 const AUTO_ROTATE_MS = 10000;
 
@@ -36,6 +35,22 @@ const SHOWCASE_TABS = [
 const OpenDesignVideoShowcase = () => {
   const homepageContent = useHomepageContent();
   const [activeTab, setActiveTab] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const syncVideoPlayback = useCallback((video: HTMLVideoElement) => {
+    video.defaultMuted = true;
+    video.muted = true;
+    if (video.paused) {
+      void video.play().catch(() => undefined);
+    }
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    syncVideoPlayback(video);
+  }, [syncVideoPlayback]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -108,12 +123,18 @@ const OpenDesignVideoShowcase = () => {
             <span />
           </div>
           <div className="od-video-showcase__player">
-            <IntroVideoPreview
-              homepageContent={homepageContent}
+            <video
+              ref={videoRef}
+              src={homepageContent.video.src}
+              poster={homepageContent.video.poster || undefined}
+              aria-label={homepageContent.video.label}
               autoPlay
-              forceVisible
+              muted
               loop
-              playbackFps={24}
+              playsInline
+              preload="metadata"
+              onCanPlay={(event) => syncVideoPlayback(event.currentTarget)}
+              onVolumeChange={(event) => syncVideoPlayback(event.currentTarget)}
             />
           </div>
         </div>

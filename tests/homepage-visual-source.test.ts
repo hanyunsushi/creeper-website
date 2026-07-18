@@ -21,6 +21,8 @@ const baseLanding = readFileSync("app/components/OpenDesignBaseLanding.tsx", "ut
 const globeBridge = readFileSync("app/components/OpenDesignGlobeScrollBridge.tsx", "utf8");
 const smoothScroll = readFileSync("app/components/OpenDesignSmoothScroll.tsx", "utf8");
 const whoWeAre = readFileSync("app/components/WhoWeAre.tsx", "utf8");
+const videoShowcase = readFileSync("app/components/OpenDesignVideoShowcase.tsx", "utf8");
+const homepageContent = readFileSync("app/lib/homepageContent.ts", "utf8");
 const globeDocument = readFileSync("public/opendesign-landing/anthropic-globe/index.html", "utf8");
 const globeAssetMatch = globeDocument.match(/\.\/assets\/([^"']+\.js)/);
 const globeAsset = globeAssetMatch
@@ -36,6 +38,8 @@ const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
 const stanceImagePath = "public/opendesign-landing/assets/about.png";
 const threePillarsBoardPath = "public/opendesign-landing/assets/three-pillars-complete-board.png";
+const methodMotionPath = "app/components/OpenDesignMethodMotion.tsx";
+const methodMotion = existsSync(methodMotionPath) ? readFileSync(methodMotionPath, "utf8") : "";
 
 test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
   assert.match(
@@ -560,6 +564,32 @@ test("homepage spacing and video tab indicators stay aligned with the reference"
   assert.match(globals, /\.od-video-showcase__launch-shell-bar span:nth-child\(2\)[^{]*{[^}]*#febc2e/s);
 });
 
+test("homepage video showcase uses the local Kimi K3 1080P+ film", () => {
+  const videoPath = "public/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p.mp4";
+
+  assert.match(
+    homepageContent,
+    /src:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-1080p\.mp4"/,
+  );
+  assert.match(videoShowcase, /<video/);
+  assert.match(videoShowcase, /src={homepageContent\.video\.src}/);
+  assert.match(videoShowcase, /autoPlay/);
+  assert.match(videoShowcase, /muted/);
+  assert.match(videoShowcase, /loop/);
+  assert.match(videoShowcase, /playsInline/);
+  assert.match(videoShowcase, /video\.defaultMuted = true/);
+  assert.match(videoShowcase, /video\.muted = true/);
+  assert.match(videoShowcase, /video\.play\(\)/);
+  assert.match(videoShowcase, /onCanPlay=/);
+  assert.match(videoShowcase, /onVolumeChange=/);
+  assert.doesNotMatch(videoShowcase, /IntroVideoPreview/);
+  assert.equal(existsSync(videoPath), true);
+  assert.equal(
+    createHash("sha256").update(readFileSync(videoPath)).digest("hex"),
+    "a639bdc764713be5a1c4e514254a1e9af2f3362898d1766fa03e9b88aae9e741",
+  );
+});
+
 test("homepage globe forwards wheel input to the page while retaining its drag surface", () => {
   assert.match(homepage, /\.product-panel\s*{[^}]*padding:\s*0 20px 0/s);
   assert.match(homepage, /\.hero-visual\s*{[^}]*width:\s*calc\(100% \+ 40px\)/s);
@@ -635,4 +665,32 @@ test("homepage open-design refinements use unframed linked surfaces", () => {
   assert.match(globals, /\.od-base-page \.cta-band\s*{[^}]*gap:\s*0 !important;[^}]*overflow:\s*hidden !important;[^}]*border:\s*1px solid var\(--border-soft\) !important;[^}]*border-radius:\s*12px !important/s);
   assert.match(globals, /\.od-base-page \.cta-band__meta > div \+ div\s*{[^}]*border-top:/s);
   assert.match(globals, /@media \(max-width: 860px\) and \(orientation: portrait\)[\s\S]*\.lead-showcase__panels\s*{[^}]*min-height:\s*clamp\(13rem,\s*28svh,\s*17rem\)/s);
+});
+
+test("co-creation cards use layered editorial motion with viewport and reduced-motion controls", () => {
+  const assets = [
+    ["public/opendesign-landing/assets/method-1.png", "b00b875887ad896d6e6ad25a5f161250afa91ea6d0ca10a915e245915ec8d174"],
+    ["public/opendesign-landing/assets/method-2.png", "4d7b3b2d182bd2f2a98d12b66c4cbedf20e9906b465d5d056b794a49e2cf3f9a"],
+    ["public/opendesign-landing/assets/method-3.png", "6eed447a01b0b5f5dca142c7e8c196639befcfaaeb24460ea955f8f78ccc82ac"],
+    ["public/opendesign-landing/assets/method-4.png", "36ab049fb3bd638d5f41442cf43b0086ce318be63251565b80beefaec97dae98"],
+    ["public/opendesign-landing/assets/cta.png", "65e5395055f08c4610cd19b0baff4732e56e0d8c50f9c516a008d76f47f857c1"],
+  ] as const;
+
+  assets.forEach(([assetPath, expectedHash]) => {
+    assert.equal(existsSync(assetPath), true);
+    assert.equal(createHash("sha256").update(readFileSync(assetPath)).digest("hex"), expectedHash);
+  });
+  ["observe", "plan", "produce", "publish", "review"].forEach((motion) => {
+    assert.match(homepage, new RegExp(`data-method-motion="${motion}"`));
+  });
+  assert.equal((homepage.match(/class="method-card__motion-parallax/g) ?? []).length, 5);
+  assert.equal((homepage.match(/class="method-card__motion-ink/g) ?? []).length, 5);
+  assert.match(baseLanding, /OpenDesignMethodMotion/);
+  assert.match(methodMotion, /gsap\.matchMedia\(\)/);
+  assert.match(methodMotion, /IntersectionObserver/);
+  assert.match(methodMotion, /prefers-reduced-motion:\s*reduce/);
+  assert.match(methodMotion, /visibilitychange/);
+  assert.match(siteCss, /\.method-card__motion\s*{/);
+  assert.match(siteCss, /\.method-card__motion-trace\s*{/);
+  assert.match(siteCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.method-card__motion-parallax/s);
 });

@@ -136,7 +136,7 @@ const checks = [
       return (
         source.includes('parseOpenDesignPage("index", initialUser)') &&
         source.includes("getInitialTopbarUser") &&
-        source.includes('href="/opendesign-landing/css/site.css?v=20260716-2"') &&
+        source.includes('href="/opendesign-landing/css/site.css?v=20260717-1"') &&
         source.includes("dangerouslySetInnerHTML") &&
         source.includes("data-od-react-slot=\"video\"") &&
         source.includes("data-od-react-slot=\"whoweare\"") &&
@@ -325,12 +325,14 @@ const checks = [
     },
   },
   {
-    name: "preserved video showcase is the static autoplay IntroVideoPreview component",
+    name: "preserved video showcase uses the local autoplay Kimi K3 film",
     pass: () => {
       const showcase = read("app/components/OpenDesignVideoShowcase.tsx");
+      const homepageContent = read("app/lib/homepageContent.ts");
       return (
-        showcase.includes("IntroVideoPreview") &&
-        showcase.includes("forceVisible") &&
+        showcase.includes("<video") &&
+        showcase.includes("src={homepageContent.video.src}") &&
+        homepageContent.includes("/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p.mp4") &&
         showcase.includes('className="lead-showcase od-video-showcase"') &&
         !showcase.includes("服务") &&
         !showcase.includes("我的服务") &&
@@ -339,13 +341,21 @@ const checks = [
         showcase.includes("window.setInterval") &&
         showcase.includes("data-auto-rotate-ms={AUTO_ROTATE_MS}") &&
         showcase.includes("autoPlay") &&
+        showcase.includes("muted") &&
         showcase.includes("loop") &&
-        showcase.includes("playbackFps={24}") &&
+        showcase.includes("playsInline") &&
+        showcase.includes("video.defaultMuted = true") &&
+        showcase.includes("video.muted = true") &&
+        showcase.includes("video.play()") &&
+        showcase.includes("onCanPlay=") &&
+        showcase.includes("onVolumeChange=") &&
+        showcase.includes('preload="metadata"') &&
         showcase.includes("od-video-showcase__launch-stage") &&
         showcase.includes("od-video-showcase__launch-shell") &&
         showcase.includes("od-video-showcase__player") &&
         showcase.includes("lead-showcase__panels") &&
         showcase.includes("lead-showcase__tabs-nav") &&
+        !showcase.includes("IntroVideoPreview") &&
         !showcase.includes("frameOverride") &&
         !showcase.includes("MONTAGE_END_FRAME") &&
         !showcase.includes("requestAnimationFrame") &&
@@ -441,7 +451,7 @@ const checks = [
       const editor = read("app/admin/AdminContentEditor.tsx");
       const css = read("app/admin/admin.css");
       return (
-        page.includes('href="/opendesign-landing/css/site.css?v=20260716-2"') &&
+        page.includes('href="/opendesign-landing/css/site.css?v=20260717-1"') &&
         page.includes('import { addTopbarPageTitle, getCanonicalTopbar } from "../lib/openDesignPage"') &&
         page.includes("const initialUser = await getInitialTopbarUser()") &&
         page.includes('addTopbarPageTitle(await getCanonicalTopbar(initialUser), "后台", "admin-topbar-title")') &&
@@ -632,7 +642,7 @@ const checks = [
       return (
         base.includes('import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll"') &&
         base.includes("<OpenDesignSmoothScroll />") &&
-        base.indexOf("<OpenDesignSmoothScroll />") < base.indexOf('href="/opendesign-landing/css/site.css?v=20260716-2"')
+        base.indexOf("<OpenDesignSmoothScroll />") < base.indexOf('href="/opendesign-landing/css/site.css?v=20260717-1"')
       );
     },
   },

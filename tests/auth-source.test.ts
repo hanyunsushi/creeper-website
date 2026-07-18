@@ -126,9 +126,9 @@ test("the split collaboration arrow owns an accessible action menu with the team
   assert.match(siteCss, /\.split-menu-control\s*\{[^}]*position:\s*relative[^}]*width:\s*45px/s);
   assert.match(siteCss, /\.split-menu \.split-trigger\s*\{[^}]*width:\s*45px[^}]*border-radius:\s*0 8px 8px 0/s);
   assert.match(siteCss, /\.split-menu-panel\s*\{[^}]*top:\s*100%[^}]*padding-top:\s*12px/s);
-  assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*252px[^}]*padding:\s*24px[^}]*border-radius:\s*16px[^}]*box-shadow:\s*0 2px 2px rgba\(0,0,0,\.01\),\s*0 4px 4px rgba\(0,0,0,\.02\),\s*0 16px 24px rgba\(0,0,0,\.04\)/s);
-  assert.match(siteCss, /\.action-menu-label\s*\{[^}]*font-size:\s*14px[^}]*line-height:\s*18\.2px/s);
-  assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*16px[^}]*line-height:\s*22\.4px/s);
+  assert.match(siteCss, /\.split-menu-panel \.dropdown\s*\{[^}]*width:\s*176px[^}]*padding:\s*24px[^}]*border-radius:\s*16px[^}]*box-shadow:\s*0 2px 2px rgba\(0,0,0,\.01\),\s*0 4px 4px rgba\(0,0,0,\.02\),\s*0 16px 24px rgba\(0,0,0,\.04\)/s);
+  assert.match(siteCss, /\.action-menu-label\s*\{[^}]*font-size:\s*13px[^}]*font-weight:\s*500[^}]*line-height:\s*20px/s);
+  assert.match(siteCss, /\.split-menu-panel \.dropdown a\s*\{[^}]*width:\s*100%[^}]*justify-content:\s*flex-start[^}]*padding:\s*2px 0[^}]*font-size:\s*13px[^}]*font-weight:\s*500[^}]*line-height:\s*20px/s);
   assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.nav-actions \.split-cta\s*\{[^}]*display:\s*inline-flex/s);
   assert.match(siteCss, /@media \(max-width:\s*900px\)\s*\{[\s\S]*?\.split-menu-panel \.dropdown a,[\s\S]*?\.action-menu-label\s*\{[^}]*font-size:\s*13px;[^}]*line-height:\s*20px/s);
 });
@@ -142,17 +142,17 @@ test("every static start-collaboration action opens contact", () => {
 
 test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {
   for (const source of [baseLanding, staticPage, adminPage]) {
-    assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260716-2"/);
+    assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260717-1"/);
     assert.doesNotMatch(source, /href="\/opendesign-landing\/css\/site\.css"/);
   }
 });
 
 test("Open Design pages version the shared runtime so behavior releases bypass stale public caches", () => {
   for (const source of openDesignSiteScriptPages) {
-    assert.match(source, /src="\.\/js\/site\.js\?v=20260716-3"/);
+    assert.match(source, /src="\.\/js\/site\.js\?v=20260718-1"/);
     assert.doesNotMatch(source, /src="\.\/js\/site\.js"/);
   }
-  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260716-3"/);
+  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260718-1"/);
   assert.doesNotMatch(adminPage, /src="\/opendesign-landing\/js\/site\.js"/);
 });
 

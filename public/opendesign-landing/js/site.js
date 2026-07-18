@@ -579,6 +579,7 @@
     var article = root.getAttribute("data-docs-article-page") || "handbook";
     var articleLinks = Array.prototype.slice.call(root.querySelectorAll("[data-docs-article-route]"));
     var articleMain = root.querySelector(".docs-main");
+    var citationLinks = articleMain ? Array.prototype.slice.call(articleMain.querySelectorAll("a.ra-cite[href^='#']")) : [];
     var articleRail = root.querySelector(".docs-article-rail");
     var articleNavShell = root.querySelector(".docs-article-nav-shell");
     var articleRailToggle = root.querySelector("[data-docs-article-rail-toggle]");
@@ -701,12 +702,34 @@
       });
     }
 
+    function scrollWindowImmediately(top) {
+      var documentElement = document.documentElement;
+      var previousScrollBehavior = documentElement.style.scrollBehavior;
+      documentElement.style.scrollBehavior = "auto";
+      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+      if (previousScrollBehavior) documentElement.style.scrollBehavior = previousScrollBehavior;
+      else documentElement.style.removeProperty("scroll-behavior");
+    }
+
     function scrollArticleToTop() {
       if (!articleMain) return;
       var topbar = root.querySelector("[data-topbar]");
       var topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
       var top = articleMain.getBoundingClientRect().top + window.scrollY - topbarHeight - 16;
-      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+      scrollWindowImmediately(top);
+    }
+
+    function scrollReferenceIntoView(link) {
+      var href = link.getAttribute("href");
+      if (!href || href.charAt(0) !== "#") return false;
+      var target = document.getElementById(href.slice(1));
+      if (!target || !target.getClientRects().length) return false;
+      var topbar = root.querySelector("[data-topbar]");
+      var topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
+      var top = target.getBoundingClientRect().top + window.scrollY - topbarHeight - 16;
+      scrollWindowImmediately(top);
+      if (window.location.hash !== href) window.history.pushState(null, "", href);
+      return true;
     }
 
     function scrollSectionHeadingIntoView(link) {
@@ -720,7 +743,7 @@
       var topbar = root.querySelector("[data-topbar]");
       var topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
       var top = heading.getBoundingClientRect().top + window.scrollY - topbarHeight - 16;
-      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+      scrollWindowImmediately(top);
       var nav = link.closest("[data-docs-section-rail]");
       if (nav) setActiveSection(Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']")), target.id);
       if (window.location.hash !== "#" + target.id) window.history.pushState(null, "", "#" + target.id);
@@ -742,12 +765,12 @@
       setArticleLinkState(nextArticle);
       setupSectionRail(nextArticle);
       revealCurrentArticle(nextArticle);
+      if (!options || options.scroll !== false) scrollArticleToTop();
 
       if (options && options.updateHistory) {
         window.history.pushState({ docsArticle: nextArticle }, "", nextPath);
       }
       window.requestAnimationFrame(function () {
-        if (!options || options.scroll !== false) scrollArticleToTop();
         articleMain.removeAttribute("aria-busy");
         window.dispatchEvent(new CustomEvent("docs-article-change", { detail: { article: nextArticle } }));
       });
@@ -836,12 +859,19 @@
       });
     });
 
+    citationLinks.forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (scrollReferenceIntoView(link)) event.preventDefault();
+      });
+    });
+
     if (sectionRailTop) {
       sectionRailTop.addEventListener("click", function (event) {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         window.history.pushState(null, "", sectionRailTop.getAttribute("href") || "#docs-article-top");
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        scrollWindowImmediately(0);
       });
     }
 

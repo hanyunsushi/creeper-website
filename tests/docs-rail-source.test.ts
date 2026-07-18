@@ -131,6 +131,7 @@ test("docs keeps article routing on the left and in-page routing on the right", 
     "/docs/personal-ip",
     "/docs/medical-content",
     "/docs/silver-economy",
+    "/docs/xiaohongshu-micro-creators",
   ]);
   assert.ok(sectionHrefs.length > 4);
   assert.ok(sectionHrefs.every((href) => href.startsWith("#")));
@@ -138,6 +139,10 @@ test("docs keeps article routing on the left and in-page routing on the right", 
 });
 
 test("docs switches only the article region while preserving the topbar and left rail", () => {
+  const setDocsArticleRuntime = initDocsRuntime.slice(
+    initDocsRuntime.indexOf("function setDocsArticle(nextArticle, options)"),
+    initDocsRuntime.indexOf("function normalizeSearchValue(value)"),
+  );
   assert.match(initDocsRuntime, /function setDocsArticle\(nextArticle, options\)/);
   assert.match(initDocsRuntime, /root\.setAttribute\("data-docs-article-page", nextArticle\)/);
   assert.match(initDocsRuntime, /window\.history\.pushState\(\{ docsArticle: nextArticle \}, "", nextPath\)/);
@@ -146,7 +151,17 @@ test("docs switches only the article region while preserving the topbar and left
   assert.match(initDocsRuntime, /window\.addEventListener\("popstate"/);
   assert.match(initDocsRuntime, /getDocsArticleFromPath\(window\.location\.pathname\)/);
   assert.match(initDocsRuntime, /articleMain\.setAttribute\("aria-busy", "true"\)/);
+  assert.ok(setDocsArticleRuntime.indexOf("scrollArticleToTop();") < setDocsArticleRuntime.indexOf("window.requestAnimationFrame"));
   assert.doesNotMatch(initDocsRuntime, /window\.location\.href\s*=|window\.location\.(?:assign|replace)\s*\(/);
+});
+
+test("docs citation links jump to their reference without inheriting smooth page scrolling", () => {
+  assert.match(initDocsRuntime, /var citationLinks = articleMain \? Array\.prototype\.slice\.call\(articleMain\.querySelectorAll\("a\.ra-cite\[href\^='#'\]"\)\) : \[\]/);
+  assert.match(initDocsRuntime, /function scrollWindowImmediately\(top\)/);
+  assert.match(initDocsRuntime, /documentElement\.style\.scrollBehavior = "auto"/);
+  assert.match(initDocsRuntime, /function scrollReferenceIntoView\(link\)/);
+  assert.match(initDocsRuntime, /citationLinks\.forEach\(function \(link\)/);
+  assert.match(initDocsRuntime, /if \(scrollReferenceIntoView\(link\)\) event\.preventDefault\(\)/);
 });
 
 test("docs article search filters route links and opens the first match", () => {
@@ -188,7 +203,7 @@ test("docs right rail routes section links to headings and reserves the top cont
   assert.match(initDocsRuntime, /sectionLinks\.forEach\(function \(link\)/);
   assert.match(initDocsRuntime, /window\.history\.pushState\(null, "", "#" \+ target\.id\)/);
   assert.match(initDocsRuntime, /sectionRailTop\.addEventListener\("click"/);
-  assert.match(initDocsRuntime, /window\.scrollTo\(\{ top: 0, left: 0, behavior: "auto" \}\)/);
+  assert.match(initDocsRuntime, /scrollWindowImmediately\(0\)/);
 });
 
 test("legacy React header system is physically absent while the canonical Open Design topbar remains", () => {
