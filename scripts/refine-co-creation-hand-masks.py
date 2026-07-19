@@ -28,6 +28,10 @@ CONFIGS = {
             [(0, 270), (135, 250), (188, 270), (130, 315), (55, 360), (0, 380)],
             [(205, 275), (330, 330), (310, 405), (285, 395), (295, 335), (220, 310)],
         ],
+        "index_extension": {
+            "ellipse": (282, 326, 312, 354),
+            "mirror_x": 294,
+        },
     },
     ("plan", "right-hand"): {
         "source": "method-2.png",
@@ -43,6 +47,10 @@ CONFIGS = {
             [(660, 285), (816, 300), (816, 345), (735, 325), (685, 315)],
             [(555, 325), (610, 320), (585, 360), (570, 405), (555, 410)],
         ],
+        "index_extension": {
+            "ellipse": (566, 353, 598, 399),
+            "mirror_x": 583,
+        },
     },
     ("publish", "hand"): {
         "source": "method-4.png",
@@ -92,6 +100,38 @@ def polygon(points):
     return np.array(points, dtype=np.int32)
 
 
+def extend_index_finger(source, alpha, extension):
+    extension_mask = np.zeros(alpha.shape, dtype=np.uint8)
+    x1, y1, x2, y2 = extension["ellipse"]
+    cv2.ellipse(
+        extension_mask,
+        ((x1 + x2) // 2, (y1 + y2) // 2),
+        ((x2 - x1) // 2, (y2 - y1) // 2),
+        0,
+        0,
+        360,
+        255,
+        -1,
+    )
+    extension_mask = cv2.GaussianBlur(extension_mask, (0, 0), 0.65)
+    original_alpha = alpha.copy()
+    extended_source = source.copy()
+    mirror_x = extension["mirror_x"]
+
+    ys, xs = np.where((extension_mask > 0) & (original_alpha < 250))
+    for y, x in zip(ys, xs):
+        known_x = np.where(original_alpha[y] > 128)[0]
+        if not len(known_x):
+            continue
+        reflected_x = int(round(2 * mirror_x - x))
+        if reflected_x < 0 or reflected_x >= alpha.shape[1] or original_alpha[y, reflected_x] <= 128:
+            reflected_x = int(known_x[np.argmin(np.abs(known_x - reflected_x))])
+        extended_source[y, x] = source[y, reflected_x]
+
+    alpha = np.maximum(alpha, extension_mask)
+    return extended_source, alpha
+
+
 def refine(mode, name, config):
     source_path = ASSETS / config["source"]
     source = cv2.imread(str(source_path), cv2.IMREAD_COLOR)
@@ -137,13 +177,19 @@ def refine(mode, name, config):
     for shape in config.get("hard_exclude", []):
         cv2.fillPoly(alpha, [polygon(shape)], 0)
 
+    layer_source = source
+    if "index_extension" in config:
+        layer_source, alpha = extend_index_finger(source, alpha, config["index_extension"])
+
     mask_dir = MASK_ROOT / mode
     mask_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(alpha, mode="L").save(mask_dir / f"{name}-alpha.png", optimize=True)
 
-    rgba = cv2.cvtColor(source, cv2.COLOR_BGR2RGBA)
+    rgba = cv2.cvtColor(layer_source, cv2.COLOR_BGR2RGBA)
     rgba[:, :, 3] = alpha
     rgba[alpha == 0, :3] = 0
+    if "index_extension" in config:
+        Image.fromarray(rgba, mode="RGBA").save(mask_dir / f"{name}-rgba.png", optimize=True)
     layer_dir = LAYER_ROOT / mode
     layer_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, mode="RGBA").save(layer_dir / f"{name}.png", optimize=True)
@@ -187,6 +233,10 @@ def main():
             vision_path = MASK_ROOT / "vision" / config["vision_mask"]
             if not vision_path.exists():
                 missing.append(str(vision_path))
+        for mode, name in (("plan", "left-hand"), ("plan", "right-hand")):
+            rgba_path = MASK_ROOT / mode / f"{name}-rgba.png"
+            if not rgba_path.exists():
+                missing.append(str(rgba_path))
         if missing:
             raise SystemExit("Missing refined hand masks:\n" + "\n".join(missing))
         return

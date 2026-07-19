@@ -894,8 +894,8 @@ body.od-static-scroll-route #main-content-wrapper > main {
 .method-card__motion-layer[data-method-layer="branch"],
 .method-card__motion-layer[data-method-layer="growth"] { transform-origin: 50% 82%; }
 .method-card__motion-layer[data-method-layer="wheel"] { transform-origin: 49% 49%; }
-.method-card__motion-layer[data-method-layer="left-hand"] { transform-origin: 37% 43%; }
-.method-card__motion-layer[data-method-layer="right-hand"] { transform-origin: 71% 48%; }
+.method-card__motion-layer[data-method-layer="left-hand"] { transform-origin: 0 52%; }
+.method-card__motion-layer[data-method-layer="right-hand"] { transform-origin: 100% 52%; }
 .method-card__motion-ink {
   position: absolute;
   inset: 0;
