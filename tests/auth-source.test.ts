@@ -149,10 +149,10 @@ test("Open Design pages version the shared stylesheet so releases bypass stale p
 
 test("Open Design pages version the shared runtime so behavior releases bypass stale public caches", () => {
   for (const source of openDesignSiteScriptPages) {
-    assert.match(source, /src="\.\/js\/site\.js\?v=20260718-1"/);
+    assert.match(source, /src="\.\/js\/site\.js\?v=20260720-1"/);
     assert.doesNotMatch(source, /src="\.\/js\/site\.js"/);
   }
-  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260718-1"/);
+  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260720-1"/);
   assert.doesNotMatch(adminPage, /src="\/opendesign-landing\/js\/site\.js"/);
 });
 
