@@ -78,5 +78,5 @@ test("admin workbench follows the existing Open Design surface and action contra
 test("admin loads the same local Lottie player before the shared topbar runtime", () => {
   const adminPage = readFileSync("app/admin/page.tsx", "utf8");
   assert.match(adminPage, /<Script src="\/opendesign-landing\/js\/lottie\.min\.js" strategy="beforeInteractive" \/>/);
-  assert.match(adminPage, /<Script src="\/opendesign-landing\/js\/site\.js\?v=20260718-1" strategy="afterInteractive" \/>/);
+  assert.match(adminPage, /<Script src="\/opendesign-landing\/js\/site\.js\?v=20260720-1" strategy="afterInteractive" \/>/);
 });
