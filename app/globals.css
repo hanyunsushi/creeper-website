@@ -13879,20 +13879,10 @@ body:has(.admin-root) .admin-root {
 
 .od-video-showcase__player video {
   display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   background: #050505 !important;
-  opacity: 0 !important;
-  transition: opacity 650ms linear !important;
-  will-change: opacity !important;
-}
-
-.od-video-showcase__player .od-video-showcase__film--active {
-  z-index: 1 !important;
-  opacity: 1 !important;
 }
 
 .od-video-showcase .lead-showcase__panels {

@@ -325,7 +325,7 @@ const checks = [
     },
   },
   {
-    name: "preserved video showcase uses the local silent crossfaded Kimi K3 film",
+    name: "preserved video showcase uses one local silent looping Kimi K3 film",
     pass: () => {
       const showcase = read("app/components/OpenDesignVideoShowcase.tsx");
       const homepageContent = read("app/lib/homepageContent.ts");
@@ -342,15 +342,18 @@ const checks = [
         showcase.includes("data-auto-rotate-ms={AUTO_ROTATE_MS}") &&
         showcase.includes("autoPlay") &&
         showcase.includes("muted") &&
-        !showcase.includes("\n              loop") &&
+        showcase.includes("\n              loop") &&
         showcase.includes("playsInline") &&
-        showcase.includes("LOOP_CROSSFADE_SECONDS") &&
-        showcase.includes("od-video-showcase__film--active") &&
+        (showcase.match(/<video/g) || []).length === 1 &&
+        !showcase.includes("LOOP_CROSSFADE") &&
+        !showcase.includes("od-video-showcase__film--active") &&
         showcase.includes("video.defaultMuted = true") &&
         showcase.includes("video.muted = true") &&
+        showcase.includes("video.volume = 0") &&
         showcase.includes("video.play()") &&
         showcase.includes("onCanPlay=") &&
-        showcase.includes("onTimeUpdate=") &&
+        !showcase.includes("onTimeUpdate=") &&
+        !showcase.includes("onEnded=") &&
         showcase.includes("onVolumeChange=") &&
         showcase.includes('preload="auto"') &&
         showcase.includes("od-video-showcase__launch-stage") &&

@@ -571,24 +571,24 @@ test("homepage spacing and video tab indicators stay aligned with the reference"
   assert.match(globals, /\.od-video-showcase__launch-shell-bar span:nth-child\(2\)[^{]*{[^}]*#febc2e/s);
 });
 
-test("homepage video showcase uses a physically silent crossfaded Kimi K3 film", () => {
+test("homepage video showcase uses one physically silent looping Kimi K3 film", () => {
   assert.match(
     homepageContent,
     /src:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-1080p-silent\.mp4"/,
   );
-  assert.equal((videoShowcase.match(/<video/g) || []).length, 2);
+  assert.equal((videoShowcase.match(/<video/g) || []).length, 1);
   assert.match(videoShowcase, /src={homepageContent\.video\.src}/);
   assert.match(videoShowcase, /autoPlay/);
   assert.match(videoShowcase, /muted/);
   assert.match(videoShowcase, /playsInline/);
   assert.match(videoShowcase, /video\.defaultMuted = true/);
   assert.match(videoShowcase, /video\.muted = true/);
+  assert.match(videoShowcase, /video\.volume = 0/);
   assert.match(videoShowcase, /video\.play\(\)/);
-  assert.match(videoShowcase, /LOOP_CROSSFADE_SECONDS/);
-  assert.match(videoShowcase, /od-video-showcase__film--active/);
-  assert.match(videoShowcase, /onTimeUpdate=/);
+  assert.match(videoShowcase, /\bloop\b/);
+  assert.match(videoShowcase, /preload="auto"/);
   assert.match(videoShowcase, /onVolumeChange=/);
-  assert.doesNotMatch(videoShowcase, /\bloop\b/);
+  assert.doesNotMatch(videoShowcase, /LOOP_CROSSFADE|od-video-showcase__film--active|onTimeUpdate=|onEnded=/);
   assert.doesNotMatch(videoShowcase, /IntroVideoPreview/);
   assert.equal(existsSync(silentVideoPath), true);
   const silentVideo = readFileSync(silentVideoPath);
