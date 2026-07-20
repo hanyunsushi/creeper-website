@@ -706,7 +706,7 @@ test("co-creation cards animate extracted layers only while pointer-hovered", ()
   assert.match(methodMotion, /"right-hand": \{ scale: 1\.18, duration: 0\.54/);
   assert.match(methodMotion, /workspace: \{ y: -3, rotation: 0\.8, scale: 1\.04 \}/);
   assert.match(methodMotion, /signal: \{ x: 8, y: -12, rotation: 13, scale: 1\.18/);
-  assert.equal((homepage.match(/method-layers\/plan\/(?:left|right)-hand\.png\?v=20260719-2/g) ?? []).length, 2);
+  assert.equal((homepage.match(/method-layers\/plan\/(?:left|right)-hand\.png\?v=20260720-1/g) ?? []).length, 2);
   assert.match(homepage, /method-layers\/publish\/hand\.png\?v=20260718-4/);
   assert.match(homepage, /method-layers\/review\/hand\.png\?v=20260718-3/);
   assert.match(homepage, /data-method-layer="hand-token" src="\.\/assets\/method-layers\/publish\/hand-token\.png\?v=20260718-4"/);
@@ -714,10 +714,12 @@ test("co-creation cards animate extracted layers only while pointer-hovered", ()
   assert.equal((methodMotion.match(/\{ x: -5, y: 4, rotation: -3, scale: 1\.06, duration: 0\.68 \}/g) ?? []).length, 2);
   assert.match(handRefinement, /connectedComponentsWithStats/);
   assert.match(handRefinement, /MASK_ROOT \/ "vision" \/ config\["vision_mask"\]/);
-  assert.match(handRefinement, /def extend_index_finger/);
-  assert.equal((handRefinement.match(/"index_extension":/g) ?? []).length, 2);
-  assert.match(handRefinement, /"ellipse": \(282, 326, 312, 354\)/);
-  assert.match(handRefinement, /"ellipse": \(566, 353, 598, 399\)/);
+  assert.doesNotMatch(handRefinement, /extend_index_finger|index_extension/);
+  assert.match(handRefinement, /\(120, 285\), \(170, 285\), \(220, 305\)/);
+  assert.match(handRefinement, /\(566, 377\), \(575, 365\), \(595, 352\)/);
+  assert.match(handRefinement, /"center": \(575, 379\)/);
+  assert.doesNotMatch(handRefinement, /cv2\.inpaint|refine_plan_workspace/);
+  assert.doesNotMatch(readFileSync("scripts/generate-co-creation-layers.py", "utf8"), /"workspace": \["left-hand", "right-hand"\]/);
   assert.match(readFileSync("scripts/generate-co-creation-layers.py", "utf8"), /refined_path = MASK_OUTPUT \/ mode \/ f"\{name\}-alpha\.png"/);
   assert.match(readFileSync("scripts/generate-co-creation-layers.py", "utf8"), /refined_rgba = MASK_OUTPUT \/ mode \/ f"\{name\}-rgba\.png"/);
   assert.match(methodMotion, /prefers-reduced-motion:\s*reduce/);
