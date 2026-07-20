@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useHomepageContent } from "../lib/homepageContent";
 
 const AUTO_ROTATE_MS = 10000;
+const LOOP_CROSSFADE_SECONDS = 0.65;
+const LOOP_CROSSFADE_MS = LOOP_CROSSFADE_SECONDS * 1000;
 
 const SHOWCASE_TABS = [
   {
@@ -35,22 +37,80 @@ const SHOWCASE_TABS = [
 const OpenDesignVideoShowcase = () => {
   const homepageContent = useHomepageContent();
   const [activeTab, setActiveTab] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
+  const firstVideoRef = useRef<HTMLVideoElement>(null);
+  const secondVideoRef = useRef<HTMLVideoElement>(null);
+  const activeVideoIndexRef = useRef(0);
+  const crossfadeTimerRef = useRef<number | null>(null);
+  const isCrossfadingRef = useRef(false);
 
-  const syncVideoPlayback = useCallback((video: HTMLVideoElement) => {
+  const enforceSilent = useCallback((video: HTMLVideoElement) => {
     video.defaultMuted = true;
     video.muted = true;
+    video.volume = 0;
+  }, []);
+
+  const syncVideoPlayback = useCallback((video: HTMLVideoElement) => {
+    enforceSilent(video);
     if (video.paused) {
       void video.play().catch(() => undefined);
     }
-  }, []);
+  }, [enforceSilent]);
+
+  const beginCrossfade = useCallback((video: HTMLVideoElement) => {
+    const videos = [firstVideoRef.current, secondVideoRef.current];
+    const currentIndex = videos.indexOf(video);
+    if (
+      currentIndex < 0 ||
+      currentIndex !== activeVideoIndexRef.current ||
+      isCrossfadingRef.current
+    ) {
+      return;
+    }
+
+    const nextIndex = currentIndex === 0 ? 1 : 0;
+    const nextVideo = videos[nextIndex];
+    if (!nextVideo) return;
+
+    isCrossfadingRef.current = true;
+    nextVideo.currentTime = 0;
+    syncVideoPlayback(nextVideo);
+    activeVideoIndexRef.current = nextIndex;
+    setActiveVideoIndex(nextIndex);
+
+    crossfadeTimerRef.current = window.setTimeout(() => {
+      video.pause();
+      video.currentTime = 0;
+      isCrossfadingRef.current = false;
+      crossfadeTimerRef.current = null;
+    }, LOOP_CROSSFADE_MS);
+  }, [syncVideoPlayback]);
+
+  const handleTimeUpdate = useCallback((video: HTMLVideoElement) => {
+    if (
+      Number.isFinite(video.duration) &&
+      video.duration > LOOP_CROSSFADE_SECONDS &&
+      video.currentTime >= video.duration - LOOP_CROSSFADE_SECONDS
+    ) {
+      beginCrossfade(video);
+    }
+  }, [beginCrossfade]);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const firstVideo = firstVideoRef.current;
+    const secondVideo = secondVideoRef.current;
+    if (!firstVideo || !secondVideo) return;
 
-    syncVideoPlayback(video);
-  }, [syncVideoPlayback]);
+    enforceSilent(firstVideo);
+    enforceSilent(secondVideo);
+    syncVideoPlayback(firstVideo);
+
+    return () => {
+      if (crossfadeTimerRef.current !== null) {
+        window.clearTimeout(crossfadeTimerRef.current);
+      }
+    };
+  }, [enforceSilent, syncVideoPlayback]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -124,17 +184,35 @@ const OpenDesignVideoShowcase = () => {
           </div>
           <div className="od-video-showcase__player">
             <video
-              ref={videoRef}
+              ref={firstVideoRef}
+              className={`od-video-showcase__film${activeVideoIndex === 0 ? " od-video-showcase__film--active" : ""}`}
               src={homepageContent.video.src}
               poster={homepageContent.video.poster || undefined}
               aria-label={homepageContent.video.label}
               autoPlay
               muted
-              loop
               playsInline
-              preload="metadata"
-              onCanPlay={(event) => syncVideoPlayback(event.currentTarget)}
-              onVolumeChange={(event) => syncVideoPlayback(event.currentTarget)}
+              preload="auto"
+              onCanPlay={(event) => {
+                enforceSilent(event.currentTarget);
+                if (activeVideoIndexRef.current === 0) syncVideoPlayback(event.currentTarget);
+              }}
+              onTimeUpdate={(event) => handleTimeUpdate(event.currentTarget)}
+              onEnded={(event) => beginCrossfade(event.currentTarget)}
+              onVolumeChange={(event) => enforceSilent(event.currentTarget)}
+            />
+            <video
+              ref={secondVideoRef}
+              className={`od-video-showcase__film${activeVideoIndex === 1 ? " od-video-showcase__film--active" : ""}`}
+              src={homepageContent.video.src}
+              aria-hidden="true"
+              muted
+              playsInline
+              preload="auto"
+              onCanPlay={(event) => enforceSilent(event.currentTarget)}
+              onTimeUpdate={(event) => handleTimeUpdate(event.currentTarget)}
+              onEnded={(event) => beginCrossfade(event.currentTarget)}
+              onVolumeChange={(event) => enforceSilent(event.currentTarget)}
             />
           </div>
         </div>

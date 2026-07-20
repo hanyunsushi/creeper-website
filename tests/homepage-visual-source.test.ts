@@ -38,12 +38,14 @@ const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
 const stanceImagePath = "public/opendesign-landing/assets/about.png";
 const threePillarsBoardPath = "public/opendesign-landing/assets/three-pillars-complete-board.png";
+const whoWeArePanoramaPath = "public/images/generated/whoweare-aerial-mountain-panorama.jpg";
+const silentVideoPath = "public/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4";
 const methodMotionPath = "app/components/OpenDesignMethodMotion.tsx";
 const methodMotion = existsSync(methodMotionPath) ? readFileSync(methodMotionPath, "utf8") : "";
 const handRefinementPath = "scripts/refine-co-creation-hand-masks.py";
 const handRefinement = existsSync(handRefinementPath) ? readFileSync(handRefinementPath, "utf8") : "";
 
-test("homepage hero rotates the approved two-line titles with a stable ink cycle", () => {
+test("homepage hero types the approved bilingual titles character by character", () => {
   assert.match(
     homepage,
     /<h1 class="hero-ink-title"[^>]*data-hero-ink-title[^>]*aria-labelledby="hero-title-en hero-title-zh"[^>]*>[\s\S]*?<span id="hero-title-en"[^>]*data-od-id="hero-title-en"[^>]*>WILL Makes\nIt Happen\.<\/span>[\s\S]*?<span id="hero-title-zh"[^>]*data-od-id="hero-title-zh"[^>]*>志所在，\n事竟成。<\/span>[\s\S]*?<\/h1>/,
@@ -52,18 +54,21 @@ test("homepage hero rotates the approved two-line titles with a stable ink cycle
   assert.match(homepage, /\.hero-ink-title\s*\{[^}]*display:\s*grid;[^}]*min-height:\s*1\.96em/s);
   assert.match(homepage, /\.hero-ink-title__phrase\s*\{[^}]*grid-area:\s*1 \/ 1;[^}]*white-space:\s*pre;/s);
   assert.match(homepage, /\.hero-ink-title__phrase--en\s*\{[^}]*font-size:\s*\.82em;[^}]*line-height:\s*1\.08/s);
-  assert.match(homepage, /\.hero-ink-title__line--one\s*\{[^}]*animation:\s*hero-ink-line-one 24s linear infinite/s);
-  assert.match(homepage, /\.hero-ink-title__line--two\s*\{[^}]*animation:\s*hero-ink-line-two 24s linear infinite/s);
-  assert.match(homepage, /\.hero-ink-title__phrase--zh \.hero-ink-title__line\s*\{[^}]*animation-delay:\s*12s/s);
-  assert.match(homepage, /@keyframes hero-ink-line-one\s*\{[\s\S]*?clip-path:\s*polygon/s);
-  assert.match(homepage, /@keyframes hero-ink-line-two\s*\{[\s\S]*?clip-path:\s*polygon/s);
+  assert.match(homepage, /\.hero-ink-title__char\s*\{[^}]*animation:\s*hero-typewriter-char 24s/s);
+  assert.match(homepage, /animation-delay:\s*calc\(var\(--phrase-delay\) \+ var\(--char-index\) \* 85ms\)/s);
+  assert.match(homepage, /\.hero-ink-title__phrase--zh\s*\{[^}]*--phrase-delay:\s*12s/s);
+  assert.match(homepage, /@keyframes hero-typewriter-char\s*\{[\s\S]*?opacity:\s*1/s);
+  assert.doesNotMatch(homepage, /hero-ink-line-(?:one|two)|clip-path:\s*polygon/);
   assert.match(
     homepage,
-    /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.hero-ink-title__line\s*\{[^}]*animation:\s*none[^}]*\}[\s\S]*?\.hero-ink-title__phrase--en \.hero-ink-title__line\s*\{[^}]*opacity:\s*1[^}]*clip-path:\s*none/s,
+    /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.hero-ink-title__char\s*\{[^}]*animation:\s*none[^}]*\}[\s\S]*?\.hero-ink-title__phrase--en \.hero-ink-title__char\s*\{[^}]*opacity:\s*1/s,
   );
   assert.match(heroInkRuntime, /var title = document\.querySelector\("\[data-hero-ink-title\]"\)/);
   assert.match(heroInkRuntime, /phrase\.textContent\.replace\(\/\\r\\n\?\/g, "\\n"\)\.split\("\\n"\)/);
   assert.match(heroInkRuntime, /line\.className = "hero-ink-title__line hero-ink-title__line--" \+ \(index === 0 \? "one" : "two"\)/);
+  assert.match(heroInkRuntime, /Array\.from\(lineText\)\.forEach\(function \(character\)/);
+  assert.match(heroInkRuntime, /characterSpan\.className = "hero-ink-title__char"/);
+  assert.match(heroInkRuntime, /characterSpan\.style\.setProperty\("--char-index", String\(characterIndex\)\)/);
   assert.match(heroInkRuntime, /document\.addEventListener\("visibilitychange", syncPlayback\)/);
   assert.match(heroInkRuntime, /reducedMotion\.addEventListener\("change", syncPlayback\)/);
   assert.match(heroInkRuntime, /document\.removeEventListener\("visibilitychange", syncPlayback\)/);
@@ -566,30 +571,38 @@ test("homepage spacing and video tab indicators stay aligned with the reference"
   assert.match(globals, /\.od-video-showcase__launch-shell-bar span:nth-child\(2\)[^{]*{[^}]*#febc2e/s);
 });
 
-test("homepage video showcase uses the local Kimi K3 1080P+ film", () => {
-  const videoPath = "public/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p.mp4";
-
+test("homepage video showcase uses a physically silent crossfaded Kimi K3 film", () => {
   assert.match(
     homepageContent,
-    /src:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-1080p\.mp4"/,
+    /src:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-1080p-silent\.mp4"/,
   );
-  assert.match(videoShowcase, /<video/);
+  assert.equal((videoShowcase.match(/<video/g) || []).length, 2);
   assert.match(videoShowcase, /src={homepageContent\.video\.src}/);
   assert.match(videoShowcase, /autoPlay/);
   assert.match(videoShowcase, /muted/);
-  assert.match(videoShowcase, /loop/);
   assert.match(videoShowcase, /playsInline/);
   assert.match(videoShowcase, /video\.defaultMuted = true/);
   assert.match(videoShowcase, /video\.muted = true/);
   assert.match(videoShowcase, /video\.play\(\)/);
-  assert.match(videoShowcase, /onCanPlay=/);
+  assert.match(videoShowcase, /LOOP_CROSSFADE_SECONDS/);
+  assert.match(videoShowcase, /od-video-showcase__film--active/);
+  assert.match(videoShowcase, /onTimeUpdate=/);
   assert.match(videoShowcase, /onVolumeChange=/);
+  assert.doesNotMatch(videoShowcase, /\bloop\b/);
   assert.doesNotMatch(videoShowcase, /IntroVideoPreview/);
-  assert.equal(existsSync(videoPath), true);
-  assert.equal(
-    createHash("sha256").update(readFileSync(videoPath)).digest("hex"),
-    "a639bdc764713be5a1c4e514254a1e9af2f3362898d1766fa03e9b88aae9e741",
-  );
+  assert.equal(existsSync(silentVideoPath), true);
+  const silentVideo = readFileSync(silentVideoPath);
+  assert.equal(silentVideo.includes(Buffer.from("soun")), false);
+  assert.equal(silentVideo.includes(Buffer.from("mp4a")), false);
+});
+
+test("WhoWeAre moves over a generated ultra-wide aerial mountain panorama", () => {
+  assert.equal(existsSync(whoWeArePanoramaPath), true);
+  assert.match(whoWeAre, /className="whoweare-panorama"/);
+  assert.match(whoWeAre, /src="\/images\/generated\/whoweare-aerial-mountain-panorama\.jpg"/);
+  assert.match(globals, /\.whoweare-panorama\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*z-index:\s*0/s);
+  assert.match(globals, /\.whoweare-panorama\s+img\s*\{[^}]*object-fit:\s*cover/s);
+  assert.match(globals, /\.whoweare-scroll\s*\{[^}]*width:\s*320vw/s);
 });
 
 test("homepage globe forwards wheel input to the page while retaining its drag surface", () => {

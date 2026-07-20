@@ -136,11 +136,21 @@
     Array.prototype.forEach.call(phrases, function (phrase) {
       var lines = phrase.textContent.replace(/\r\n?/g, "\n").split("\n");
       if (lines.length !== 2 || lines.some(function (lineText) { return !lineText.trim(); })) return;
+      phrase.setAttribute("aria-label", lines.join(" "));
       phrase.textContent = "";
+      var characterIndex = 0;
       lines.forEach(function (lineText, index) {
         var line = document.createElement("span");
         line.className = "hero-ink-title__line hero-ink-title__line--" + (index === 0 ? "one" : "two");
-        line.textContent = lineText;
+        line.setAttribute("aria-hidden", "true");
+        Array.from(lineText).forEach(function (character) {
+          var characterSpan = document.createElement("span");
+          characterSpan.className = "hero-ink-title__char";
+          characterSpan.style.setProperty("--char-index", String(characterIndex));
+          characterSpan.textContent = character === " " ? "\u00a0" : character;
+          line.appendChild(characterSpan);
+          characterIndex += 1;
+        });
         phrase.appendChild(line);
       });
     });

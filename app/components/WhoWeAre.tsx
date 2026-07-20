@@ -119,6 +119,13 @@ const WhoWeAre = () => {
         </aside>
         <div className="whoweare-container dify-layout-cell">
           <div className="whoweare-scroll">
+            <div className="whoweare-panorama" aria-hidden="true">
+              <img
+                src="/images/generated/whoweare-aerial-mountain-panorama.jpg"
+                alt=""
+                decoding="async"
+              />
+            </div>
             <div className="whoweare-header">
               <h1>Kreeper &amp; Co</h1>
             </div>

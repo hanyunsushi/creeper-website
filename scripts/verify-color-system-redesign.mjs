@@ -325,14 +325,14 @@ const checks = [
     },
   },
   {
-    name: "preserved video showcase uses the local autoplay Kimi K3 film",
+    name: "preserved video showcase uses the local silent crossfaded Kimi K3 film",
     pass: () => {
       const showcase = read("app/components/OpenDesignVideoShowcase.tsx");
       const homepageContent = read("app/lib/homepageContent.ts");
       return (
         showcase.includes("<video") &&
         showcase.includes("src={homepageContent.video.src}") &&
-        homepageContent.includes("/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p.mp4") &&
+        homepageContent.includes("/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4") &&
         showcase.includes('className="lead-showcase od-video-showcase"') &&
         !showcase.includes("服务") &&
         !showcase.includes("我的服务") &&
@@ -342,14 +342,17 @@ const checks = [
         showcase.includes("data-auto-rotate-ms={AUTO_ROTATE_MS}") &&
         showcase.includes("autoPlay") &&
         showcase.includes("muted") &&
-        showcase.includes("loop") &&
+        !showcase.includes("\n              loop") &&
         showcase.includes("playsInline") &&
+        showcase.includes("LOOP_CROSSFADE_SECONDS") &&
+        showcase.includes("od-video-showcase__film--active") &&
         showcase.includes("video.defaultMuted = true") &&
         showcase.includes("video.muted = true") &&
         showcase.includes("video.play()") &&
         showcase.includes("onCanPlay=") &&
+        showcase.includes("onTimeUpdate=") &&
         showcase.includes("onVolumeChange=") &&
-        showcase.includes('preload="metadata"') &&
+        showcase.includes('preload="auto"') &&
         showcase.includes("od-video-showcase__launch-stage") &&
         showcase.includes("od-video-showcase__launch-shell") &&
         showcase.includes("od-video-showcase__player") &&

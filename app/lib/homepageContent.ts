@@ -81,7 +81,7 @@ export const defaultHomepageContent: HomepageContent = {
   },
   video: {
     label: "[ 视频播放器 ]",
-    src: "/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p.mp4",
+    src: "/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4",
     poster: "",
   },
   dataShowcase: {
