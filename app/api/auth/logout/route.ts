@@ -1,10 +1,7 @@
-import { NextResponse } from "next/server";
-
-import { getRequestCookie, parseJson, routeError } from "../../../lib/auth/route-utils";
+import { getRequestCookie, jsonResponse, parseJson, routeError } from "../../../lib/auth/route-utils";
 import {
   clearSessionCookies,
   SESSION_COOKIE_NAMES,
-  type CookieWriter,
 } from "../../../lib/auth/session";
 import { requestSub2 } from "../../../lib/sub2/client";
 import { z } from "zod";
@@ -23,8 +20,8 @@ export async function POST(request: Request) {
         // Local logout must still complete when Sub2 is temporarily unavailable.
       }
     }
-    const response = NextResponse.json({ authenticated: false });
-    clearSessionCookies(response.cookies as unknown as CookieWriter);
+    const response = jsonResponse({ authenticated: false });
+    clearSessionCookies(response.cookies);
     return response;
   } catch (error) {
     return routeError(error);

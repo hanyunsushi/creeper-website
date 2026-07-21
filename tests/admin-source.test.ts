@@ -22,8 +22,9 @@ test("administrators edit registered copy directly on rendered pages", () => {
 
   assert.match(baseLanding, /<OpenDesignInlineContentEditor scopes=\{\["global", "home"\]\} initialUser=\{initialUser\} \/>/);
   assert.match(staticPage, /<OpenDesignInlineContentEditor scopes=\{contentScopesForPage\(page\)\} initialUser=\{initialUser\} \/>/);
+  assert.match(source, /fetchJson<\{ user: AdminUser \}>\("\/api\/auth\/me"\)/);
   assert.match(source, /new URLSearchParams\(window\.location\.search\)\.get\("edit"\) === "content"/);
-  assert.match(source, /initialUser\?\.role !== "admin"/);
+  assert.match(source, /initialUser\?\.role === "admin"/);
   assert.match(source, /document\.querySelectorAll<HTMLElement>\('\[data-od-id\]'\)/);
   assert.match(source, /element\.contentEditable = "true"/);
   assert.match(source, /\/api\/admin\/content\/\$\{scope\}/);

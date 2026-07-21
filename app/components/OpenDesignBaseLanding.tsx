@@ -42,7 +42,7 @@ export default async function OpenDesignBaseLanding() {
       <OpenDesignSmoothScroll />
       <OpenDesignGlobeScrollBridge />
       <OpenDesignAuthRuntime page="index" initialUser={initialUser} />
-      {initialUser?.role === "admin" ? <OpenDesignInlineContentEditor scopes={["global", "home"]} initialUser={initialUser} /> : null}
+      <OpenDesignInlineContentEditor scopes={["global", "home"]} initialUser={initialUser} />
       <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260718-2" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}

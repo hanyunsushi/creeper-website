@@ -99,9 +99,9 @@ test("extractContentDefaults preserves line breaks for fixed-line title fields",
   assert.equal(defaults["hero-title-zh"], "志所在，\n事竟成。");
 });
 
-test("every registered admin field has a source default on its page", () => {
+test("every registered admin field has a source default on its page", async () => {
   for (const scope of CONTENT_SCOPES) {
-    const defaults = getOpenDesignContentDefaults(scope);
+    const defaults = await getOpenDesignContentDefaults(scope);
     const missing = contentFieldsForScope(scope)
       .map((field) => field.id)
       .filter((id) => !Object.hasOwn(defaults, id));

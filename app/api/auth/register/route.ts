@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { registerWithSub2 } from "../../../lib/auth/flows";
-import { parseJson, routeError } from "../../../lib/auth/route-utils";
-import { writeSessionCookies, type CookieWriter } from "../../../lib/auth/session";
+import { jsonResponse, parseJson, routeError } from "../../../lib/auth/route-utils";
+import { writeSessionCookies } from "../../../lib/auth/session";
 
 const registerInput = z
   .object({
@@ -26,14 +25,14 @@ export async function POST(request: Request) {
   try {
     const { confirm: _confirm, ...input } = await parseJson(request, registerInput);
     const result = await registerWithSub2(input);
-    const response = NextResponse.json({
+    const response = jsonResponse({
       authenticated: true,
       user: result.user,
       username_sync_pending: result.usernameSyncPending,
       ...(result.usernameSyncPending ? { requested_username: result.requestedUsername } : {}),
     });
     writeSessionCookies(
-      response.cookies as unknown as CookieWriter,
+      response.cookies,
       result.tokens,
       result.remember,
     );

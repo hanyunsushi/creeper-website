@@ -4,8 +4,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import nodemailer from "nodemailer";
-
 import { POST as contactEmailRoute } from "../app/api/send-email/route";
 
 const contactRequest = (body: unknown, origin = "http://website.test") =>
@@ -27,19 +25,24 @@ const validContact = {
   website: "",
 };
 
-test("contact email rejects requests when SMTP is not configured", async (context) => {
-  const previousUser = process.env.EMAIL_USER;
-  const previousPass = process.env.EMAIL_PASS;
-  delete process.env.EMAIL_USER;
-  delete process.env.EMAIL_PASS;
+const jsonResponse = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json" },
+});
+
+test("contact email rejects requests when Resend is not configured", async (context) => {
+  const previousKey = process.env.RESEND_API_KEY;
+  const previousKeyFile = process.env.RESEND_API_KEY_FILE;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY_FILE;
   context.after(() => {
-    if (previousUser === undefined) delete process.env.EMAIL_USER;
-    else process.env.EMAIL_USER = previousUser;
-    if (previousPass === undefined) delete process.env.EMAIL_PASS;
-    else process.env.EMAIL_PASS = previousPass;
+    if (previousKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousKey;
+    if (previousKeyFile === undefined) delete process.env.RESEND_API_KEY_FILE;
+    else process.env.RESEND_API_KEY_FILE = previousKeyFile;
   });
-  context.mock.method(nodemailer, "createTransport", () => {
-    throw new Error("SMTP transport must not be created without credentials");
+  context.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Resend must not be called without credentials");
   });
 
   const response = await contactEmailRoute(contactRequest(validContact));
@@ -50,37 +53,29 @@ test("contact email rejects requests when SMTP is not configured", async (contex
 });
 
 test("contact email sends sanitized content to the fixed inbox", async (context) => {
-  const smtpKeys = [
-    "SMTP_HOST",
-    "SMTP_PORT",
-    "SMTP_USERNAME",
-    "SMTP_PASSWORD",
-    "SMTP_FROM",
-    "SMTP_FROM_NAME",
-    "SMTP_USE_TLS",
-    "EMAIL_USER",
-    "EMAIL_PASS",
+  const resendKeys = [
+    "RESEND_API_KEY",
+    "RESEND_API_KEY_FILE",
+    "RESEND_FROM",
+    "RESEND_FROM_NAME",
   ] as const;
-  const previous = Object.fromEntries(smtpKeys.map((key) => [key, process.env[key]]));
-  for (const key of smtpKeys) delete process.env[key];
-  process.env.SMTP_PASSWORD = "resend-secret";
+  const previous = Object.fromEntries(resendKeys.map((key) => [key, process.env[key]]));
+  for (const key of resendKeys) delete process.env[key];
+  process.env.RESEND_API_KEY = "resend-secret";
   context.after(() => {
-    for (const key of smtpKeys) {
+    for (const key of resendKeys) {
       const value = previous[key];
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
   });
 
-  let transportConfig: Record<string, unknown> | undefined;
-  let sentMail: Record<string, unknown> | undefined;
-  context.mock.method(nodemailer, "createTransport", (config: Record<string, unknown>) => {
-    transportConfig = config;
-    return {
-      sendMail: async (options: Record<string, unknown>) => {
-        sentMail = options;
-      },
-    } as never;
+  let requestUrl = "";
+  let requestInit: RequestInit | undefined;
+  context.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    requestUrl = String(input);
+    requestInit = init;
+    return jsonResponse({ id: "email-1" });
   });
 
   const response = await contactEmailRoute(contactRequest({
@@ -92,36 +87,33 @@ test("contact email sends sanitized content to the fixed inbox", async (context)
 
   assert.equal(response.status, 200);
   assert.deepEqual(body, { message: "邮件已发送，我们会尽快回复。" });
-  assert.equal(transportConfig?.host, "smtp.resend.com");
-  assert.equal(transportConfig?.port, 587);
-  assert.equal(transportConfig?.secure, false);
-  assert.equal(transportConfig?.requireTLS, true);
-  assert.deepEqual(transportConfig?.auth, { user: "resend", pass: "resend-secret" });
-  assert.deepEqual(sentMail?.from, { name: "Kreeper & Co", address: "bonjour@kreeper.cc" });
-  assert.equal(sentMail?.to, "bonjour@creeperxmail.dpdns.org");
-  assert.equal(sentMail?.replyTo, "alice@example.com");
-  assert.match(String(sentMail?.subject), /内容创意/);
-  assert.match(String(sentMail?.html), /您的需求/);
-  assert.match(String(sentMail?.html), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.match(String(sentMail?.html), /&lt;strong&gt;可持续&lt;\/strong&gt;/);
-  assert.doesNotMatch(String(sentMail?.html), /<script>|<strong>可持续<\/strong>/);
+  assert.equal(requestUrl, "https://api.resend.com/emails");
+  assert.equal(new Headers(requestInit?.headers).get("authorization"), "Bearer resend-secret");
+  const sentMail = JSON.parse(String(requestInit?.body)) as Record<string, unknown>;
+  assert.equal(sentMail.from, "Kreeper & Co <bonjour@kreeper.cc>");
+  assert.deepEqual(sentMail.to, ["bonjour@creeperxmail.dpdns.org"]);
+  assert.equal(sentMail.reply_to, "alice@example.com");
+  assert.match(String(sentMail.subject), /内容创意/);
+  assert.match(String(sentMail.html), /您的需求/);
+  assert.match(String(sentMail.html), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(String(sentMail.html), /&lt;strong&gt;可持续&lt;\/strong&gt;/);
+  assert.doesNotMatch(String(sentMail.html), /<script>|<strong>可持续<\/strong>/);
 });
 
-test("contact email reads the SMTP password from a Docker secret file", async (context) => {
-  const smtpKeys = [
-    "SMTP_PASSWORD",
-    "SMTP_PASSWORD_FILE",
-    "EMAIL_PASS",
+test("contact email reads the Resend key from a Docker secret file", async (context) => {
+  const resendKeys = [
+    "RESEND_API_KEY",
+    "RESEND_API_KEY_FILE",
   ] as const;
-  const previous = Object.fromEntries(smtpKeys.map((key) => [key, process.env[key]]));
+  const previous = Object.fromEntries(resendKeys.map((key) => [key, process.env[key]]));
   const secretDir = await mkdtemp(path.join(tmpdir(), "website-resend-"));
-  const secretFile = path.join(secretDir, "smtp-password");
+  const secretFile = path.join(secretDir, "api-key");
   await writeFile(secretFile, "website-only-resend-key\n", { mode: 0o600 });
 
-  for (const key of smtpKeys) delete process.env[key];
-  process.env.SMTP_PASSWORD_FILE = secretFile;
+  for (const key of resendKeys) delete process.env[key];
+  process.env.RESEND_API_KEY_FILE = secretFile;
   context.after(async () => {
-    for (const key of smtpKeys) {
+    for (const key of resendKeys) {
       const value = previous[key];
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -129,19 +121,32 @@ test("contact email reads the SMTP password from a Docker secret file", async (c
     await rm(secretDir, { recursive: true, force: true });
   });
 
-  let transportConfig: Record<string, unknown> | undefined;
-  context.mock.method(nodemailer, "createTransport", (config: Record<string, unknown>) => {
-    transportConfig = config;
-    return { sendMail: async () => undefined } as never;
+  let authorization = "";
+  context.mock.method(globalThis, "fetch", async (_input: string | URL | Request, init?: RequestInit) => {
+    authorization = new Headers(init?.headers).get("authorization") ?? "";
+    return jsonResponse({ id: "email-2" });
   });
 
   const response = await contactEmailRoute(contactRequest(validContact));
 
   assert.equal(response.status, 200);
-  assert.deepEqual(transportConfig?.auth, {
-    user: "resend",
-    pass: "website-only-resend-key",
+  assert.equal(authorization, "Bearer website-only-resend-key");
+});
+
+test("contact email maps Resend API failures to a controlled error", async (context) => {
+  const previousKey = process.env.RESEND_API_KEY;
+  process.env.RESEND_API_KEY = "resend-secret";
+  context.after(() => {
+    if (previousKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousKey;
   });
+  context.mock.method(globalThis, "fetch", async () =>
+    jsonResponse({ message: "upstream failure" }, 500));
+
+  const response = await contactEmailRoute(contactRequest(validContact));
+
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: "邮件发送暂时失败，请稍后重试。" });
 });
 
 test("contact email rejects cross-origin, invalid and honeypot submissions", async () => {

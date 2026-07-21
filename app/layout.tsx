@@ -1,7 +1,6 @@
 import "./globals.css"
 import type { Metadata } from "next"
 import { Geist, IBM_Plex_Mono, Inter_Tight, Playfair_Display } from "next/font/google"
-import { ThemeProvider } from "@/components/theme-provider"
 import { AudioProvider } from "./context/AudioContext"
 import BackgroundWrapper from "./components/BackgroundWrapper"
 import { LoadingProvider } from "./context/LoadingContext"
@@ -62,11 +61,9 @@ function RootLayoutContent({ children }: { children: React.ReactNode }) {
       <LoadingManager />
       <CardRevealController />
       <AudioProvider>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <BackgroundWrapper>
-            <main className="overflow-x-hidden w-full max-w-full">{children}</main>
-          </BackgroundWrapper>
-        </ThemeProvider>
+        <BackgroundWrapper>
+          <main className="overflow-x-hidden w-full max-w-full">{children}</main>
+        </BackgroundWrapper>
       </AudioProvider>
     </LoadingProvider>
     </ViewTransitions>
@@ -79,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" className="light" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/source-han/SourceHanSerifCN-VF.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/source-han/SourceHanSansCN-VF.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

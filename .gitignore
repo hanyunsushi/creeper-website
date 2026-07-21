@@ -6,10 +6,15 @@
 # local system/tool metadata
 .DS_Store
 .superpowers/
+.playwright-cli/
+.wrangler/
+.wrangler-dry-run*/
 
 # next.js
 /.next/
+/.open-next/
 /out/
+/output/
 
 # production
 /build

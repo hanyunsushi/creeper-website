@@ -31,7 +31,7 @@ export default async function OpenDesignStaticPage({
     >
       <OpenDesignStaticPageRuntime page={page} />
       <OpenDesignAuthRuntime page={page} initialUser={initialUser} />
-      {initialUser?.role === "admin" ? <OpenDesignInlineContentEditor scopes={contentScopesForPage(page)} initialUser={initialUser} /> : null}
+      <OpenDesignInlineContentEditor scopes={contentScopesForPage(page)} initialUser={initialUser} />
       <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260718-2" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}

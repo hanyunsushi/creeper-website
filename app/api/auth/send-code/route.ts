@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { parseJson, routeError } from "../../../lib/auth/route-utils";
+import { jsonResponse, parseJson, routeError } from "../../../lib/auth/route-utils";
 import { requestSub2 } from "../../../lib/sub2/client";
 
 const sendCodeInput = z.object({
@@ -16,7 +15,7 @@ export async function POST(request: Request) {
       "/auth/send-verify-code",
       { method: "POST", body: input },
     );
-    return NextResponse.json(result);
+    return jsonResponse(result);
   } catch (error) {
     return routeError(error);
   }

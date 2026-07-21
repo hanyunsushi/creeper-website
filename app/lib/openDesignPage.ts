@@ -1,13 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { unstable_noStore as noStore } from "next/cache";
-import { notFound } from "next/navigation";
+import { isCloudflareStaticBuild } from "./cloudflare-static-build";
 import { getSub2PublicUrl } from "./sub2/client";
-import { applyContentOverrides, extractContentDefaults } from "./content/render";
 import { ContentStoreCorruptError, websiteContentStore } from "./content/store";
 import type { ContentOverrides, ContentScope } from "./content/types";
 
-const OPEN_DESIGN_PUBLIC_DIR = path.join(process.cwd(), "public", "opendesign-landing");
+export { getOpenDesignContentDefaults } from "./content/defaults";
 
 export const openDesignPages = {
   index: "index.html",
@@ -55,7 +52,11 @@ export type ParsedOpenDesignPage = {
   inlineScripts: InlineScript[];
 };
 
-const extractAll = (source: string, regexp: RegExp) => Array.from(source.matchAll(regexp));
+export const extractAll = (source: string, regexp: RegExp) => Array.from(source.matchAll(regexp));
+
+export const OPEN_DESIGN_TOPBAR_MARKER = "<!--OD_TOPBAR-->";
+export const OPEN_DESIGN_ACCOUNT_MARKER = "__OD_ACCOUNT_NAME__";
+export const OPEN_DESIGN_SUB2_URL_MARKER = "__OD_SUB2_PUBLIC_URL__";
 
 export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-header="claude-anthropic" data-od-id="topbar">
   <div class="page-wrapper topbar-inner">
@@ -134,11 +135,14 @@ const escapeHtml = (value: string) =>
     '"': "&quot;",
   })[character] ?? character);
 
-const authenticatedNavActions = (user: CanonicalTopbarUser) => {
+const authenticatedNavActions = (
+  user: CanonicalTopbarUser,
+  sub2PublicUrl = getSub2PublicUrl(),
+) => {
   const accountName = escapeHtml(user.username || user.email);
   const adminAction = user.role === "admin"
     ? `<a class="mega-card" href="/?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案</strong></a>
-              <a class="mega-card" href="${escapeHtml(`${getSub2PublicUrl()}/admin/dashboard`)}" target="_blank" rel="noreferrer" role="menuitem" tabindex="-1" data-testid="auth-sub2-dashboard"><strong>Kreeper &amp; AI 后台</strong></a>`
+              <a class="mega-card" href="${escapeHtml(`${sub2PublicUrl}/admin/dashboard`)}" target="_blank" rel="noreferrer" role="menuitem" tabindex="-1" data-testid="auth-sub2-dashboard"><strong>Kreeper &amp; AI 后台</strong></a>`
     : "";
 
   return `<div class="nav-actions" data-od-id="nav-actions">
@@ -180,9 +184,12 @@ const authenticatedNavActions = (user: CanonicalTopbarUser) => {
     </div>`;
 };
 
-export const getCanonicalTopbarMarkup = (user?: CanonicalTopbarUser | null) =>
+export const getCanonicalTopbarMarkup = (
+  user?: CanonicalTopbarUser | null,
+  sub2PublicUrl = getSub2PublicUrl(),
+) =>
   user
-    ? CANONICAL_TOPBAR.replace(/<div class="nav-actions" data-od-id="nav-actions">[\s\S]*?<\/div>\n    <button class="nav-toggle"/, `${authenticatedNavActions(user)}\n    <button class="nav-toggle"`)
+    ? CANONICAL_TOPBAR.replace(/<div class="nav-actions" data-od-id="nav-actions">[\s\S]*?<\/div>\n    <button class="nav-toggle"/, `${authenticatedNavActions(user, sub2PublicUrl)}\n    <button class="nav-toggle"`)
     : CANONICAL_TOPBAR;
 
 const readContentOverrides = async (): Promise<ContentOverrides> => {
@@ -193,11 +200,6 @@ const readContentOverrides = async (): Promise<ContentOverrides> => {
     console.error("Website content overrides are corrupt; rendering source defaults.");
     return {};
   }
-};
-
-export const getCanonicalTopbar = async (user?: CanonicalTopbarUser | null) => {
-  noStore();
-  return applyContentOverrides(getCanonicalTopbarMarkup(user), await readContentOverrides(), ["global"]);
 };
 
 export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od-id="footer">
@@ -297,10 +299,10 @@ export const rewriteOpenDesignHtml = (source: string) =>
     })
     .replace(/url\(("|\')?\.\/assets\//g, (_match, quote = "") => `url(${quote}/opendesign-landing/assets/`);
 
-const replaceFooter = (source: string) =>
+export const replaceFooter = (source: string) =>
   source.replace(/<footer\b[^>]*data-od-id=(["'])footer\1[^>]*>[\s\S]*?<\/footer>/i, CANONICAL_FOOTER);
 
-const replaceTopbar = (source: string, topbarMarkup: string) =>
+export const replaceTopbar = (source: string, topbarMarkup: string) =>
   source.replace(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i, topbarMarkup);
 
 export const addTopbarPageTitle = (topbarMarkup: string, title: string, modifierClass: string) =>
@@ -309,12 +311,12 @@ export const addTopbarPageTitle = (topbarMarkup: string, title: string, modifier
     `<span class="topbar-page-title ${modifierClass}" aria-label="${escapeHtml(title)}">${escapeHtml(title)}</span>\n  <div class="page-wrapper topbar-inner">`,
   );
 
-const getPageTopbarMarkup = (page: OpenDesignPageName, topbarMarkup: string) =>
+export const getPageTopbarMarkup = (page: OpenDesignPageName, topbarMarkup: string) =>
   page === "docs"
     ? addTopbarPageTitle(topbarMarkup, "文档", "docs-topbar-title")
     : topbarMarkup;
 
-const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) => {
+export const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) => {
   const scope = page === "index" ? ".od-base-page" : `.od-static-page--${page}`;
 
   return css
@@ -324,7 +326,7 @@ const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) => {
     .replace(/(^|[},]\s*)body(?=[\s:.[#{>+~]|,)/gm, `$1${scope}`);
 };
 
-const pageScope = (page: OpenDesignPageName): ContentScope | undefined => {
+export const pageScope = (page: OpenDesignPageName): ContentScope | undefined => {
   if (page === "index") return "home";
   if (["login", "register", "contact", "pricing", "pricing-v1", "docs"].includes(page)) {
     return page as ContentScope;
@@ -332,65 +334,94 @@ const pageScope = (page: OpenDesignPageName): ContentScope | undefined => {
   return undefined;
 };
 
-const defaultBodyForPage = (page: OpenDesignPageName, rawBody: string, topbarMarkup = CANONICAL_TOPBAR) =>
+export const defaultBodyForPage = (page: OpenDesignPageName, rawBody: string, topbarMarkup = CANONICAL_TOPBAR) =>
   rewriteOpenDesignHtml(
     replaceFooter(replaceTopbar(rawBody, getPageTopbarMarkup(page, topbarMarkup)))
       .replace(/<script\b[\s\S]*?<\/script>/gi, "")
       .replace(/<style\b[\s\S]*?<\/style>/gi, ""),
   );
 
-export const getOpenDesignContentDefaults = (scope: ContentScope) => {
-  const page: OpenDesignPageName = scope === "global" || scope === "home" ? "index" : scope;
-  const file = path.join(OPEN_DESIGN_PUBLIC_DIR, openDesignPages[page]);
-  const html = readFileSync(file, "utf8");
-  const rawBody = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? html;
-  return extractContentDefaults(defaultBodyForPage(page, rawBody), scope);
+type CompiledTopbars = Record<CanonicalTopbarUser["role"] | "anonymous", string>;
+
+export type CompiledOpenDesignPage = Omit<ParsedOpenDesignPage, "body"> & {
+  bodyTemplate: string;
+  topbars: CompiledTopbars;
+  defaults: Partial<Record<ContentScope, Record<string, string>>>;
+};
+
+const compiledPageLoaders: Record<OpenDesignPageName, () => Promise<{ default: unknown }>> = {
+  index: () => import("../generated/compiled-open-design/index.json"),
+  contact: () => import("../generated/compiled-open-design/contact.json"),
+  team: () => import("../generated/compiled-open-design/team.json"),
+  docs: () => import("../generated/compiled-open-design/docs.json"),
+  pricing: () => import("../generated/compiled-open-design/pricing.json"),
+  "pricing-v1": () => import("../generated/compiled-open-design/pricing-v1.json"),
+  login: () => import("../generated/compiled-open-design/login.json"),
+  register: () => import("../generated/compiled-open-design/register.json"),
+  example: () => import("../generated/compiled-open-design/example.json"),
+  globe: () => import("../generated/compiled-open-design/globe.json"),
+};
+
+const compiledPageCache = new Map<OpenDesignPageName, Promise<CompiledOpenDesignPage>>();
+
+const loadCompiledPage = (page: OpenDesignPageName) => {
+  const cached = compiledPageCache.get(page);
+  if (cached) return cached;
+  const loading = compiledPageLoaders[page]().then((module) => module.default as CompiledOpenDesignPage);
+  compiledPageCache.set(page, loading);
+  return loading;
+};
+
+const escapeHtmlText = (value: string) => value.replace(/[&<>]/g, (character) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+})[character] ?? character);
+
+const renderContentMarkers = (template: string, overrides: ContentOverrides) =>
+  template.replace(
+    /<!--OD_CONTENT:([a-z0-9-]+):([a-z0-9-]+)-->([\s\S]*?)<!--\/OD_CONTENT-->/gi,
+    (_match, scope: ContentScope, id: string, source: string) => {
+      const values = overrides[scope];
+      return values && Object.hasOwn(values, id) ? escapeHtmlText(values[id]) : source;
+    },
+  );
+
+const topbarFor = (
+  compiled: CompiledOpenDesignPage,
+  user: CanonicalTopbarUser | null | undefined,
+) => {
+  const template = compiled.topbars[user?.role ?? "anonymous"];
+  if (!user) return template;
+  return template
+    .replaceAll(OPEN_DESIGN_ACCOUNT_MARKER, escapeHtml(user.username || user.email))
+    .replaceAll(OPEN_DESIGN_SUB2_URL_MARKER, escapeHtml(getSub2PublicUrl()));
+};
+
+export const getCanonicalTopbar = async (user?: CanonicalTopbarUser | null) => {
+  if (!isCloudflareStaticBuild) noStore();
+  const compiled = await loadCompiledPage("index");
+  return renderContentMarkers(topbarFor(compiled, user), await readContentOverrides());
 };
 
 export const parseOpenDesignPage = async (
   page: OpenDesignPageName,
   user?: CanonicalTopbarUser | null,
 ): Promise<ParsedOpenDesignPage> => {
-  noStore();
-  const file = path.join(OPEN_DESIGN_PUBLIC_DIR, openDesignPages[page]);
-  if (!existsSync(file)) {
-    notFound();
-  }
-
-  const html = readFileSync(file, "utf8");
-  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
-  const rawBody = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? html;
-  const title = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
-  const description = head.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["'][^>]*>/i)?.[1]?.trim();
-  const rawStyles = [
-    ...extractAll(head, /<style[^>]*>([\s\S]*?)<\/style>/gi),
-    ...extractAll(rawBody, /<style[^>]*>([\s\S]*?)<\/style>/gi),
-  ].map((match) => match[1]);
-  const styles = rawStyles.map((style) => scopeDocumentSelectors(rewriteOpenDesignHtml(style), page));
-  const externalScripts = [
-    ...extractAll(head, /<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*><\/script>/gi),
-    ...extractAll(rawBody, /<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*><\/script>/gi),
-  ].map((match) => ({
-    src: rewriteOpenDesignPath(match[2]),
-    type: match[1].match(/\btype=["']([^"']+)["']/i)?.[1],
-  }));
-  const inlineScripts = extractAll(rawBody, /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi).map((match) => ({
-    content: match[1],
-  }));
+  if (!isCloudflareStaticBuild) noStore();
+  const compiled = await loadCompiledPage(page);
   const overrides = await readContentOverrides();
-  const scope = pageScope(page);
-  const body = applyContentOverrides(
-    defaultBodyForPage(page, rawBody, getCanonicalTopbarMarkup(user)),
+  const body = renderContentMarkers(
+    compiled.bodyTemplate.replace(OPEN_DESIGN_TOPBAR_MARKER, topbarFor(compiled, user)),
     overrides,
-    scope ? ["global", scope] : ["global"],
   );
 
   return {
-    title,
-    description,
-    styles,
+    title: compiled.title,
+    description: compiled.description,
+    styles: compiled.styles,
     body,
-    externalScripts,
-    inlineScripts,
+    externalScripts: compiled.externalScripts,
+    inlineScripts: compiled.inlineScripts,
   };
 };

@@ -1,7 +1,36 @@
-import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
 
 import { Sub2RequestError } from "../sub2/client";
+import type { CookieOptions, CookieWriter } from "./session";
+
+export type WebsiteJsonResponse = Response & { cookies: CookieWriter };
+
+const serializeCookie = (name: string, value: string, options: CookieOptions) => {
+  const attributes = [
+    `${name}=${encodeURIComponent(value)}`,
+    `Path=${options.path}`,
+    options.httpOnly ? "HttpOnly" : "",
+    options.secure ? "Secure" : "",
+    `SameSite=${options.sameSite[0].toUpperCase()}${options.sameSite.slice(1)}`,
+    options.maxAge === undefined ? "" : `Max-Age=${Math.max(0, Math.floor(options.maxAge))}`,
+  ];
+  return attributes.filter(Boolean).join("; ");
+};
+
+export function jsonResponse(
+  body: unknown,
+  init: ResponseInit = {},
+): WebsiteJsonResponse {
+  const headers = new Headers(init.headers);
+  headers.set("content-type", "application/json; charset=utf-8");
+  const response = new Response(JSON.stringify(body), { ...init, headers }) as WebsiteJsonResponse;
+  response.cookies = {
+    set(name, value, options) {
+      response.headers.append("set-cookie", serializeCookie(name, value, options));
+    },
+  };
+  return response;
+}
 
 export class WebsiteRequestError extends Error {
   constructor(
@@ -68,7 +97,7 @@ export function getRequestCookie(request: Request, name: string) {
 
 export function routeError(error: unknown) {
   if (error instanceof Sub2RequestError) {
-    return NextResponse.json(
+    return jsonResponse(
       {
         error: error.message,
         ...(error.reason ? { reason: error.reason } : {}),
@@ -78,10 +107,10 @@ export function routeError(error: unknown) {
     );
   }
   if (error instanceof WebsiteRequestError) {
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    return jsonResponse({ error: error.message }, { status: error.status });
   }
   if (error instanceof ZodError || error instanceof SyntaxError) {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    return jsonResponse({ error: "Invalid request" }, { status: 400 });
   }
-  return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  return jsonResponse({ error: "Internal server error" }, { status: 500 });
 }

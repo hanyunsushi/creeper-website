@@ -1,18 +1,9 @@
-import {
-  copyFile,
-  mkdir,
-  open,
-  readFile,
-  rename,
-  unlink,
-} from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
 
 import { validateScopeOverrides } from "./schema";
 import type { ContentOverrides, ContentScope } from "./types";
 
-const contentDocumentSchema = z.object({
+export const contentDocumentSchema = z.object({
   version: z.literal(1),
   updatedAt: z.string(),
   updatedBy: z
@@ -26,6 +17,15 @@ const contentDocumentSchema = z.object({
 
 export type ContentDocument = z.infer<typeof contentDocumentSchema>;
 export type ContentEditor = { id: number; username: string };
+export type ContentStore = {
+  read(): Promise<ContentDocument>;
+  readOverrides(): Promise<ContentOverrides>;
+  writeScope(
+    scope: ContentScope,
+    updates: Record<string, unknown>,
+    editor: ContentEditor,
+  ): Promise<ContentDocument>;
+};
 
 export class ContentStoreCorruptError extends Error {
   constructor(readonly contentPath: string) {
@@ -34,136 +34,70 @@ export class ContentStoreCorruptError extends Error {
   }
 }
 
-const emptyDocument = (): ContentDocument => ({
+export const emptyContentDocument = (): ContentDocument => ({
   version: 1,
   updatedAt: new Date(0).toISOString(),
   updatedBy: null,
   pages: {},
 });
 
-const previousPathFor = (contentPath: string) => {
-  const extension = path.extname(contentPath);
-  const basename = path.basename(contentPath, extension);
-  return path.join(path.dirname(contentPath), `${basename}.previous${extension || ".json"}`);
+export const parseContentDocument = (value: unknown, source: string) => {
+  try {
+    return contentDocumentSchema.parse(value);
+  } catch {
+    throw new ContentStoreCorruptError(source);
+  }
 };
 
-export class WebsiteContentStore {
-  private writeQueue: Promise<unknown> = Promise.resolve();
-
-  constructor(
-    readonly contentPath = process.env.WEBSITE_CONTENT_PATH
-      || path.join(process.cwd(), "data", "content-overrides.json"),
-  ) {}
-
-  async read(): Promise<ContentDocument> {
-    let source: string;
-    try {
-      source = await readFile(this.contentPath, "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return emptyDocument();
-      throw error;
-    }
-
-    try {
-      return contentDocumentSchema.parse(JSON.parse(source));
-    } catch {
-      throw new ContentStoreCorruptError(this.contentPath);
-    }
+export const updateContentDocument = (
+  current: ContentDocument,
+  scope: ContentScope,
+  updates: Record<string, unknown>,
+  editor: ContentEditor,
+) => {
+  const validated = validateScopeOverrides(scope, updates);
+  const page = { ...(current.pages[scope] ?? {}) };
+  for (const [id, value] of Object.entries(validated)) {
+    if (value === null) delete page[id];
+    else page[id] = value;
   }
 
-  writeScope(
-    scope: ContentScope,
-    updates: Record<string, unknown>,
-    editor: ContentEditor,
-  ) {
-    const operation = this.writeQueue.then(() => this.writeScopeNow(scope, updates, editor));
-    this.writeQueue = operation.then(
-      () => undefined,
-      () => undefined,
-    );
-    return operation;
+  const pages = { ...current.pages };
+  if (Object.keys(page).length) pages[scope] = page;
+  else delete pages[scope];
+
+  return {
+    version: 1 as const,
+    updatedAt: new Date().toISOString(),
+    updatedBy: editor,
+    pages,
+  };
+};
+
+let configuredContentStore: ContentStore | undefined;
+let fileContentStore: ContentStore | undefined;
+
+export const configureWebsiteContentStore = (store: ContentStore) => {
+  configuredContentStore = store;
+};
+
+const resolveContentStore = async (): Promise<ContentStore> => {
+  if (configuredContentStore) return configuredContentStore;
+  if (!fileContentStore) {
+    const { WebsiteContentStore } = await import("./file-store");
+    fileContentStore = new WebsiteContentStore();
   }
+  return fileContentStore;
+};
 
-  private async writeScopeNow(
-    scope: ContentScope,
-    updates: Record<string, unknown>,
-    editor: ContentEditor,
-  ) {
-    const validated = validateScopeOverrides(scope, updates);
-    const current = await this.read();
-    const page = { ...(current.pages[scope] ?? {}) };
-    for (const [id, value] of Object.entries(validated)) {
-      if (value === null) delete page[id];
-      else page[id] = value;
-    }
-
-    const pages = { ...current.pages };
-    if (Object.keys(page).length) pages[scope] = page;
-    else delete pages[scope];
-
-    const next: ContentDocument = {
-      version: 1,
-      updatedAt: new Date().toISOString(),
-      updatedBy: editor,
-      pages,
-    };
-    await this.atomicWrite(next);
-    return next;
-  }
-
-  private async atomicWrite(document: ContentDocument) {
-    const directory = path.dirname(this.contentPath);
-    const nonce = `${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}`;
-    const temporaryPath = `${this.contentPath}.${nonce}.tmp`;
-    const previousPath = previousPathFor(this.contentPath);
-    const previousTemporaryPath = `${previousPath}.${nonce}.tmp`;
-    await mkdir(directory, { recursive: true });
-
-    let temporaryCreated = false;
-    let previousTemporaryCreated = false;
-    try {
-      const handle = await open(temporaryPath, "wx", 0o600);
-      temporaryCreated = true;
-      try {
-        await handle.writeFile(`${JSON.stringify(document, null, 2)}\n`, "utf8");
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-
-      try {
-        await copyFile(this.contentPath, previousTemporaryPath);
-        previousTemporaryCreated = true;
-        await rename(previousTemporaryPath, previousPath);
-        previousTemporaryCreated = false;
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
-
-      await rename(temporaryPath, this.contentPath);
-      temporaryCreated = false;
-
-      try {
-        const directoryHandle = await open(directory, "r");
-        try {
-          await directoryHandle.sync();
-        } finally {
-          await directoryHandle.close();
-        }
-      } catch {
-        // Some filesystems do not support syncing directory handles.
-      }
-    } finally {
-      if (temporaryCreated) await unlink(temporaryPath).catch(() => undefined);
-      if (previousTemporaryCreated) {
-        await unlink(previousTemporaryPath).catch(() => undefined);
-      }
-    }
-  }
-
-  async readOverrides(): Promise<ContentOverrides> {
-    return (await this.read()).pages as ContentOverrides;
-  }
-}
-
-export const websiteContentStore = new WebsiteContentStore();
+export const websiteContentStore: ContentStore = {
+  async read() {
+    return (await resolveContentStore()).read();
+  },
+  async readOverrides() {
+    return (await resolveContentStore()).readOverrides();
+  },
+  async writeScope(scope, updates, editor) {
+    return (await resolveContentStore()).writeScope(scope, updates, editor);
+  },
+};

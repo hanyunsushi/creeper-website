@@ -4,10 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import {
-  ContentStoreCorruptError,
-  WebsiteContentStore,
-} from "../app/lib/content/store";
+import { ContentStoreCorruptError } from "../app/lib/content/store";
+import { WebsiteContentStore } from "../app/lib/content/file-store";
 
 const admin = { id: 1, username: "root" };
 

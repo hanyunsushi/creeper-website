@@ -1,5 +1,6 @@
 import { requestSub2, Sub2RequestError, type Sub2RequestOptions } from "../sub2/client";
 import type { Sub2TokenPair, Sub2User } from "../sub2/types";
+import { getWebsiteRuntimeValue } from "../runtime-env";
 
 export const SESSION_COOKIE_NAMES = {
   access: "cc_access_token",
@@ -30,7 +31,7 @@ const refreshes = new Map<string, Promise<Sub2TokenPair>>();
 const cookieOptions = (maxAge?: number): CookieOptions => ({
   httpOnly: true,
   sameSite: "lax",
-  secure: process.env.AUTH_COOKIE_SECURE === "true",
+  secure: getWebsiteRuntimeValue("AUTH_COOKIE_SECURE") === "true",
   path: "/",
   ...(maxAge === undefined ? {} : { maxAge }),
 });

@@ -1,8 +1,11 @@
 .git
 .gitignore
 .next
+.open-next
 .playwright-cli
 .superpowers
+.wrangler
+.wrangler-dry-run*
 node_modules
 output
 tmp

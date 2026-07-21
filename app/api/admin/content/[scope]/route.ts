@@ -1,13 +1,12 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getLiveAdminFromRequest } from "../../../../lib/auth/admin";
-import { parseJson, routeError, WebsiteRequestError } from "../../../../lib/auth/route-utils";
-import { writeSessionCookies, type CookieWriter } from "../../../../lib/auth/session";
+import { jsonResponse, parseJson, routeError, WebsiteRequestError, type WebsiteJsonResponse } from "../../../../lib/auth/route-utils";
+import { writeSessionCookies } from "../../../../lib/auth/session";
+import { getOpenDesignContentDefaults } from "../../../../lib/content/defaults";
 import { contentFieldsForScope } from "../../../../lib/content/schema";
 import { websiteContentStore } from "../../../../lib/content/store";
 import { isContentScope } from "../../../../lib/content/types";
-import { getOpenDesignContentDefaults } from "../../../../lib/openDesignPage";
 
 type RouteContext = { params: Promise<{ scope: string }> };
 
@@ -23,7 +22,7 @@ const resolveScope = async (context: RouteContext) => {
 
 const contentPayload = async (scope: Awaited<ReturnType<typeof resolveScope>>) => {
   const document = await websiteContentStore.read();
-  const defaults = getOpenDesignContentDefaults(scope);
+  const defaults = await getOpenDesignContentDefaults(scope);
   const overrides = document.pages[scope] ?? {};
   return {
     scope,
@@ -39,11 +38,11 @@ const contentPayload = async (scope: Awaited<ReturnType<typeof resolveScope>>) =
 };
 
 const withRotatedCookies = (
-  response: NextResponse,
+  response: WebsiteJsonResponse,
   tokens: Awaited<ReturnType<typeof getLiveAdminFromRequest>>["tokens"],
 ) => {
   if (tokens) {
-    writeSessionCookies(response.cookies as unknown as CookieWriter, tokens, true);
+    writeSessionCookies(response.cookies, tokens, true);
   }
   return response;
 };
@@ -52,7 +51,7 @@ export async function GET(request: Request, context: RouteContext) {
   try {
     const scope = await resolveScope(context);
     const admin = await getLiveAdminFromRequest(request);
-    return withRotatedCookies(NextResponse.json(await contentPayload(scope)), admin.tokens);
+    return withRotatedCookies(jsonResponse(await contentPayload(scope)), admin.tokens);
   } catch (error) {
     return routeError(error);
   }
@@ -67,7 +66,7 @@ export async function PUT(request: Request, context: RouteContext) {
       id: admin.user.id,
       username: admin.user.username,
     });
-    return withRotatedCookies(NextResponse.json(await contentPayload(scope)), admin.tokens);
+    return withRotatedCookies(jsonResponse(await contentPayload(scope)), admin.tokens);
   } catch (error) {
     return routeError(error);
   }

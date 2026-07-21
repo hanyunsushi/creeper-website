@@ -1,4 +1,5 @@
 import type { Sub2Envelope } from "./types";
+import { getWebsiteRuntimeValue } from "../runtime-env";
 
 export type Sub2Fetch = (
   input: string | URL | Request,
@@ -35,10 +36,10 @@ export class Sub2RequestError extends Error {
 }
 
 export const getSub2ApiBaseUrl = () =>
-  (process.env.SUB2_API_BASE_URL || "http://127.0.0.1:8080/api/v1").replace(/\/$/, "");
+  (getWebsiteRuntimeValue("SUB2_API_BASE_URL") || "http://127.0.0.1:8080/api/v1").replace(/\/$/, "");
 
 export const getSub2PublicUrl = () =>
-  (process.env.SUB2_PUBLIC_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
+  (getWebsiteRuntimeValue("SUB2_PUBLIC_URL") || "http://127.0.0.1:8080").replace(/\/$/, "");
 
 export async function requestSub2<T>(
   path: string,

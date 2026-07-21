@@ -80,14 +80,15 @@ const checks = [
     pass: () => {
       const renderer = read("app/components/OpenDesignStaticPage.tsx");
       const parser = read("app/lib/openDesignPage.ts");
+      const compiler = read("scripts/compile-open-design-pages.ts");
       return (
-        parser.includes("public\", \"opendesign-landing") &&
+        compiler.includes('"public", "opendesign-landing"') &&
         parser.includes("contact: \"contact.html\"") &&
         parser.includes("\"pricing-v1\": \"pricing-v1.html\"") &&
-        parser.includes("readFileSync") &&
-        parser.includes("rewriteOpenDesignHtml") &&
-        parser.includes("/opendesign-landing/assets/") &&
-        parser.includes("/opendesign-landing/js/") &&
+        compiler.includes("readFile") &&
+        compiler.includes("rewriteOpenDesignHtml") &&
+        parser.includes("compiled-open-design") &&
+        !parser.includes("node:fs") &&
         renderer.includes("dangerouslySetInnerHTML") &&
         renderer.includes("next/script") &&
         renderer.includes("page-component-ready")
@@ -198,7 +199,7 @@ const checks = [
         parser.includes("replaceTopbar(rawBody, getPageTopbarMarkup(page, topbarMarkup))") &&
         !read("public/opendesign-landing/docs.html").includes("docs-article-rail__title") &&
         read("public/opendesign-landing/css/site.css").includes("left: clamp(20px, 2.5vw, 40px)") &&
-        parser.includes("getCanonicalTopbarMarkup(user)") &&
+        parser.includes("authenticatedNavActions(user, sub2PublicUrl)") &&
         parser.includes("<(header|div)\\b") &&
         read("public/opendesign-landing/css/site.css").includes("z-index: 120 !important") &&
         !topbar.includes("nav-pillars") &&
@@ -508,15 +509,21 @@ const checks = [
       const parser = read("app/lib/openDesignPage.ts");
       const render = read("app/lib/content/render.ts");
       const schema = read("app/lib/content/schema.ts");
-      const store = read("app/lib/content/store.ts");
+      const fileStore = read("app/lib/content/file-store.ts");
+      const d1Store = read("app/lib/content/d1-store.ts");
+      const migration = read("migrations/0001_website_content.sql");
       return (
         parser.includes("unstable_noStore") &&
-        parser.includes("applyContentOverrides") &&
+        parser.includes("renderContentMarkers") &&
+        parser.includes("escapeHtmlText") &&
         render.includes('from "cheerio"') &&
         render.includes(".text(values[field.id])") &&
         schema.includes("Unknown content field") &&
-        store.includes("copyFile(this.contentPath, previousTemporaryPath)") &&
-        store.includes("rename(temporaryPath, this.contentPath)")
+        fileStore.includes("copyFile(this.contentPath, previousTemporaryPath)") &&
+        fileStore.includes("rename(temporaryPath, this.contentPath)") &&
+        d1Store.includes("UPDATE website_content_documents") &&
+        d1Store.includes("parseContentDocument") &&
+        migration.includes("CREATE TRIGGER website_content_retain_previous")
       );
     },
   },

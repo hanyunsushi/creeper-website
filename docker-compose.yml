@@ -11,15 +11,9 @@ services:
     environment:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
-      EMAIL_USER: ${EMAIL_USER:-}
-      EMAIL_PASS: ${EMAIL_PASS:-}
-      SMTP_HOST: ${SMTP_HOST:-smtp.resend.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USERNAME: ${SMTP_USERNAME:-resend}
-      SMTP_PASSWORD_FILE: /run/secrets/website_resend_smtp_password
-      SMTP_FROM: ${SMTP_FROM:-bonjour@kreeper.cc}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Kreeper & Co}
-      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      RESEND_API_KEY_FILE: /run/secrets/website_resend_api_key
+      RESEND_FROM: ${RESEND_FROM:-bonjour@kreeper.cc}
+      RESEND_FROM_NAME: ${RESEND_FROM_NAME:-Kreeper & Co}
       CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO:-bonjour@creeperxmail.dpdns.org}
       SUB2_API_BASE_URL: ${SUB2_API_BASE_URL:-http://host.docker.internal:8080/api/v1}
       SUB2_PUBLIC_URL: ${SUB2_PUBLIC_URL:-http://127.0.0.1:8080}
@@ -28,8 +22,8 @@ services:
     volumes:
       - website_content:/app/data
     secrets:
-      - source: website_resend_smtp_password
-        target: website_resend_smtp_password
+      - source: website_resend_api_key
+        target: website_resend_api_key
     healthcheck:
       test:
         [
@@ -47,5 +41,5 @@ volumes:
   website_content:
 
 secrets:
-  website_resend_smtp_password:
+  website_resend_api_key:
     file: ${WEBSITE_RESEND_SECRET_FILE:-/Users/hinaw/website-secrets/website-resend-smtp-password}

@@ -84,14 +84,27 @@ export default function OpenDesignInlineContentEditor({
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("edit") === "content";
     if (!requested) return;
-    if (initialUser?.role !== "admin") {
-      if (!initialUser) {
-        const next = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-        window.location.assign(`/login?next=${encodeURIComponent(next)}`);
-      }
+    if (initialUser?.role === "admin") {
+      setEnabled(true);
       return;
     }
-    setEnabled(true);
+
+    let active = true;
+    void fetchJson<{ user: AdminUser }>("/api/auth/me")
+      .then(({ user }) => {
+        if (!active) return;
+        if (user.role === "admin") {
+          setEnabled(true);
+          return;
+        }
+        window.location.assign("/");
+      })
+      .catch(() => {
+        if (!active) return;
+        const next = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.location.assign(`/login?next=${encodeURIComponent(next)}`);
+      });
+    return () => { active = false; };
   }, [initialUser]);
 
   useEffect(() => {

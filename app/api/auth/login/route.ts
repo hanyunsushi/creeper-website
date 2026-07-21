@@ -1,12 +1,10 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { loginWithSub2, toPublicAuthPayload } from "../../../lib/auth/flows";
-import { parseJson, routeError } from "../../../lib/auth/route-utils";
+import { jsonResponse, parseJson, routeError } from "../../../lib/auth/route-utils";
 import {
   writeSessionCookies,
   writeTwoFactorCookie,
-  type CookieWriter,
 } from "../../../lib/auth/session";
 
 const loginInput = z.object({
@@ -20,8 +18,8 @@ const loginInput = z.object({
 export async function POST(request: Request) {
   try {
     const result = await loginWithSub2(await parseJson(request, loginInput));
-    const response = NextResponse.json(toPublicAuthPayload(result));
-    const writer = response.cookies as unknown as CookieWriter;
+    const response = jsonResponse(toPublicAuthPayload(result));
+    const writer = response.cookies;
     if (result.kind === "two-factor") {
       if (!result.tempToken) throw new Error("Kreeper & AI 未返回临时双重验证凭据");
       writeTwoFactorCookie(writer, result.tempToken);

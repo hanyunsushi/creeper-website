@@ -36,7 +36,8 @@ test("the authenticated username opens a role-aware account menu", () => {
   assert.match(source, /href="\/\?edit=content"[^>]*data-testid="auth-admin-link"/);
   assert.match(source, /data-testid="auth-sub2-dashboard"/);
   assert.match(topbarSource, /<a class="mega-card" href="\/\?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案<\/strong><\/a>/);
-  assert.match(topbarSource, /<a class="mega-card" href="\$\{escapeHtml\(`\$\{getSub2PublicUrl\(\)\}\/admin\/dashboard`\)\}"/);
+  assert.match(topbarSource, /<a class="mega-card" href="\$\{escapeHtml\(`\$\{sub2PublicUrl\}\/admin\/dashboard`\)\}"/);
+  assert.match(topbarSource, /sub2PublicUrl = getSub2PublicUrl\(\)/);
   assert.match(topbarSource, /data-testid="auth-logout"><strong>退出登录<\/strong><\/button>/);
   assert.match(source, /<strong>编辑网站文案<\/strong>/);
   assert.match(source, /<strong>退出登录<\/strong>/);
@@ -58,6 +59,14 @@ test("the runtime starts from server-rendered account state before synchronizing
   assert.match(source, /initialUser \? \{ status: "authenticated", user: initialUser \} : \{ status: "anonymous" \}/);
   assert.match(source, /host\.replaceChildren\(\)/);
   assert.match(source, /sameUser\(current\.user, result\.user\)/);
+});
+
+test("the static Cloudflare shell can authorize inline editing after hydration", () => {
+  const source = readFileSync("app/components/OpenDesignInlineContentEditor.tsx", "utf8");
+
+  assert.match(source, /fetchJson<\{ user: AdminUser \}>\("\/api\/auth\/me"\)/);
+  assert.match(source, /user\.role === "admin"/);
+  assert.match(source, /setEnabled\(true\)/);
 });
 
 test("login submits agreement state and registration sends no promo code", () => {

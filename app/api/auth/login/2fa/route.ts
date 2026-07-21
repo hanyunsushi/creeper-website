@@ -1,12 +1,10 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { getRequestCookie, parseJson, routeError, WebsiteRequestError } from "../../../../lib/auth/route-utils";
+import { getRequestCookie, jsonResponse, parseJson, routeError, WebsiteRequestError } from "../../../../lib/auth/route-utils";
 import {
   clearTwoFactorCookie,
   SESSION_COOKIE_NAMES,
   writeSessionCookies,
-  type CookieWriter,
 } from "../../../../lib/auth/session";
 import { requestSub2 } from "../../../../lib/sub2/client";
 import type { Sub2AuthResponse } from "../../../../lib/sub2/types";
@@ -25,8 +23,8 @@ export async function POST(request: Request) {
       method: "POST",
       body: { temp_token: tempToken, totp_code: input.totp_code },
     });
-    const response = NextResponse.json({ authenticated: true, user: result.user });
-    const writer = response.cookies as unknown as CookieWriter;
+    const response = jsonResponse({ authenticated: true, user: result.user });
+    const writer = response.cookies;
     writeSessionCookies(writer, result, input.remember);
     clearTwoFactorCookie(writer);
     return response;
