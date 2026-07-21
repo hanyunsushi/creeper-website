@@ -164,6 +164,14 @@ test("docs citation links jump to their reference without inheriting smooth page
   assert.match(initDocsRuntime, /if \(scrollReferenceIntoView\(link\)\) event\.preventDefault\(\)/);
 });
 
+test("docs citations are underlined only on hover or keyboard focus", () => {
+  assert.match(docsHtml, /\.docs-report-article a\.ra-cite\s*\{[^}]*text-decoration:\s*none/s);
+  assert.match(
+    docsHtml,
+    /\.docs-report-article a\.ra-cite:hover,[\s\S]*\.docs-report-article a\.ra-cite:focus-visible\s*\{[^}]*text-decoration:\s*underline/s,
+  );
+});
+
 test("docs article search filters route links and opens the first match", () => {
   assert.match(initDocsRuntime, /\[data-docs-article-search\]/);
   assert.match(initDocsRuntime, /var articleSearchIndex = \{\}/);
@@ -200,10 +208,36 @@ test("docs search focus follows the canonical contact form treatment", () => {
 test("docs right rail routes section links to headings and reserves the top control for page top", () => {
   assert.match(initDocsRuntime, /function scrollSectionHeadingIntoView\(link\)/);
   assert.match(initDocsRuntime, /target\.querySelector\("h1, h2, h3, h4, h5"\) \|\| target/);
+  assert.match(initDocsRuntime, /function scrollWindowSmoothly\(top\)/);
+  assert.match(initDocsRuntime, /window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches/);
+  assert.match(initDocsRuntime, /behavior:\s*reducedMotion \? "auto" : "smooth"/);
+  assert.match(initDocsRuntime, /function scrollSectionHeadingIntoView\(link\)[\s\S]*scrollWindowSmoothly\(top\)/s);
   assert.match(initDocsRuntime, /sectionLinks\.forEach\(function \(link\)/);
   assert.match(initDocsRuntime, /window\.history\.pushState\(null, "", "#" \+ target\.id\)/);
   assert.match(initDocsRuntime, /sectionRailTop\.addEventListener\("click"/);
   assert.match(initDocsRuntime, /scrollWindowImmediately\(0\)/);
+});
+
+test("docs keeps left article routing immediate while the right section rail is smooth", () => {
+  const articleScrollRuntime = initDocsRuntime.slice(
+    initDocsRuntime.indexOf("function scrollArticleToTop()"),
+    initDocsRuntime.indexOf("function scrollReferenceIntoView(link)"),
+  );
+  const referenceScrollRuntime = initDocsRuntime.slice(
+    initDocsRuntime.indexOf("function scrollReferenceIntoView(link)"),
+    initDocsRuntime.indexOf("function scrollSectionHeadingIntoView(link)"),
+  );
+  const sectionScrollRuntime = initDocsRuntime.slice(
+    initDocsRuntime.indexOf("function scrollSectionHeadingIntoView(link)"),
+    initDocsRuntime.indexOf("function setDocsArticle(nextArticle, options)"),
+  );
+
+  assert.match(articleScrollRuntime, /scrollWindowImmediately\(top\)/);
+  assert.doesNotMatch(articleScrollRuntime, /scrollWindowSmoothly/);
+  assert.match(referenceScrollRuntime, /scrollWindowImmediately\(top\)/);
+  assert.doesNotMatch(referenceScrollRuntime, /scrollWindowSmoothly/);
+  assert.match(sectionScrollRuntime, /scrollWindowSmoothly\(top\)/);
+  assert.doesNotMatch(sectionScrollRuntime, /scrollWindowImmediately/);
 });
 
 test("legacy React header system is physically absent while the canonical Open Design topbar remains", () => {

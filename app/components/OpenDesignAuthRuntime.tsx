@@ -300,8 +300,8 @@ function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onL
           <div className="mega mega-single auth-account-paper">
             {user.role === "admin" ? (
               <>
-                <a className="mega-card" href="/admin" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
-                  <strong>网站后台</strong>
+                <a className="mega-card" href="/?edit=content" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
+                  <strong>编辑网站文案</strong>
                 </a>
                 {dashboardUrl ? (
                   <a className="mega-card" href={dashboardUrl} target="_blank" rel="noreferrer" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-sub2-dashboard">
@@ -529,7 +529,7 @@ export default function OpenDesignAuthRuntime({
         const next = new URLSearchParams(window.location.search).get("next");
         const destination = next?.startsWith("/") && !next.startsWith("//")
           ? next
-          : result.user?.role === "admin" ? "/admin" : "/";
+          : result.user?.role === "admin" ? "/?edit=content" : "/";
         window.location.assign(destination);
       } catch (error) {
         setStatus(form, error instanceof Error ? error.message : "请求失败，请稍后重试。", "error");

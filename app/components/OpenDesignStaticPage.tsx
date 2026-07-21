@@ -2,10 +2,15 @@ import Script from "next/script";
 import { DocsArticleSlug } from "../lib/docsArticles";
 import { OpenDesignPageName, parseOpenDesignPage } from "../lib/openDesignPage";
 import { getInitialTopbarUser } from "../lib/auth/topbar-session";
+import { isContentScope, type ContentScope } from "../lib/content/types";
 import OpenDesignAuthRuntime from "./OpenDesignAuthRuntime";
+import OpenDesignInlineContentEditor from "./OpenDesignInlineContentEditor";
 import OpenDesignStaticPageRuntime from "./OpenDesignStaticPageRuntime";
 
 export type OpenDesignStaticPageName = Exclude<OpenDesignPageName, "index">;
+
+const contentScopesForPage = (page: OpenDesignStaticPageName): ContentScope[] =>
+  isContentScope(page) ? ["global", page] : ["global"];
 
 export default async function OpenDesignStaticPage({
   page,
@@ -26,6 +31,7 @@ export default async function OpenDesignStaticPage({
     >
       <OpenDesignStaticPageRuntime page={page} />
       <OpenDesignAuthRuntime page={page} initialUser={initialUser} />
+      {initialUser?.role === "admin" ? <OpenDesignInlineContentEditor scopes={contentScopesForPage(page)} initialUser={initialUser} /> : null}
       <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260718-2" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}

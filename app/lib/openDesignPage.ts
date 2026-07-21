@@ -137,7 +137,7 @@ const escapeHtml = (value: string) =>
 const authenticatedNavActions = (user: CanonicalTopbarUser) => {
   const accountName = escapeHtml(user.username || user.email);
   const adminAction = user.role === "admin"
-    ? `<a class="mega-card" href="/admin" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>网站后台</strong></a>
+    ? `<a class="mega-card" href="/?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案</strong></a>
               <a class="mega-card" href="${escapeHtml(`${getSub2PublicUrl()}/admin/dashboard`)}" target="_blank" rel="noreferrer" role="menuitem" tabindex="-1" data-testid="auth-sub2-dashboard"><strong>Kreeper &amp; AI 后台</strong></a>`
     : "";
 

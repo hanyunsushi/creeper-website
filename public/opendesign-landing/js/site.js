@@ -721,6 +721,15 @@
       else documentElement.style.removeProperty("scroll-behavior");
     }
 
+    function scrollWindowSmoothly(top) {
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: Math.max(0, top),
+        left: 0,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+
     function scrollArticleToTop() {
       if (!articleMain) return;
       var topbar = root.querySelector("[data-topbar]");
@@ -753,7 +762,7 @@
       var topbar = root.querySelector("[data-topbar]");
       var topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
       var top = heading.getBoundingClientRect().top + window.scrollY - topbarHeight - 16;
-      scrollWindowImmediately(top);
+      scrollWindowSmoothly(top);
       var nav = link.closest("[data-docs-section-rail]");
       if (nav) setActiveSection(Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']")), target.id);
       if (window.location.hash !== "#" + target.id) window.history.pushState(null, "", "#" + target.id);

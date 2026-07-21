@@ -18,6 +18,8 @@ const globals = readFileSync("app/globals.css", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const topbar = readFileSync("app/lib/openDesignPage.ts", "utf8");
 const baseLanding = readFileSync("app/components/OpenDesignBaseLanding.tsx", "utf8");
+const audioContext = readFileSync("app/context/AudioContext.tsx", "utf8");
+const cardReveal = readFileSync("app/components/CardRevealController.tsx", "utf8");
 const globeBridge = readFileSync("app/components/OpenDesignGlobeScrollBridge.tsx", "utf8");
 const smoothScroll = readFileSync("app/components/OpenDesignSmoothScroll.tsx", "utf8");
 const whoWeAre = readFileSync("app/components/WhoWeAre.tsx", "utf8");
@@ -44,6 +46,13 @@ const methodMotionPath = "app/components/OpenDesignMethodMotion.tsx";
 const methodMotion = existsSync(methodMotionPath) ? readFileSync(methodMotionPath, "utf8") : "";
 const handRefinementPath = "scripts/refine-co-creation-hand-masks.py";
 const handRefinement = existsSync(handRefinementPath) ? readFileSync(handRefinementPath, "utf8") : "";
+
+test("global mutation observers ignore stale transition roots", () => {
+  assert.match(audioContext, /if \(observationRoot instanceof Node\)/);
+  assert.match(cardReveal, /if \(observationRoot instanceof Node\)/);
+  assert.doesNotMatch(audioContext, /if \(observationRoot\) \{/);
+  assert.doesNotMatch(cardReveal, /if \(observationRoot\) \{/);
+});
 
 test("homepage hero types the approved bilingual titles character by character", () => {
   assert.match(

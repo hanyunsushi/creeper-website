@@ -18,7 +18,6 @@ const authRuntime = readFileSync("app/components/OpenDesignAuthRuntime.tsx", "ut
 const smoothScrollRuntime = readFileSync("app/components/OpenDesignSmoothScroll.tsx", "utf8");
 const baseLanding = readFileSync("app/components/OpenDesignBaseLanding.tsx", "utf8");
 const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8");
-const adminPage = readFileSync("app/admin/page.tsx", "utf8");
 const openDesignSiteScriptPages = [
   "index.html",
   "contact.html",
@@ -141,7 +140,7 @@ test("every static start-collaboration action opens contact", () => {
 });
 
 test("Open Design pages version the shared stylesheet so releases bypass stale public caches", () => {
-  for (const source of [baseLanding, staticPage, adminPage]) {
+  for (const source of [baseLanding, staticPage]) {
     assert.match(source, /href="\/opendesign-landing\/css\/site\.css\?v=20260718-2"/);
     assert.doesNotMatch(source, /href="\/opendesign-landing\/css\/site\.css"/);
   }
@@ -152,8 +151,6 @@ test("Open Design pages version the shared runtime so behavior releases bypass s
     assert.match(source, /src="\.\/js\/site\.js\?v=20260720-1"/);
     assert.doesNotMatch(source, /src="\.\/js\/site\.js"/);
   }
-  assert.match(adminPage, /src="\/opendesign-landing\/js\/site\.js\?v=20260720-1"/);
-  assert.doesNotMatch(adminPage, /src="\/opendesign-landing\/js\/site\.js"/);
 });
 
 test("static logo and installed app icons use the refreshed clay mark", () => {

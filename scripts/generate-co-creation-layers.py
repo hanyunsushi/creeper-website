@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+import sys
+from PIL import Image, ImageDraw, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,20 @@ BASE_FILES = {
     "publish": "co-creation-publish-clean-plate-v2.png",
     "review": "co-creation-review-clean-plate-v2.png",
 }
+
+REFINED_INPUTS = [
+    "plan/left-hand-alpha.png",
+    "plan/left-hand-rgba.png",
+    "plan/right-hand-alpha.png",
+    "plan/right-hand-rgba.png",
+    "publish/hand-alpha.png",
+    "publish/hand-token-alpha.png",
+    "review/hand-alpha.png",
+    "vision/plan-left-hand.png",
+    "vision/plan-right-hand.png",
+    "vision/publish-hand.png",
+    "vision/review-hand.png",
+]
 
 
 SPECS = {
@@ -89,12 +104,6 @@ SPECS = {
     },
 }
 
-CORRECTION_MASKS = {
-    "publish": [("polygon", [(735, 775), (1218, 785), (1228, 1230), (964, 1245), (735, 1004)])],
-    "review": [("ellipse", (990, 178, 1110, 300))],
-}
-
-
 def scale_point(point, sx, sy):
     return round(point[0] * sx), round(point[1] * sy)
 
@@ -114,6 +123,15 @@ def draw_shapes(size, shapes, source_size):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--verify":
+        required = [ASSETS / spec["source"] for spec in SPECS.values()]
+        required.extend(CLEAN_PLATES / filename for filename in BASE_FILES.values())
+        required.extend(MASK_OUTPUT / path for path in REFINED_INPUTS)
+        missing = [str(path) for path in required if not path.exists()]
+        if missing:
+            raise SystemExit("Missing co-creation generator inputs:\n" + "\n".join(missing))
+        return
+
     OUTPUT.mkdir(parents=True, exist_ok=True)
     MASK_OUTPUT.mkdir(parents=True, exist_ok=True)
     for mode, spec in SPECS.items():
@@ -137,16 +155,6 @@ def main():
                 mask = Image.composite(Image.new("L", source.size, 0), mask, cut)
             raw_masks[name] = mask
 
-        union = Image.new("L", source.size, 0)
-        for mask in raw_masks.values():
-            union = ImageChops.lighter(union, mask)
-        expanded = union.filter(ImageFilter.MaxFilter(17))
-        edit_mask = Image.new("RGBA", source.size, (255, 255, 255, 255))
-        edit_mask.putalpha(Image.eval(expanded, lambda value: 255 - value))
-        mask_dir = MASK_OUTPUT / mode
-        mask_dir.mkdir(parents=True, exist_ok=True)
-        edit_mask.save(mask_dir / "edit-mask.png", optimize=True)
-
         for name, mask in raw_masks.items():
             alpha = mask.filter(ImageFilter.GaussianBlur(1.2))
             refined_rgba = MASK_OUTPUT / mode / f"{name}-rgba.png"
@@ -154,15 +162,6 @@ def main():
             layer = Image.new("RGBA", source.size, (0, 0, 0, 0))
             layer.paste(layer_source, (0, 0), alpha)
             layer.save(mode_dir / f"{name}.png", optimize=True)
-
-    for mode, shapes in CORRECTION_MASKS.items():
-        size = (1254, 1254)
-        correction = draw_shapes(size, shapes, size).filter(ImageFilter.MaxFilter(13))
-        mask = Image.new("RGBA", size, (255, 255, 255, 255))
-        mask.putalpha(Image.eval(correction, lambda value: 255 - value))
-        mask_dir = MASK_OUTPUT / mode
-        mask_dir.mkdir(parents=True, exist_ok=True)
-        mask.save(mask_dir / "base-correction-mask.png", optimize=True)
 
     for mode, filename in BASE_FILES.items():
         source = Image.open(CLEAN_PLATES / filename).convert("RGB")

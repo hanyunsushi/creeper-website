@@ -451,38 +451,33 @@ const checks = [
     },
   },
   {
-    name: "admin workbench uses the existing Open Design surface and stable controls",
+    name: "admin copy editing uses the rendered Open Design pages and stable controls",
     pass: () => {
       const page = read("app/admin/page.tsx");
-      const editor = read("app/admin/AdminContentEditor.tsx");
-      const css = read("app/admin/admin.css");
+      const editor = read("app/components/OpenDesignInlineContentEditor.tsx");
+      const base = read("app/components/OpenDesignBaseLanding.tsx");
+      const staticPage = read("app/components/OpenDesignStaticPage.tsx");
+      const css = read("app/globals.css");
       return (
-        page.includes('href="/opendesign-landing/css/site.css?v=20260718-2"') &&
-        page.includes('import { addTopbarPageTitle, getCanonicalTopbar } from "../lib/openDesignPage"') &&
+        page.includes('import { redirect } from "next/navigation"') &&
         page.includes("const initialUser = await getInitialTopbarUser()") &&
-        page.includes('addTopbarPageTitle(await getCanonicalTopbar(initialUser), "后台", "admin-topbar-title")') &&
-        page.includes("dangerouslySetInnerHTML={{ __html: topbar }}") &&
-        page.includes('<OpenDesignAuthRuntime page="admin" initialUser={initialUser} />') &&
-        page.includes("AdminContentEditor") &&
-        editor.includes('data-testid="admin-save"') &&
-        editor.includes('data-testid="admin-preview"') &&
-        !editor.includes("admin-toolbar") &&
-        !editor.includes('data-testid="admin-logout"') &&
+        page.includes('redirect("/?edit=content")') &&
+        base.includes('<OpenDesignInlineContentEditor scopes={["global", "home"]} initialUser={initialUser} />') &&
+        staticPage.includes("<OpenDesignInlineContentEditor") &&
+        editor.includes('data-testid="inline-content-editor"') &&
+        editor.includes('data-testid="inline-edit-save"') &&
+        editor.includes('data-testid="inline-edit-reset"') &&
+        editor.includes('data-testid="inline-edit-cancel"') &&
+        editor.includes('data-testid="inline-edit-exit"') &&
         editor.includes('className="btn primary"') &&
-        editor.includes('className="btn secondary"') &&
         editor.includes('className="btn tiny"') &&
-        !editor.includes("admin-button") &&
-        css.includes("--admin-page: #faf9f5") &&
-        css.includes("--admin-focus: #2c84db") &&
-        css.includes("grid-template-columns: 220px minmax(0, 1fr)") &&
-        css.includes("left: calc(clamp(20px, 2.5vw, 40px) + 220px)") &&
-        css.includes("position: sticky") &&
-        css.includes("top: 104px") &&
-        css.includes("min-height: 32px") &&
-        css.includes("font-size: 14px") &&
-        css.includes("border-radius: 8px") &&
-        !editor.includes("admin-rail__identity") &&
-        !css.includes(".admin-button")
+        editor.includes("/api/admin/content/${active.field.scope}") &&
+        css.includes('html.od-content-editing [data-content-editable="true"]') &&
+        css.includes("outline-color: var(--focus)") &&
+        css.includes(".od-inline-editor") &&
+        css.includes("border: 1px solid var(--border-subtle)") &&
+        css.includes("border-radius: 16px") &&
+        !css.includes(".admin-root")
       );
     },
   },

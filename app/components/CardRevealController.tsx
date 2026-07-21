@@ -61,7 +61,7 @@ export default function CardRevealController() {
     registerTargets();
 
     const mutationObserver = new MutationObserver(registerTargets);
-    if (observationRoot) {
+    if (observationRoot instanceof Node) {
       mutationObserver.observe(observationRoot, { childList: true, subtree: true });
     }
 

@@ -45,7 +45,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       })
     })
 
-    if (observationRoot) {
+    if (observationRoot instanceof Node) {
       observer.observe(observationRoot, { childList: true, subtree: true })
     }
 

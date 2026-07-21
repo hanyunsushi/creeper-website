@@ -4,6 +4,7 @@ import { getInitialTopbarUser } from "../lib/auth/topbar-session";
 import OpenDesignAuthRuntime from "./OpenDesignAuthRuntime";
 import OpenDesignGlobeScrollBridge from "./OpenDesignGlobeScrollBridge";
 import OpenDesignHomeSlots from "./OpenDesignHomeSlots";
+import OpenDesignInlineContentEditor from "./OpenDesignInlineContentEditor";
 import OpenDesignMethodMotion from "./OpenDesignMethodMotion";
 import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll";
 
@@ -41,6 +42,7 @@ export default async function OpenDesignBaseLanding() {
       <OpenDesignSmoothScroll />
       <OpenDesignGlobeScrollBridge />
       <OpenDesignAuthRuntime page="index" initialUser={initialUser} />
+      {initialUser?.role === "admin" ? <OpenDesignInlineContentEditor scopes={["global", "home"]} initialUser={initialUser} /> : null}
       <link rel="stylesheet" href="/opendesign-landing/css/site.css?v=20260718-2" />
       <Script src="/opendesign-landing/js/lottie.min.js" strategy="beforeInteractive" />
       {parsed.description ? <meta name="description" content={parsed.description} /> : null}

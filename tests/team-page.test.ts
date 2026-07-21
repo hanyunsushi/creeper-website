@@ -67,47 +67,63 @@ test("career grid preserves the reference hover, focus, and portrait contracts",
   assert.match(teamHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*transition:\s*none/s);
 });
 
-test("career page continues with the Cloudflare-inspired middle-section sequence", () => {
+test("career page keeps only the reviewed middle-section sequence", () => {
   const sectionIds = $("main > section[data-career-reference]")
     .map((_, section) => $(section).attr("data-od-id"))
     .get();
 
   assert.deepEqual(sectionIds, [
-    "career-principles",
     "career-openings",
     "career-capabilities",
     "career-process",
-    "career-work-modes",
     "career-life",
     "career-support",
   ]);
-  assert.equal($("[data-od-id='career-principles'] .career-principle").length, 3);
+  assert.equal($("[data-od-id='career-principles']").length, 0);
+  assert.equal($("[data-od-id='career-work-modes']").length, 0);
   assert.equal($("[data-od-id='career-openings'] .career-opening-row").length, 4);
+  assert.equal($("[data-od-id='career-openings'] a").length, 0);
   assert.equal($("[data-od-id='career-capabilities'] .career-capability").length, 6);
+  assert.equal($("[data-od-id='career-capabilities'] .career-capability-card").length, 1);
+  assert.equal($("[data-od-id='career-capabilities'] .career-capability-marker").length, 6);
+  assert.equal($("[data-od-id='career-capabilities'] .career-capability-rail li").length, 6);
+  assert.equal(
+    $("[data-od-id='career-capabilities'] img[src='/opendesign-landing/assets/team-shared-capabilities-gpt-image-2.png']").length,
+    1,
+  );
   assert.equal($("[data-od-id='career-process'] .career-process-step").length, 5);
-  assert.equal($("[data-od-id='career-work-modes'] .career-work-mode").length, 3);
   assert.equal($("[data-od-id='career-support'] .career-support-item").length, 6);
+  assert.equal($("#career-support-title").text(), "我们的福利");
   assert.equal($("[data-od-id='career-life'] img[src='/opendesign-landing/assets/about.png']").length, 1);
-  assert.equal($("[data-od-id='career-openings'] a[href='./contact.html']").length, 4);
+  assert.doesNotMatch(teamHtml, /认识彼此|一起工作的原则|我们怎样一起工作|让专业持续发生/);
   assert.doesNotMatch(teamHtml, /career-globe|career-orange-cta|Build without boundaries|Cloudflare Capabilities/);
 });
 
 test("career reference sections share one paper background and use distinct editorial compositions", () => {
-  assert.match(teamHtml, /\.career-reference-section\s*\{[^}]*border-top:\s*1px solid var\(--border-soft\)/s);
+  assert.doesNotMatch(teamHtml, /\.career-reference-section\s*\{[^}]*border-top:/s);
   assert.match(teamHtml, /\.career-reference-section\s*\{[^}]*background:\s*var\(--page\)/s);
   assert.equal($(".career-reference-section--soft, .career-reference-section--life").length, 0);
   assert.doesNotMatch(teamHtml, /\.career-reference-section--(?:soft|life)\s*\{[^}]*background:/s);
-  assert.match(teamHtml, /\.career-principles-grid\s*\{[^}]*grid-template-columns:\s*repeat\(12, minmax\(0, 1fr\)\)/s);
-  assert.match(teamHtml, /\.career-capability-grid\s*\{[^}]*grid-template-columns:\s*repeat\(12, minmax\(0, 1fr\)\)/s);
-  assert.match(teamHtml, /\.career-capability:nth-child\(3n \+ 1\)\s*\{[^}]*grid-column:\s*span 7/s);
-  assert.match(teamHtml, /\.career-work-mode-grid\s*\{[^}]*border-top:\s*1px solid var\(--border\)/s);
-  assert.match(teamHtml, /\.career-work-mode\s*\{[^}]*grid-template-columns:\s*64px minmax\(180px, \.55fr\) minmax\(0, 1fr\)/s);
+  assert.match(teamHtml, /\.career-capability-card\s*\{[^}]*border:\s*1px solid var\(--border\)[^}]*border-radius:\s*16px[^}]*overflow:\s*hidden/s);
+  assert.match(teamHtml, /\.career-capability-card\s*\{[^}]*background:\s*var\(--panel\)[^}]*color:\s*var\(--fg\)/s);
+  assert.match(teamHtml, /\.career-capability-card \.career-capabilities-header \.kicker,[\s\S]*color:\s*var\(--fg\)/s);
+  assert.match(teamHtml, /\.career-capability-card \.career-capability p\s*\{[^}]*color:\s*var\(--fg\)/s);
+  assert.match(teamHtml, /\.career-capability-layout\s*\{[^}]*grid-template-columns:\s*78px minmax\(0, 1\.1fr\) minmax\(320px, \.9fr\)/s);
+  assert.match(teamHtml, /\.career-capability-plate img\s*\{[^}]*aspect-ratio:\s*1 \/ 1[^}]*object-fit:\s*cover/s);
+  assert.match(teamHtml, /\.career-capability\s*\{[^}]*grid-template-columns:\s*44px minmax\(0, 1fr\)/s);
+  assert.match(teamHtml, /\.career-process-list\s*\{[^}]*max-width:\s*640px[^}]*margin:\s*0 auto[^}]*position:\s*relative/s);
+  assert.match(teamHtml, /\.career-process-step\s*\{[^}]*align-items:\s*center/s);
+  assert.match(teamHtml, /\.career-process-list::before\s*\{[^}]*left:\s*23px/s);
   assert.match(teamHtml, /\.career-support-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
   assert.match(teamHtml, /\.career-support-item\s*\{[^}]*grid-template-columns:\s*48px minmax\(0, 1fr\)/s);
   assert.match(teamHtml, /\.career-life-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, \.86fr\) minmax\(0, 1\.14fr\)/s);
   assert.match(teamHtml, /\.career-life-media\s*\{[^}]*display:\s*grid;[^}]*grid-template-rows:\s*minmax\(0, 1fr\) auto/s);
-  assert.match(teamHtml, /@media \(max-width:\s*760px\)[\s\S]*\.career-principles-grid,[\s\S]*\.career-capability-grid,[\s\S]*\.career-support-grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
-  assert.match(teamHtml, /@media \(max-width:\s*760px\)[\s\S]*\.career-capability:nth-child\(3n \+ 1\),[\s\S]*\.career-capability:nth-child\(5\)\s*\{[^}]*grid-column:\s*auto/s);
+  assert.match(teamHtml, /@media \(max-width:\s*760px\)[\s\S]*\.career-capability-layout\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(teamHtml, /@media \(max-width:\s*760px\)[\s\S]*\.career-support-grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
   assert.match(teamHtml, /@media \(max-width:\s*760px\)[\s\S]*\.career-life-layout\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(teamHtml, /\.career-capability h3,[\s\S]*\.career-capability p\s*\{[^}]*text-decoration:\s*underline[^}]*text-decoration-color:\s*transparent[^}]*text-underline-offset:\s*\.2em/s);
+  assert.match(teamHtml, /@media \(hover:\s*hover\)[\s\S]*\.career-capability:hover h3,[\s\S]*\.career-capability:hover p\s*\{[^}]*text-decoration-color:\s*currentColor/s);
+  assert.doesNotMatch(teamHtml, /career-capability--focus/);
+  assert.doesNotMatch(teamHtml, /\.career-capability-marker--05\s*\{[^}]*color:\s*var\(--accent\)/s);
   assert.doesNotMatch(teamHtml, /#f48120|#faad3d|linear-gradient|radial-gradient/);
 });
