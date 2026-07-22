@@ -71,12 +71,16 @@ test("Cloudflare production vars keep auth on Sub2API and secure cookies", async
   assert.doesNotMatch(wrangler, /RESEND_API_KEY\s*:/);
 });
 
-test("production and isolated SaaS test hosts use exact Worker routes", async () => {
+test("production and isolated SaaS hosts use exact Worker routes", async () => {
   const wrangler = await readOptional("wrangler.jsonc");
   assert.match(wrangler, /"pattern":\s*"www\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc"/);
   assert.match(
     wrangler,
     /"pattern":\s*"edge-test\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc\.cd"/,
+  );
+  assert.match(
+    wrangler,
+    /"pattern":\s*"www\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc\.cd"/,
   );
   assert.doesNotMatch(wrangler, /"pattern":\s*"kreeper\.cc"/);
   assert.doesNotMatch(wrangler, /"pattern":\s*"\*\/\*"/);
