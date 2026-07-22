@@ -54,20 +54,6 @@
 		"RESEND_FROM_NAME": "Kreeper & Co",
 		"CONTACT_EMAIL_TO": "bonjour@creeperxmail.dpdns.org"
 	},
-	"routes": [
-		{
-			"pattern": "www.kreeper.cc/*",
-			"zone_name": "kreeper.cc"
-		},
-		{
-			"pattern": "edge-test.kreeper.cc/*",
-			"zone_name": "kreeper.cc.cd"
-		},
-		{
-			"pattern": "www.kreeper.cc/*",
-			"zone_name": "kreeper.cc.cd"
-		}
-	],
 	"observability": {
 		"enabled": true,
 		"head_sampling_rate": 1

@@ -71,19 +71,11 @@ test("Cloudflare production vars keep auth on Sub2API and secure cookies", async
   assert.doesNotMatch(wrangler, /RESEND_API_KEY\s*:/);
 });
 
-test("production and isolated SaaS hosts use exact Worker routes", async () => {
+test("Worker routes remain dashboard-managed instead of Wrangler-managed", async () => {
   const wrangler = await readOptional("wrangler.jsonc");
-  assert.match(wrangler, /"pattern":\s*"www\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc"/);
-  assert.match(
-    wrangler,
-    /"pattern":\s*"edge-test\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc\.cd"/,
-  );
-  assert.match(
-    wrangler,
-    /"pattern":\s*"www\.kreeper\.cc\/\*"[\s\S]*?"zone_name":\s*"kreeper\.cc\.cd"/,
-  );
-  assert.doesNotMatch(wrangler, /"pattern":\s*"kreeper\.cc"/);
-  assert.doesNotMatch(wrangler, /"pattern":\s*"\*\/\*"/);
+  assert.doesNotMatch(wrangler, /"routes":\s*\[/);
+  assert.doesNotMatch(wrangler, /"pattern":/);
+  assert.doesNotMatch(wrangler, /"zone_name":/);
   assert.doesNotMatch(wrangler, /"custom_domain":\s*true/);
 });
 
