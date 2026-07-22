@@ -54,7 +54,27 @@ const OpenDesignVideoShowcase = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    syncVideoPlayback(video);
+    enforceSilent(video);
+
+    const startPlayback = () => {
+      video.preload = "auto";
+      video.autoplay = true;
+      syncVideoPlayback(video);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      startPlayback();
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      startPlayback();
+      observer.disconnect();
+    }, { rootMargin: "25% 0px" });
+
+    observer.observe(video);
+    return () => observer.disconnect();
   }, [enforceSilent, syncVideoPlayback]);
 
   useEffect(() => {
@@ -133,12 +153,10 @@ const OpenDesignVideoShowcase = () => {
               src={homepageContent.video.src}
               poster={homepageContent.video.poster || undefined}
               aria-label={homepageContent.video.label}
-              autoPlay
               muted
               loop
               playsInline
-              preload="auto"
-              onCanPlay={(event) => syncVideoPlayback(event.currentTarget)}
+              preload="metadata"
               onVolumeChange={(event) => enforceSilent(event.currentTarget)}
             />
           </div>

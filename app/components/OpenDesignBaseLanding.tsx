@@ -8,10 +8,15 @@ import OpenDesignInlineContentEditor from "./OpenDesignInlineContentEditor";
 import OpenDesignMethodMotion from "./OpenDesignMethodMotion";
 import OpenDesignSmoothScroll from "./OpenDesignSmoothScroll";
 
+const globeDocumentSource =
+  process.env.CLOUDFLARE_STATIC_BUILD === "true"
+    ? "/opendesign-landing/anthropic-globe/"
+    : "/opendesign-landing/anthropic-globe/index.html";
+
 const injectIntoIndexBody = (body: string) => {
   const heroVisualPattern =
     /<div\s+class=(["'])hero-visual\1\s+data-od-id=(["'])hero-visual\2[^>]*>[\s\S]*?<\/div>/;
-  const globeVisual = `<div class="hero-visual" data-od-id="hero-visual"><iframe src="/opendesign-landing/anthropic-globe/index.html" title="Kreeper &amp; Co globe brand workbench visual" loading="eager" aria-label="Kreeper &amp; Co globe brand workbench visual"></iframe></div>`;
+  const globeVisual = `<div class="hero-visual" data-od-id="hero-visual"><iframe src="${globeDocumentSource}" title="Kreeper &amp; Co globe brand workbench visual" loading="eager" aria-label="Kreeper &amp; Co globe brand workbench visual"></iframe></div>`;
 
   const withGlobe = body.replace(heroVisualPattern, globeVisual);
   const heroEnd = "</section>";

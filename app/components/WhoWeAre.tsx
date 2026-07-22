@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import FaultyTerminal from "./FaultyTerminal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -118,14 +119,10 @@ const WhoWeAre = () => {
           </p>
         </aside>
         <div className="whoweare-container dify-layout-cell">
+          <div className="whoweare-terminal" aria-hidden="true">
+            <FaultyTerminal />
+          </div>
           <div className="whoweare-scroll">
-            <div className="whoweare-panorama" aria-hidden="true">
-              <img
-                src="/images/generated/whoweare-aerial-mountain-panorama.jpg"
-                alt=""
-                decoding="async"
-              />
-            </div>
             <div className="whoweare-header">
               <h1>Kreeper &amp; Co</h1>
             </div>

@@ -22,6 +22,18 @@ test("administrators edit registered copy directly on rendered pages", () => {
 
   assert.match(baseLanding, /<OpenDesignInlineContentEditor scopes=\{\["global", "home"\]\} initialUser=\{initialUser\} \/>/);
   assert.match(staticPage, /<OpenDesignInlineContentEditor scopes=\{contentScopesForPage\(page\)\} initialUser=\{initialUser\} \/>/);
+  assert.match(staticPage, /isContentScope\(page\) \? \["global", page\] : \["global"\]/);
+  assert.match(readFileSync("app/lib/content/types.ts", "utf8"), /"team"/);
+  const team = readFileSync("public/opendesign-landing/team.html", "utf8");
+  for (const id of [
+    "team-title",
+    "team-lead",
+    "team-openings-title",
+    "team-capabilities-title",
+    "team-process-title",
+    "team-life-title",
+    "team-support-title",
+  ]) assert.match(team, new RegExp(`data-od-id="${id}"`));
   assert.match(source, /fetchJson<\{ user: AdminUser \}>\("\/api\/auth\/me"\)/);
   assert.match(source, /new URLSearchParams\(window\.location\.search\)\.get\("edit"\) === "content"/);
   assert.match(source, /initialUser\?\.role === "admin"/);

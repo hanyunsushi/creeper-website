@@ -141,7 +141,7 @@ const authenticatedNavActions = (
 ) => {
   const accountName = escapeHtml(user.username || user.email);
   const adminAction = user.role === "admin"
-    ? `<a class="mega-card" href="/?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案</strong></a>
+    ? `<a class="mega-card" href="?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案</strong></a>
               <a class="mega-card" href="${escapeHtml(`${sub2PublicUrl}/admin/dashboard`)}" target="_blank" rel="noreferrer" role="menuitem" tabindex="-1" data-testid="auth-sub2-dashboard"><strong>Kreeper &amp; AI 后台</strong></a>`
     : "";
 
@@ -328,7 +328,7 @@ export const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) =>
 
 export const pageScope = (page: OpenDesignPageName): ContentScope | undefined => {
   if (page === "index") return "home";
-  if (["login", "register", "contact", "pricing", "pricing-v1", "docs"].includes(page)) {
+  if (["login", "register", "team", "contact", "pricing", "pricing-v1", "docs"].includes(page)) {
     return page as ContentScope;
   }
   return undefined;

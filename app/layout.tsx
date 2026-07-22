@@ -26,7 +26,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   display: "swap",
 })
-const logoIconPath = "/site-logo.png?v=12"
+const logoIconPath = "/site-logo.png?v=14"
 const appleTouchIconPath = "/apple-touch-icon.png?v=12"
 
 export const metadata: Metadata = {
@@ -35,11 +35,7 @@ export const metadata: Metadata = {
     "Kreeper & Co 从行业、场景与受众出发，把拍摄、创意与运营组织在同一条工作链上。",
   manifest: "/manifest.webmanifest?v=12",
   icons: {
-    icon: [
-      { url: "/site-logo.png?v=12", type: "image/png" },
-      { url: "/icon-192.png?v=12", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png?v=12", sizes: "512x512", type: "image/png" },
-    ],
+    icon: [{ url: logoIconPath, type: "image/png" }],
     shortcut: logoIconPath,
     apple: [
       { url: appleTouchIconPath, sizes: "180x180", type: "image/png" },

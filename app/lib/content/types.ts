@@ -3,6 +3,7 @@ export const CONTENT_SCOPES = [
   "home",
   "login",
   "register",
+  "team",
   "contact",
   "pricing",
   "pricing-v1",

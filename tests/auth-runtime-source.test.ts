@@ -33,9 +33,9 @@ test("the authenticated username opens a role-aware account menu", () => {
   assert.match(source, /aria-haspopup="menu"/);
   assert.match(source, /aria-expanded={menuOpen}/);
   assert.match(source, /data-testid="auth-account-trigger"/);
-  assert.match(source, /href="\/\?edit=content"[^>]*data-testid="auth-admin-link"/);
+  assert.match(source, /href="\?edit=content"[^>]*data-testid="auth-admin-link"/);
   assert.match(source, /data-testid="auth-sub2-dashboard"/);
-  assert.match(topbarSource, /<a class="mega-card" href="\/\?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案<\/strong><\/a>/);
+  assert.match(topbarSource, /<a class="mega-card" href="\?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案<\/strong><\/a>/);
   assert.match(topbarSource, /<a class="mega-card" href="\$\{escapeHtml\(`\$\{sub2PublicUrl\}\/admin\/dashboard`\)\}"/);
   assert.match(topbarSource, /sub2PublicUrl = getSub2PublicUrl\(\)/);
   assert.match(topbarSource, /data-testid="auth-logout"><strong>退出登录<\/strong><\/button>/);
@@ -50,6 +50,8 @@ test("the authenticated username opens a role-aware account menu", () => {
   assert.match(source, /od-account-menu-open/);
   assert.match(source, /od-mobile-nav-open/);
   assert.doesNotMatch(source, /href={`\$\{sub2PublicUrl\}\/profile`}/);
+  assert.match(source, /const destination = next\?\.startsWith\("\/"\)[\s\S]*?: "\/";/);
+  assert.doesNotMatch(source, /:\s*result\.user\?\.role === "admin" \?/);
 });
 
 test("the runtime starts from server-rendered account state before synchronizing the session", () => {

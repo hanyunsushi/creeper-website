@@ -47,6 +47,34 @@ test("the native Worker keeps API routes small and injects live D1 content into 
   assert.doesNotMatch(worker, /@opennextjs\/cloudflare|next\/server/);
 });
 
+test("Cloudflare Static Assets gives only stable or versioned resources immutable browser caching", async () => {
+  const [headers, worker] = await Promise.all([
+    readOptional("public/_headers"),
+    readOptional("cloudflare/worker.ts"),
+  ]);
+  assert.match(headers, /\/_next\/static\/\*/);
+  assert.match(headers, /\/fonts\/source-han\/\*/);
+  assert.match(headers, /\/opendesign-landing\/css\/site\.css/);
+  assert.match(headers, /\/opendesign-landing\/js\/site\.js/);
+  assert.match(headers, /poster-41485e61e507b196\.jpg/);
+  assert.match(headers, /Cache-Control: public, max-age=31536000, immutable/);
+  assert.doesNotMatch(headers, /\/opendesign-landing\/assets\/\*/);
+  assert.match(
+    headers,
+    /\/opendesign-landing\/anthropic-globe\/assets\/\*\s+Cache-Control: public, max-age=31536000, immutable/,
+  );
+  assert.match(
+    headers,
+    /\/opendesign-landing\/anthropic-globe\/fonts\/\*\s+Cache-Control: public, max-age=31536000, immutable/,
+  );
+  assert.match(
+    headers,
+    /\/opendesign-landing\/anthropic-globe\/worldTopoJson\.json\s+Cache-Control: public, max-age=31536000, immutable/,
+  );
+  assert.doesNotMatch(headers, /\/opendesign-landing\/anthropic-globe\/\*\s+Cache-Control:/);
+  assert.doesNotMatch(worker, /withStaticAssetCacheHeaders/);
+});
+
 test("the homepage video keeps its URL while R2 serves byte ranges", async () => {
   const [worker, wrangler] = await Promise.all([
     readOptional("cloudflare/worker.ts"),

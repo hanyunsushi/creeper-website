@@ -89,7 +89,7 @@ test("Kreeper brand motion keeps the canonical link accessible", () => {
   assert.match(smoothScrollRuntime, /const SCROLL_HOME_EVENT = "od-scroll-home";/);
   assert.match(smoothScrollRuntime, /window\.addEventListener\(SCROLL_HOME_EVENT, handleScrollHome\)/);
   assert.match(smoothScrollRuntime, /window\.removeEventListener\(SCROLL_HOME_EVENT, handleScrollHome\)/);
-  assert.match(layout, /site-logo\.png\?v=12/);
+  assert.match(layout, /site-logo\.png\?v=14/);
 });
 
 test("the split collaboration arrow owns an accessible action menu with the team route", () => {
@@ -148,13 +148,22 @@ test("Open Design pages version the shared stylesheet so releases bypass stale p
 
 test("Open Design pages version the shared runtime so behavior releases bypass stale public caches", () => {
   for (const source of openDesignSiteScriptPages) {
-    assert.match(source, /src="\.\/js\/site\.js\?v=20260720-1"/);
+    assert.match(source, /src="\.\/js\/site\.js\?v=20260722-2"/);
     assert.doesNotMatch(source, /src="\.\/js\/site\.js"/);
   }
 });
 
+test("reveal runtime immediately shows content already in the viewport", () => {
+  assert.match(siteRuntime, /var pending = els\.filter\(function \(el\) \{/);
+  assert.match(siteRuntime, /var rect = el\.getBoundingClientRect\(\);/);
+  assert.match(siteRuntime, /var visible = rect\.bottom > 0 && rect\.top < window\.innerHeight;/);
+  assert.match(siteRuntime, /if \(visible\) el\.classList\.add\("is-visible"\);/);
+  assert.match(siteRuntime, /pending\.forEach\(function \(el\) \{ io\.observe\(el\); \}\);/);
+});
+
 test("static logo and installed app icons use the refreshed clay mark", () => {
   assert.equal(pngHasTransparency("public/site-logo.png"), true, "rounded site logo must keep transparent corners");
+  assert.doesNotMatch(layout, /url:\s*"\/icon-(?:192|512)\.png/, "opaque install icons must not be offered as browser-tab icons");
   assert.match(layout, /apple-touch-icon\.png\?v=12/);
   assert.match(layout, /manifest\.webmanifest\?v=12/);
   assert.match(manifest, /icon-192\.png\?v=12/);

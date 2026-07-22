@@ -23,6 +23,7 @@ const cardReveal = readFileSync("app/components/CardRevealController.tsx", "utf8
 const globeBridge = readFileSync("app/components/OpenDesignGlobeScrollBridge.tsx", "utf8");
 const smoothScroll = readFileSync("app/components/OpenDesignSmoothScroll.tsx", "utf8");
 const whoWeAre = readFileSync("app/components/WhoWeAre.tsx", "utf8");
+const faultyTerminal = readFileSync("app/components/FaultyTerminal.tsx", "utf8");
 const videoShowcase = readFileSync("app/components/OpenDesignVideoShowcase.tsx", "utf8");
 const homepageContent = readFileSync("app/lib/homepageContent.ts", "utf8");
 const globeDocument = readFileSync("public/opendesign-landing/anthropic-globe/index.html", "utf8");
@@ -39,9 +40,8 @@ const lottieAssetPath = "public/opendesign-landing/assets/kreeper-logo-lottie.js
 const lottiePlayerPath = "public/opendesign-landing/js/lottie.min.js";
 const koTvAssetPath = "public/opendesign-landing/assets/ko-tv-mnemonic.json";
 const stanceImagePath = "public/opendesign-landing/assets/about.png";
-const threePillarsBoardPath = "public/opendesign-landing/assets/three-pillars-complete-board.png";
-const whoWeArePanoramaPath = "public/images/generated/whoweare-aerial-mountain-panorama.jpg";
 const silentVideoPath = "public/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4";
+const silentVideoPosterPath = "public/opendesign-landing/assets/kimi-k3-intelligent-frontier-poster-41485e61e507b196.jpg";
 const methodMotionPath = "app/components/OpenDesignMethodMotion.tsx";
 const methodMotion = existsSync(methodMotionPath) ? readFileSync(methodMotionPath, "utf8") : "";
 const handRefinementPath = "scripts/refine-co-creation-hand-masks.py";
@@ -118,26 +118,66 @@ test("Three Pillars hover underlines both the title and supporting copy", () => 
   );
 });
 
-test("Three Pillars renders the final generated evidence board as one coherent image", () => {
-  const board = readFileSync(threePillarsBoardPath);
-
-  assert.equal(board.readUInt32BE(16), 1254);
-  assert.equal(board.readUInt32BE(20), 1254);
-  assert.equal(createHash("sha256").update(board).digest("hex"), "878300ccbad520c1934e528fa4bfecf9b7402d4115230c012b531126715aeb7f");
-  assert.match(homepage, /<img class="pillar-camera__board" data-pillar-board src="\.\/assets\/three-pillars-complete-board\.png" alt="白色木纹证物板上由红线和图钉连接的三张纪实照片：观察流动人群的文化研究者、屏幕清晰的内容制作工作台、正在拍摄健康科普短视频的医生团队">/);
-  assert.doesNotMatch(homepage, /data-pillar-image=|pillar-camera__threads|pillar-camera__pin|data-pillar-thread-network/);
+test("Three Pillars shows the three documentary photographs without evidence-board decoration", () => {
+  assert.match(homepage, /<img class="pillar-camera__image" data-pillar-image="cultural" src="\.\/assets\/lab-1\.png"/);
+  assert.match(homepage, /<img class="pillar-camera__image" data-pillar-image="tech" src="\.\/assets\/lab-2\.png"/);
+  assert.match(homepage, /<img class="pillar-camera__image" data-pillar-image="creative" src="\.\/assets\/lab-3\.png"/);
+  assert.doesNotMatch(homepage, /three-pillars-complete-board|data-pillar-board|pillar-camera__threads|pillar-camera__pin|data-pillar-thread-network/);
 });
 
-test("Three Pillars preserves the moving 1.7x scene zoom within edge-safe translation bounds", () => {
-  assert.equal(existsSync(threePillarsBoardPath), true);
-  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/s);
-  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*three-pillars-complete-board\.png[^}]*background-size:\s*cover/s);
-  assert.match(globals, /\.od-base-page \.pillar-camera__board\s*\{[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;[^}]*scale\(1\.001\)/s);
-  assert.match(globals, /data-active-pillar="cultural"\] \.pillar-camera__scene\s*\{[^}]*translate\(34%, 32%\) scale\(1\.7\)/s);
-  assert.match(globals, /data-active-pillar="tech"\] \.pillar-camera__scene\s*\{[^}]*translate\(-34%, 4%\) scale\(1\.7\)/s);
-  assert.match(globals, /data-active-pillar="creative"\] \.pillar-camera__scene\s*\{[^}]*translate\(31%, -34%\) scale\(1\.7\)/s);
-  assert.doesNotMatch(globals, /translate\((?:38%|-40%|31%, -36%)/);
-  assert.doesNotMatch(globals, /pillar-camera__image--|three-pillars-layout-reference\.png/);
+test("Three Pillars center-crops ten percent from the top and bottom in a horizontal sliding track", () => {
+  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*background:\s*transparent/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera\s*\{[^}]*aspect-ratio:\s*15 \/ 16;[^}]*overflow:\s*hidden/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera__scene\s*\{[^}]*display:\s*flex;[^}]*width:\s*300%;[^}]*height:\s*100%;[^}]*transition:\s*transform 700ms var\(--ease-out\)/s);
+  assert.match(globals, /\.od-base-page \.pillar-camera__image\s*\{[^}]*flex:\s*0 0 33\.333333%;[^}]*width:\s*33\.333333%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;[^}]*object-position:\s*center;[^}]*border:\s*0;[^}]*box-shadow:\s*none/s);
+  assert.match(globals, /data-active-pillar="cultural"\] \.pillar-camera__scene\s*\{[^}]*transform:\s*translateX\(0\)/s);
+  assert.match(globals, /data-active-pillar="tech"\] \.pillar-camera__scene\s*\{[^}]*transform:\s*translateX\(-33\.333333%\)/s);
+  assert.match(globals, /data-active-pillar="creative"\] \.pillar-camera__scene\s*\{[^}]*transform:\s*translateX\(-66\.666667%\)/s);
+  assert.match(globals, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*\.od-base-page \.pillar-camera__scene[\s\S]*transition:\s*none !important/s);
+});
+
+test("service scope keeps nine display-only modules in one fixed morphing mosaic", () => {
+  assert.match(homepage, /<div class="service-mosaic" data-service-mosaic data-active-route="b2b">/);
+  assert.equal((homepage.match(/class="service-mosaic__group" data-service-group=/g) || []).length, 3);
+  assert.equal((homepage.match(/<article class="service-module"/g) || []).length, 9);
+  assert.doesNotMatch(homepage, /<a class="service-module"/);
+  [
+    "service-sprint",
+    "service-system",
+    "service-annual",
+    "service-local-culture",
+    "service-space",
+    "service-launch",
+    "service-creator-kit",
+    "service-store",
+    "service-diagnosis",
+  ].forEach((id) => assert.match(homepage, new RegExp(`class="service-module"[^>]*data-od-id="${id}"`)));
+
+  assert.match(siteRuntime, /var mosaic = document\.querySelector\("\[data-service-mosaic\]"\)/);
+  assert.match(siteRuntime, /mosaic\.setAttribute\("data-active-route", id\)/);
+  assert.match(globals, /\.od-base-page #services \.section-head\s*\{[^}]*text-align:\s*center/s);
+  assert.match(globals, /\.od-base-page #services\s*\{[^}]*--service-route-rest:\s*var\(--raised\);[^}]*--service-route-active:\s*var\(--page\)/s);
+  assert.match(globals, /\.od-base-page #services \.route-tabs\s*\{[^}]*margin-inline:\s*auto;[^}]*background:\s*var\(--service-route-rest\)/s);
+  assert.match(globals, /\.od-base-page #services \.route-tabs::before\s*\{[^}]*background:\s*var\(--service-route-active\)/s);
+  assert.match(globals, /\.od-base-page \.service-mosaic\s*\{[^}]*display:\s*grid;[^}]*height:\s*clamp\([^}]*overflow:\s*hidden/s);
+  assert.match(globals, /--service-column-active:\s*1\.3fr/);
+  assert.match(globals, /@media \(max-width:\s*720px\)[\s\S]*--service-column-active:\s*1\.2fr/s);
+  assert.match(globals, /data-active-route="b2b"\]\s*\{[^}]*grid-template-columns:\s*var\(--service-column-active\) var\(--service-column-rest\) var\(--service-column-rest\)/s);
+  assert.match(globals, /data-active-route="culture"\]\s*\{[^}]*grid-template-columns:\s*var\(--service-column-rest\) var\(--service-column-active\) var\(--service-column-rest\)/s);
+  assert.match(globals, /data-active-route="creator"\]\s*\{[^}]*grid-template-columns:\s*var\(--service-column-rest\) var\(--service-column-rest\) var\(--service-column-active\)/s);
+  assert.match(globals, /\.service-mosaic__group\s*\{[^}]*grid-template-rows:\s*repeat\(3, minmax\(0, 1fr\)\)/s);
+  assert.match(globals, /\.service-module\s*\{[^}]*grid-template-rows:\s*auto auto auto;[^}]*align-content:\s*center;[^}]*justify-items:\s*center;[^}]*text-align:\s*center/s);
+  assert.match(globals, /\.service-module strong\s*\{[^}]*min-width:\s*0;[^}]*min-height:\s*0;[^}]*font-weight:\s*700;[^}]*overflow-wrap:\s*anywhere/s);
+  assert.match(globals, /data-service-group\]:not\(\[data-service-group="b2b"\]\)[\s\S]*\.service-module\s*\{[^}]*grid-template-rows:\s*minmax\(0, 1fr\)/s);
+  assert.match(globals, /data-service-group\]:not\(\[data-service-group="culture"\]\)[\s\S]*\.service-module time,[\s\S]*\.service-module > span\s*\{[^}]*display:\s*none/s);
+  assert.match(globals, /service-module\s*\{[^}]*background:\s*var\(--service-route-rest\)/s);
+  assert.match(globals, /data-active-route="b2b"\][\s\S]*data-service-group="b2b"\][\s\S]*data-active-route="culture"\][\s\S]*data-service-group="culture"\][\s\S]*data-active-route="creator"\][\s\S]*data-service-group="creator"\][\s\S]*background:\s*var\(--service-route-active\)/s);
+  assert.match(globals, /\.service-module time\s*\{[^}]*font-weight:\s*700/s);
+  assert.match(globals, /\.service-module > span\s*\{[^}]*font-weight:\s*700/s);
+  assert.doesNotMatch(globals, /data-active-route="b2b"\][\s\S]*service-module time,[\s\S]*service-module strong,[\s\S]*service-module > span\s*\{[^}]*text-decoration:\s*underline/s);
+  assert.doesNotMatch(globals, /\.service-mosaic__group\[data-service-group=[^\]]+\]\s*\{[^}]*grid-template-rows:/s);
+  assert.match(globals, /@media \(max-width:\s*720px\)[\s\S]*\.od-base-page \.service-mosaic\s*\{[^}]*height:\s*clamp\(/s);
+  assert.match(globals, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*\.od-base-page \.service-mosaic[\s\S]*transition:\s*none !important/s);
 });
 
 test("WhoWeAre horizontal travel runs thirty percent faster", () => {
@@ -585,9 +625,12 @@ test("homepage video showcase uses one physically silent looping Kimi K3 film", 
     homepageContent,
     /src:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-1080p-silent\.mp4"/,
   );
+  assert.match(
+    homepageContent,
+    /poster:\s*"\/opendesign-landing\/assets\/kimi-k3-intelligent-frontier-poster-41485e61e507b196\.jpg"/,
+  );
   assert.equal((videoShowcase.match(/<video/g) || []).length, 1);
   assert.match(videoShowcase, /src={homepageContent\.video\.src}/);
-  assert.match(videoShowcase, /autoPlay/);
   assert.match(videoShowcase, /muted/);
   assert.match(videoShowcase, /playsInline/);
   assert.match(videoShowcase, /video\.defaultMuted = true/);
@@ -595,23 +638,37 @@ test("homepage video showcase uses one physically silent looping Kimi K3 film", 
   assert.match(videoShowcase, /video\.volume = 0/);
   assert.match(videoShowcase, /video\.play\(\)/);
   assert.match(videoShowcase, /\bloop\b/);
-  assert.match(videoShowcase, /preload="auto"/);
+  assert.match(videoShowcase, /preload="metadata"/);
+  assert.match(videoShowcase, /new IntersectionObserver/);
+  assert.match(videoShowcase, /rootMargin:\s*"25% 0px"/);
+  assert.match(videoShowcase, /video\.preload = "auto"/);
+  assert.match(videoShowcase, /video\.autoplay = true/);
+  assert.doesNotMatch(videoShowcase, /\sautoPlay\s/);
   assert.match(videoShowcase, /onVolumeChange=/);
   assert.doesNotMatch(videoShowcase, /LOOP_CROSSFADE|od-video-showcase__film--active|onTimeUpdate=|onEnded=/);
   assert.doesNotMatch(videoShowcase, /IntroVideoPreview/);
   assert.equal(existsSync(silentVideoPath), true);
+  assert.equal(existsSync(silentVideoPosterPath), true);
   const silentVideo = readFileSync(silentVideoPath);
   assert.equal(silentVideo.includes(Buffer.from("soun")), false);
   assert.equal(silentVideo.includes(Buffer.from("mp4a")), false);
 });
 
-test("WhoWeAre moves over a generated ultra-wide aerial mountain panorama", () => {
-  assert.equal(existsSync(whoWeArePanoramaPath), true);
-  assert.match(whoWeAre, /className="whoweare-panorama"/);
-  assert.match(whoWeAre, /src="\/images\/generated\/whoweare-aerial-mountain-panorama\.jpg"/);
-  assert.match(globals, /\.whoweare-panorama\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*z-index:\s*0/s);
-  assert.match(globals, /\.whoweare-panorama\s+img\s*\{[^}]*object-fit:\s*cover/s);
+test("WhoWeAre uses a FaultyTerminal WebGL background behind the horizontal gallery", () => {
+  assert.match(whoWeAre, /import FaultyTerminal from "\.\/FaultyTerminal"/);
+  assert.match(whoWeAre, /className="whoweare-terminal"/);
+  assert.match(whoWeAre, /<FaultyTerminal \/>/);
+  assert.match(globals, /\.whoweare-terminal\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*z-index:\s*0/s);
+  assert.match(globals, /\.whoweare-terminal::after\s*\{[^}]*pointer-events:\s*none/s);
   assert.match(globals, /\.whoweare-scroll\s*\{[^}]*width:\s*320vw/s);
+  assert.match(faultyTerminal, /scale\s*=\s*2\.4/);
+  assert.match(globals, /\.whoweare-frame\s*\{[^}]*overflow:\s*hidden/s);
+  assert.match(globals, /\.whoweare-copy\s*\{[^}]*border-radius:\s*0 !important/s);
+  assert.match(globals, /\.whoweare-terminal\s*\{[^}]*border-left:\s*0/s);
+  assert.match(globals, /@media \(max-width:\s*720px\)[\s\S]*\.whoweare-copy\s*\{[^}]*width:\s*100% !important;[^}]*min-width:\s*0 !important/s);
+  assert.doesNotMatch(globals, /border-radius:\s*0 (?:16|18)px (?:16|18)px 0 !important/);
+  assert.match(faultyTerminal, /prefers-reduced-motion: reduce/);
+  assert.match(faultyTerminal, /new IntersectionObserver/);
 });
 
 test("homepage globe forwards wheel input to the page while retaining its drag surface", () => {
@@ -635,6 +692,20 @@ test("homepage globe forwards wheel input to the page while retaining its drag s
   assert.match(globeAsset, /globe-labels-outside-mask/);
   assert.match(globeStyles, /city-svg-label--muted/);
   assert.doesNotMatch(globeDocument, /\.city-location\.is-behind/);
+});
+
+test("homepage globe avoids the directory redirect and preloads map data", () => {
+  assert.match(baseLanding, /process\.env\.CLOUDFLARE_STATIC_BUILD === "true"/);
+  assert.match(
+    baseLanding,
+    /\? "\/opendesign-landing\/anthropic-globe\/"\s*: "\/opendesign-landing\/anthropic-globe\/index\.html"/,
+  );
+  assert.match(baseLanding, /iframe src="\$\{globeDocumentSource\}"/);
+  assert.doesNotMatch(baseLanding, /iframe src="\/opendesign-landing\/anthropic-globe\/index\.html"/);
+  assert.match(
+    globeDocument,
+    /<link rel="preload" href="\.\/worldTopoJson\.json" as="fetch" crossorigin\s*\/>/,
+  );
 });
 
 test("smooth scrolling restores the exact position when a non-hash page refreshes", () => {
@@ -666,7 +737,7 @@ test("homepage open-design refinements use unframed linked surfaces", () => {
   assert.match(homepage, /<a class="featured-work__visual(?:\s|")/);
   assert.match(homepage, /<a class="btn tertiary featured-work__cta" href="\.\/contact\.html">查看适配方式<\/a>/);
   assert.match(globals, /\.od-base-page \.pillar-camera__scene/);
-  assert.match(globals, /data-active-pillar="cultural"\] \.pillar-camera__scene\s*{[^}]*scale\(1\.7\)/);
+  assert.match(globals, /data-active-pillar="cultural"\] \.pillar-camera__scene/);
   assert.match(siteRuntime, /function reset\(\)\s*{[\s\S]*camera\.removeAttribute\("data-active-pillar"\)[\s\S]*item\.classList\.remove\("is-active"\)[\s\S]*item\.setAttribute\("aria-pressed", "false"\)/);
   assert.match(siteRuntime, /row\.addEventListener\("(?:mouseleave|pointerleave)", reset\)/);
   assert.match(globals, /\.method-card__visual\s*{[^}]*padding:\s*2rem 0 0 2rem/s);

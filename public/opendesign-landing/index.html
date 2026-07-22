@@ -87,7 +87,9 @@ It Happen.</span>
       </div>
       <div class="pillar-camera" id="pillar-camera" data-pillar-camera data-od-id="pillars-image">
         <div class="pillar-camera__scene">
-          <img class="pillar-camera__board" data-pillar-board src="./assets/three-pillars-complete-board.png" alt="白色木纹证物板上由红线和图钉连接的三张纪实照片：观察流动人群的文化研究者、屏幕清晰的内容制作工作台、正在拍摄健康科普短视频的医生团队">
+          <img class="pillar-camera__image" data-pillar-image="cultural" src="./assets/lab-1.png" alt="观察流动人群并记录现场的文化研究者">
+          <img class="pillar-camera__image" data-pillar-image="tech" src="./assets/lab-2.png" alt="在内容制作工作台剪辑影像的创作者">
+          <img class="pillar-camera__image" data-pillar-image="creative" src="./assets/lab-3.png" alt="医生团队拍摄健康科普短视频">
         </div>
       </div>
     </div>
@@ -109,27 +111,21 @@ It Happen.</span>
       <button type="button" aria-selected="false" data-route-id="culture" data-od-id="tab-culture">平台与运营</button>
       <button type="button" aria-selected="false" data-route-id="creator" data-od-id="tab-creator">个人与项目</button>
     </div>
-    <div class="route-panels">
-      <div class="route-panel active" data-route-panel="b2b" data-route-group="services" data-od-id="panel-b2b">
-        <div class="article-list">
-          <a class="article-row" href="./contact.html" data-od-id="service-sprint"><time>Image</time><strong>影像制作</strong><span>拍摄策划、现场拍摄、剪辑、短视频与系列化影像。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-system"><time>Brand &amp; IP</time><strong>品牌与 IP 运营</strong><span>品牌表达梳理、IP 定位、账号形象、栏目与内容资产运营。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-annual"><time>Creative</time><strong>内容创意</strong><span>选题、脚本、栏目、视觉表达、传播主题与创意策划。</span></a>
-        </div>
+    <div class="service-mosaic" data-service-mosaic data-active-route="b2b">
+      <div class="service-mosaic__group" data-service-group="b2b" data-od-id="panel-b2b">
+        <article class="service-module" data-od-id="service-sprint"><time>Image</time><strong>影像制作</strong><span>拍摄策划、现场拍摄、剪辑、短视频与系列化影像。</span></article>
+        <article class="service-module" data-od-id="service-system"><time>Brand &amp; IP</time><strong>品牌与 IP 运营</strong><span>品牌表达梳理、IP 定位、账号形象、栏目与内容资产运营。</span></article>
+        <article class="service-module" data-od-id="service-annual"><time>Creative</time><strong>内容创意</strong><span>选题、脚本、栏目、视觉表达、传播主题与创意策划。</span></article>
       </div>
-      <div class="route-panel" data-route-panel="culture" data-route-group="services" data-od-id="panel-culture">
-        <div class="article-list">
-          <a class="article-row" href="./contact.html" data-od-id="service-local-culture"><time>Platform</time><strong>平台运营</strong><span>内容发布、互动协同与传播配合，让内容进入合适渠道。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-space"><time>Data</time><strong>数字营销与运营</strong><span>数据复盘、线索承接与传播协同，边做边校正。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-launch"><time>Review</time><strong>复盘优化</strong><span>查看内容表现、线索质量与执行问题，确定下一阶段重点。</span></a>
-        </div>
+      <div class="service-mosaic__group" data-service-group="culture" data-od-id="panel-culture">
+        <article class="service-module" data-od-id="service-local-culture"><time>Platform</time><strong>平台运营</strong><span>内容发布、互动协同与传播配合，让内容进入合适渠道。</span></article>
+        <article class="service-module" data-od-id="service-space"><time>Data</time><strong>数字营销与运营</strong><span>数据复盘、线索承接与传播协同，边做边校正。</span></article>
+        <article class="service-module" data-od-id="service-launch"><time>Review</time><strong>复盘优化</strong><span>查看内容表现、线索质量与执行问题，确定下一阶段重点。</span></article>
       </div>
-      <div class="route-panel" data-route-panel="creator" data-route-group="services" data-od-id="panel-creator">
-        <div class="article-list">
-          <a class="article-row" href="./contact.html" data-od-id="service-creator-kit"><time>Creator</time><strong>创作者与个人 IP</strong><span>定位、栏目、影像内容、账号表达与商业化内容支持。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-store"><time>Local</time><strong>门店与服务机构</strong><span>真实场景拍摄、平台内容、用户沟通与本地传播。</span></a>
-          <a class="article-row" href="./contact.html" data-od-id="service-diagnosis"><time>New</time><strong>创业项目与新业务</strong><span>形成清楚的对外表达，建立首批内容资产与账号基础。</span></a>
-        </div>
+      <div class="service-mosaic__group" data-service-group="creator" data-od-id="panel-creator">
+        <article class="service-module" data-od-id="service-creator-kit"><time>Creator</time><strong>创作者与个人 IP</strong><span>定位、栏目、影像内容、账号表达与商业化内容支持。</span></article>
+        <article class="service-module" data-od-id="service-store"><time>Local</time><strong>门店与服务机构</strong><span>真实场景拍摄、平台内容、用户沟通与本地传播。</span></article>
+        <article class="service-module" data-od-id="service-diagnosis"><time>New</time><strong>创业项目与新业务</strong><span>形成清楚的对外表达，建立首批内容资产与账号基础。</span></article>
       </div>
     </div>
   </section>
@@ -390,6 +386,6 @@ It Happen.</span>
   .featured-work .tutorial-card__visual { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
 }
 </style>
-<script src="./js/site.js?v=20260720-1"></script>
+<script src="./js/site.js?v=20260722-2"></script>
 </body>
 </html>

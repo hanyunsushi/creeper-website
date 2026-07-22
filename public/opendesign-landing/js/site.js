@@ -21,12 +21,19 @@
       var delay = el.getAttribute("data-reveal-delay");
       if (delay) el.style.setProperty("--reveal-delay", delay);
     });
+    var pending = els.filter(function (el) {
+      var rect = el.getBoundingClientRect();
+      var visible = rect.bottom > 0 && rect.top < window.innerHeight;
+      if (visible) el.classList.add("is-visible");
+      return !visible;
+    });
+    if (!pending.length) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    els.forEach(function (el) { io.observe(el); });
+    pending.forEach(function (el) { io.observe(el); });
   }
 
   /* ---------- Topbar is-scrolled shadow ---------- */
@@ -511,6 +518,7 @@
 
   /* ---------- Route tabs (services, docs, etc.) ---------- */
   function initRouteTabs() {
+    var mosaic = document.querySelector("[data-service-mosaic]");
     function setIndicator(group) {
       var selected = group.querySelector("button[aria-selected='true']") || group.querySelector("button");
       if (!selected) return;
@@ -520,6 +528,10 @@
     document.querySelectorAll("[data-route-tabs]").forEach(function (group) {
       var groupName = group.getAttribute("data-route-tabs");
       var tabs = Array.prototype.slice.call(group.querySelectorAll("button"));
+      var selectedTab = group.querySelector("button[aria-selected='true']") || tabs[0];
+      if (mosaic && groupName === "services" && selectedTab) {
+        mosaic.setAttribute("data-active-route", selectedTab.getAttribute("data-route-id"));
+      }
       setIndicator(group);
       window.addEventListener("resize", function () { setIndicator(group); });
       tabs.forEach(function (tab) {
@@ -532,6 +544,7 @@
           document.querySelectorAll("[data-route-group='" + groupName + "']").forEach(function (panel) {
             panel.classList.toggle("active", panel.getAttribute("data-route-panel") === id);
           });
+          if (mosaic && groupName === "services") mosaic.setAttribute("data-active-route", id);
           setIndicator(group);
         });
       });

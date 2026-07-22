@@ -273,7 +273,10 @@ const checks = [
       const globeHtml = read("public/opendesign-landing/anthropic-globe/index.html");
       const globeAssets = globeAssetPaths(globeHtml);
       return (
-        base.includes('src="/opendesign-landing/anthropic-globe/index.html"') &&
+        base.includes('process.env.CLOUDFLARE_STATIC_BUILD === "true"') &&
+        base.includes('? "/opendesign-landing/anthropic-globe/"') &&
+        base.includes(': "/opendesign-landing/anthropic-globe/index.html"') &&
+        base.includes('iframe src="${globeDocumentSource}"') &&
         base.includes("Kreeper &amp; Co globe brand workbench visual") &&
         !base.includes('img src={asset("hero.png")}') &&
         globeHtml.includes(".wordmark") &&
@@ -298,6 +301,7 @@ const checks = [
       const landingCss = read("public/opendesign-landing/css/site.css");
       return (
         js.includes('fetch("./worldTopoJson.json")') &&
+        html.includes('<link rel="preload" href="./worldTopoJson.json" as="fetch" crossorigin />') &&
         js.includes("is-behind") &&
         js.includes("--globe-radius") &&
         js.includes("clipAngle(null)") &&
@@ -333,7 +337,9 @@ const checks = [
       return (
         showcase.includes("<video") &&
         showcase.includes("src={homepageContent.video.src}") &&
+        showcase.includes("poster={homepageContent.video.poster || undefined}") &&
         homepageContent.includes("/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4") &&
+        homepageContent.includes("/opendesign-landing/assets/kimi-k3-intelligent-frontier-poster-41485e61e507b196.jpg") &&
         showcase.includes('className="lead-showcase od-video-showcase"') &&
         !showcase.includes("服务") &&
         !showcase.includes("我的服务") &&
@@ -341,7 +347,7 @@ const checks = [
         showcase.includes("AUTO_ROTATE_MS = 10000") &&
         showcase.includes("window.setInterval") &&
         showcase.includes("data-auto-rotate-ms={AUTO_ROTATE_MS}") &&
-        showcase.includes("autoPlay") &&
+        showcase.includes("video.autoplay = true") &&
         showcase.includes("muted") &&
         showcase.includes("\n              loop") &&
         showcase.includes("playsInline") &&
@@ -352,11 +358,14 @@ const checks = [
         showcase.includes("video.muted = true") &&
         showcase.includes("video.volume = 0") &&
         showcase.includes("video.play()") &&
-        showcase.includes("onCanPlay=") &&
+        showcase.includes("new IntersectionObserver") &&
+        showcase.includes('rootMargin: "25% 0px"') &&
+        !showcase.includes("onCanPlay=") &&
         !showcase.includes("onTimeUpdate=") &&
         !showcase.includes("onEnded=") &&
         showcase.includes("onVolumeChange=") &&
-        showcase.includes('preload="auto"') &&
+        showcase.includes('preload="metadata"') &&
+        showcase.includes('video.preload = "auto"') &&
         showcase.includes("od-video-showcase__launch-stage") &&
         showcase.includes("od-video-showcase__launch-shell") &&
         showcase.includes("od-video-showcase__player") &&
