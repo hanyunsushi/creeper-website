@@ -58,6 +58,10 @@
 		{
 			"pattern": "www.kreeper.cc/*",
 			"zone_name": "kreeper.cc"
+		},
+		{
+			"pattern": "edge-test.kreeper.cc/*",
+			"zone_name": "kreeper.cc.cd"
 		}
 	],
 	"observability": {
