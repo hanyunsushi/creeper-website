@@ -47,8 +47,8 @@
 		}
 	],
 	"vars": {
-		"SUB2_API_BASE_URL": "https://ai.creeperxco.cn/api/v1",
-		"SUB2_PUBLIC_URL": "https://ai.creeperxco.cn",
+		"SUB2_API_BASE_URL": "https://ai.kreeper.cc/api/v1",
+		"SUB2_PUBLIC_URL": "https://ai.kreeper.cc",
 		"AUTH_COOKIE_SECURE": "true",
 		"RESEND_FROM": "bonjour@kreeper.cc",
 		"RESEND_FROM_NAME": "Kreeper & Co",

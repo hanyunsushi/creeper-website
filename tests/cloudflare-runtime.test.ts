@@ -93,8 +93,8 @@ test("the homepage video keeps its URL while R2 serves byte ranges", async () =>
 
 test("Cloudflare production vars keep auth on Sub2API and secure cookies", async () => {
   const wrangler = await readOptional("wrangler.jsonc");
-  assert.match(wrangler, /"SUB2_API_BASE_URL":\s*"https:\/\/ai\.creeperxco\.cn\/api\/v1"/);
-  assert.match(wrangler, /"SUB2_PUBLIC_URL":\s*"https:\/\/ai\.creeperxco\.cn"/);
+  assert.match(wrangler, /"SUB2_API_BASE_URL":\s*"https:\/\/ai\.kreeper\.cc\/api\/v1"/);
+  assert.match(wrangler, /"SUB2_PUBLIC_URL":\s*"https:\/\/ai\.kreeper\.cc"/);
   assert.match(wrangler, /"AUTH_COOKIE_SECURE":\s*"true"/);
   assert.doesNotMatch(wrangler, /RESEND_API_KEY\s*:/);
 });
