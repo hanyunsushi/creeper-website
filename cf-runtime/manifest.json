@@ -14,8 +14,8 @@
       "url": "https://www.kreeper.cc/",
       "status": 200,
       "contentType": "text/html",
-      "bytes": 136096,
-      "sha256": "b7821008e821fd4aa179a4f0a0a52ff02aa3e0e01e49a8d3cd35febb47184232",
+      "bytes": 136334,
+      "sha256": "b381c56b7157bfecbe5c7ccda53f6625c6f5b81ffdcceb72d47c6f7d14d33fa8",
       "path": "static/index.html"
     },
     {
@@ -182,8 +182,8 @@
       "url": "https://www.kreeper.cc/_next/static/css/125ad0a5557feb8c.css",
       "status": 200,
       "contentType": "text/css",
-      "bytes": 250108,
-      "sha256": "011b41f205c53330f36ccf5865d4f7574cd71606bfba6a70d41ead76d5e16adb",
+      "bytes": 252052,
+      "sha256": "d729ebaf7f0436f3bb7fc6ed48f92bbb2dc027ba5cdb16dee4c9d3ec7d8c3062",
       "path": "static/_next/static/css/125ad0a5557feb8c.css"
     },
     {
@@ -294,8 +294,8 @@
       "url": "https://www.kreeper.cc/_next/static/chunks/app/page-b9ef197b60c8e894.js",
       "status": 200,
       "contentType": "text/javascript",
-      "bytes": 57311,
-      "sha256": "9573ebbd6d0981ff529fb9ab009325b3a66658c386aff812d0da7351221ddbce",
+      "bytes": 57486,
+      "sha256": "0cb010821b56c2c0103686990430578b14885ff45387be9052af33cca28904a5",
       "path": "static/_next/static/chunks/app/page-b9ef197b60c8e894.js"
     },
     {

@@ -48,6 +48,10 @@ The co-creation intro explicitly removes its bottom rule; the five-card reveal r
 
 The repository also tracks the complete CF Version 21 build snapshot under `cf-runtime/`. It contains the Worker bundle, source-map module sources, all static HTML/chunks/fonts/media, and local D1/R2 bindings for `pnpm dev` on port 3100. The export is a compiled production snapshot rather than an original Next.js source tree; `.wrangler/` remains local emulator state and is ignored.
 
+### Homepage Interaction Repair (2026-09-01)
+
+The tracked export keeps the original five-card co-creation sequence and visual keyframes. On widths up to 1023px, the co-creation statement uses the full copy column instead of the desktop `9ch` cap. The identity block uses the existing black Kreeper Lottie expanded frame and the standard `btn brand` CTA at a 44px minimum height, without a supplemental arrow glyph. The portal entry dispatches its smooth-scroll refresh only after the five cards are mounted on the next animation frame, avoiding an intermediate empty-board measurement. Desktop `WhoWeAre` caches the card centers and right gallery viewport center during refresh, then selects the nearest card from track progress without forcing five layout reads on every scroll update; the left description follows the same index. Mobile remains a vertical card flow with no desktop track transform. The executable chunk and stylesheet references are versioned so the local Worker does not reuse stale hashed assets.
+
 ## See Also
 
 - [Data Flow](../architecture/data-flow.md)
