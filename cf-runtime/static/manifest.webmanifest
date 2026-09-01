@@ -1,0 +1,24 @@
+{
+  "name": "Kreeper & Co",
+  "short_name": "Kreeper",
+  "description": "A culture-tech creative company turning quiet ambition into visible brand impact.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#002fa7",
+  "theme_color": "#002fa7",
+  "icons": [
+    {
+      "src": "/icon-192.png?v=16",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=16",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

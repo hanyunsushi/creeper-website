@@ -1,13 +1,15 @@
 {
-  "name": "my-v0-project",
-  "version": "0.1.0",
+  "name": "kreeper-website-cf-runtime",
+  "version": "0.0.0-cf.21",
   "private": true,
+  "description": "Local development runtime export for Cloudflare Worker Version 21",
+  "cfVersionId": "19146fe0-0116-4dc1-bef4-afcd4c87babe",
   "packageManager": "pnpm@10.12.1",
   "scripts": {
     "compile:open-design": "node --import tsx scripts/compile-open-design-pages.ts",
     "sync:cf-content": "node --import tsx scripts/export-d1-content-for-build.ts",
-    "predev": "pnpm compile:open-design",
-    "dev": "next dev",
+    "dev": "wrangler dev --config cf-runtime/wrangler.local.jsonc --port 3100 --local --persist-to cf-runtime/.wrangler",
+    "dev:static": "python3 -m http.server 3102 --directory cf-runtime/static",
     "prebuild": "pnpm compile:open-design",
     "build": "next build",
     "build:cf": "pnpm sync:cf-content && CLOUDFLARE_STATIC_BUILD=true WEBSITE_CONTENT_PATH=.wrangler/content-build.json opennextjs-cloudflare build && node --import tsx scripts/publish-cloudflare-static-pages.ts",
@@ -15,7 +17,7 @@
     "deploy:cf": "pnpm build:cf && wrangler deploy",
     "upload:cf": "pnpm build:cf && wrangler versions upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime false --strict-vars false cloudflare-env.generated.d.ts",
-    "start": "next start",
+    "start": "wrangler dev --config cf-runtime/wrangler.local.jsonc --port 3100 --local --persist-to cf-runtime/.wrangler",
     "lint": "next lint",
     "test:website-auth": "node --import tsx --test tests/*.test.ts",
     "verify:color-system": "node scripts/verify-color-system-redesign.mjs"

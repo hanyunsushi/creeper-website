@@ -1,0 +1,3 @@
+# Cloudflare's generated bundle and SSR HTML intentionally preserve generator whitespace.
+/cf-runtime/worker.js whitespace=-trailing-space
+/cf-runtime/static/index.html whitespace=-trailing-space

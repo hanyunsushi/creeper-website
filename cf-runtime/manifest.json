@@ -1,0 +1,1581 @@
+{
+  "versionId": "19146fe0-0116-4dc1-bef4-afcd4c87babe",
+  "exportedAt": "2026-08-31T10:49:35.699Z",
+  "worker": {
+    "bytes": 687683
+  },
+  "sourceMap": {
+    "bytes": 1044177,
+    "sources": 103,
+    "sourcesContent": 103
+  },
+  "files": [
+    {
+      "url": "https://www.kreeper.cc/",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 136096,
+      "sha256": "b7821008e821fd4aa179a4f0a0a52ff02aa3e0e01e49a8d3cd35febb47184232",
+      "path": "static/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/admin",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 43519,
+      "sha256": "6891335b13fb1ec61ce276e484b863d0813bc7a89b76e7fdc5c7fee127f7e01f",
+      "path": "static/admin/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/contact",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 60364,
+      "sha256": "55e1e52754556bc0809fba6dfad6f05b8e7379dbcd15cc62eab5d653ba3f9679",
+      "path": "static/contact/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/docs",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1532848,
+      "sha256": "63f620eccccecb8681d969f836b01c74a745cf6adbb90b223f473cc9bc04fe1d",
+      "path": "static/docs/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/example",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 237099,
+      "sha256": "5bd76b535ab4843e8d8c2b5410cfba4bcdc5d9e0bae61b5008a59868a7cf6b41",
+      "path": "static/example/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/globe",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 37603,
+      "sha256": "e69eacd4bb9e7f37ecc86d99f2422d303ed2d5928cf428d3fe47f85ca2867a63",
+      "path": "static/globe/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/elliptical-carousel",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 18570,
+      "sha256": "834985a9b005e7e4effb975621e5114d709683fc36f0c4d4a75e1c78e397e07a",
+      "path": "static/elliptical-carousel/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/guizang-ppt-preview",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 18130,
+      "sha256": "9effb2552904578e0ba0760bf3ef2252dd41a91f1393f6ea1dad0a8804e5afe3",
+      "path": "static/guizang-ppt-preview/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/login",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 43519,
+      "sha256": "a8cd2fd5d1ce20c8f010ea90f648249dbc58c386a0679bb5ab617d5b0f7c3b57",
+      "path": "static/login/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/pricing",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 78080,
+      "sha256": "c1f9b29d58df3d49727b992921b615439cb6e64d1311efa0931eae54d04e4db0",
+      "path": "static/pricing/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/pricing-v1",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 74346,
+      "sha256": "2605f2d81d7e349fe061271ada308f0fcddf2caff4bfa69b7b50a5c7d3e6096b",
+      "path": "static/pricing-v1/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/register",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 47147,
+      "sha256": "8e69437671928c4133c5e142b615237eaf1c74ee55dfd70c1718a63f9e5fdd16",
+      "path": "static/register/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/team",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 121316,
+      "sha256": "bc5366ef3239862ae481358dc812af7a7231bba48556bbb8f3fb255d8b78b55b",
+      "path": "static/team/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/103fc5fac08dcb15-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 44916,
+      "sha256": "83d548cd73ef2e039167db3adb5ea9d7a7870466ffc8a162c9820bc348938aaf",
+      "path": "static/_next/static/media/103fc5fac08dcb15-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/22a5144ee8d83bca-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 29288,
+      "sha256": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608",
+      "path": "static/_next/static/media/22a5144ee8d83bca-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/98e207f02528a563-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 10060,
+      "sha256": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0",
+      "path": "static/_next/static/media/98e207f02528a563-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/cb9f64d62d112b41-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 120800,
+      "sha256": "94bb7e04bb1a32237a67935c72526e42a3e52ee4aebd50299802b18a93114251",
+      "path": "static/_next/static/media/cb9f64d62d112b41-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/d3ebbfd689654d3a-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 10052,
+      "sha256": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+      "path": "static/_next/static/media/d3ebbfd689654d3a-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/db96af6b531dc71f-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 10120,
+      "sha256": "ad4580d8cb4b5f627c2d18457656732f7f7b070f7837fbc380e08054157e6f6c",
+      "path": "static/_next/static/media/db96af6b531dc71f-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/eaead17c7dbfcd5d-s.p.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 38460,
+      "sha256": "5d91eb5d522a03081946c44c8ca17c902230dfed5f0f9b5014262135d47b15b2",
+      "path": "static/_next/static/media/eaead17c7dbfcd5d-s.p.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/f831a1b7a053902b.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 4606,
+      "sha256": "e966404511373d8a7c181f6d15e0f8ea1ca2ce73459a452919756628d9441e09",
+      "path": "static/_next/static/css/f831a1b7a053902b.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/125ad0a5557feb8c.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 250108,
+      "sha256": "011b41f205c53330f36ccf5865d4f7574cd71606bfba6a70d41ead76d5e16adb",
+      "path": "static/_next/static/css/125ad0a5557feb8c.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/be00844fe80ab3ff.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 11468,
+      "sha256": "627915a2ccbe809f0df0dc55018bf03760350020065bc90c4f5d495295188ebe",
+      "path": "static/_next/static/css/be00844fe80ab3ff.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/webpack-dbb28101572c7af3.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4522,
+      "sha256": "3b26c2bd9eb14db43b8a41e2b03792b09bffec7897ab6965f41a4963e670dad1",
+      "path": "static/_next/static/chunks/webpack-dbb28101572c7af3.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/71d531de-afb3abc96945d3a2.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 173019,
+      "sha256": "5e184d54321f0fced2debb1543739278101f8c8cf674671464b9ee694bba2e99",
+      "path": "static/_next/static/chunks/71d531de-afb3abc96945d3a2.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/7830-c4acf3a045f6713b.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 173370,
+      "sha256": "893dab93c4ad31e84a0562f00adbdeb315c043dbf0d289296feae8cb72024d17",
+      "path": "static/_next/static/chunks/7830-c4acf3a045f6713b.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/main-app-002fc20de07d4a9b.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 560,
+      "sha256": "37f3bce582b7a1127d739b27e9bd56a546e48c6915622e14b22659e8bcd22a6d",
+      "path": "static/_next/static/chunks/main-app-002fc20de07d4a9b.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/0b0944fb-d57513d939cb95f0.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 51343,
+      "sha256": "a0d6c5c7b4de32cdd7a787948d476215007125c4afa1c2c3c2adad623af0b7fa",
+      "path": "static/_next/static/chunks/0b0944fb-d57513d939cb95f0.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/582-18589da001e7fbe8.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 18732,
+      "sha256": "1034f972332aa2b77e25d1dc764aa78404f22eeca6acab6ea10e490ba19f0853",
+      "path": "static/_next/static/chunks/582-18589da001e7fbe8.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/layout-c7655b8c1aff5e8e.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 37256,
+      "sha256": "ce3f29d9b1dbdb1ff2bb66418949371fa24ba1a04b3d797edcfdffbf06a6ba84",
+      "path": "static/_next/static/chunks/app/layout-c7655b8c1aff5e8e.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/7325-5a8872c187e28f7a.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 6816,
+      "sha256": "b4b8f2cee73e67805deba37a4fee4b4e9bd356a89777477daecd1f1ff5258a64",
+      "path": "static/_next/static/chunks/7325-5a8872c187e28f7a.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/9581-8b094aa341b76432.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 42937,
+      "sha256": "c1a11e2f301126016c260f3b7f15a59fbb1bff9e3012921f505b7e8def768cbe",
+      "path": "static/_next/static/chunks/9581-8b094aa341b76432.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/4920-d6d3d5ec85a8703c.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 22868,
+      "sha256": "92d90c1c576b765bd2f4901e625e202c8db38609a61beca2a45cf528bcd600f7",
+      "path": "static/_next/static/chunks/4920-d6d3d5ec85a8703c.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/1345-128eff3e6c6d89ff.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 129710,
+      "sha256": "7ad1914f3a098e9bf16267114ffc9fd35dd77f5450d9a9018af19825cff42ab2",
+      "path": "static/_next/static/chunks/1345-128eff3e6c6d89ff.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/3250-16ded8d0ab842acc.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 20269,
+      "sha256": "7779c20fa6492a7216d9a9df02950800078376f22236c79819be26390a7a49e9",
+      "path": "static/_next/static/chunks/3250-16ded8d0ab842acc.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/page-b9ef197b60c8e894.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 57311,
+      "sha256": "9573ebbd6d0981ff529fb9ab009325b3a66658c386aff812d0da7351221ddbce",
+      "path": "static/_next/static/chunks/app/page-b9ef197b60c8e894.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/js/lottie.min.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 305543,
+      "sha256": "a0757321f974527bda3cc2593bf56cc7ffe4578421249ced6ae49ffb1c529f90",
+      "path": "static/opendesign-landing/js/lottie.min.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/js/site.js?v=20260807-fraunces700-recovered",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 54554,
+      "sha256": "b92b3c8cd84570ada33928892f1e456ee6388167371387f57b7145f5d9ad9e56",
+      "path": "static/opendesign-landing/js/site.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/source-han/SourceHanSerifCN-VF.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 11012500,
+      "sha256": "42bede5723db215c274093aea98d138b3245fd742280d3313d14475ea24ce5e7",
+      "path": "static/fonts/source-han/SourceHanSerifCN-VF.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/brand/SmileySans-Oblique.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 1150924,
+      "sha256": "731f22973349404b15a88a99ef3b5dd4104c0965c23b7e485c1f11e84fea99e2",
+      "path": "static/fonts/brand/SmileySans-Oblique.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/brand/ResourceHanRoundedCN-Regular.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4962180,
+      "sha256": "d7586249f9ff627d96cf7989cdb6313c620fccd2b22b280733b75afc6225e871",
+      "path": "static/fonts/brand/ResourceHanRoundedCN-Regular.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/manifest.webmanifest",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "bytes": 547,
+      "sha256": "a3786c7f59b0745a0d24efe7bcc796c9c68ccf14eeb5785ea858e95445361d12",
+      "path": "static/manifest.webmanifest",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/site-logo.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 27829,
+      "sha256": "3a3f790087b309da8fbef22f930f29e6f36c0576325f648573b2ad12644394ee",
+      "path": "static/site-logo.png",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/apple-touch-icon.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 6924,
+      "sha256": "8d078fa3d882871e32e2cff0082e092458219947c5a5e31f2587a6318321672b",
+      "path": "static/apple-touch-icon.png",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 112594,
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "path": "static/_next/static/chunks/polyfills-42372ed130431b0a.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/css/site.css?v=20260807-fraunces700-recovered",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 51207,
+      "sha256": "b5b0a152664c5758b6f33f5df3d78aaf092470d9e5281ee0e662636b93ef7b42",
+      "path": "static/opendesign-landing/css/site.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/?v=20260804-hero-globe-edge",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 4075,
+      "sha256": "293c706492823dbd021344df28d0df56c13bc8e5c62f52d6d88cd5a156c54f79",
+      "path": "static/opendesign-landing/anthropic-globe/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/lab-1.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1899179,
+      "sha256": "b366e4adb7319f8be20bf959a1ada97f8a07a1a53e798f66fa57ee64418db6a6",
+      "path": "static/opendesign-landing/assets/lab-1.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/lab-2.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2075326,
+      "sha256": "136a146def3b411c62d0165f73c440a18bfcb98028e3ec614ab0cecb2e0c97ee",
+      "path": "static/opendesign-landing/assets/lab-2.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/lab-3.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1936793,
+      "sha256": "db68e55d95ab965ac3397996eaf47b6c7f2ce6aa2f37f5a85f0e07eefd25bd98",
+      "path": "static/opendesign-landing/assets/lab-3.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/about.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1457089,
+      "sha256": "9299d6638b6938ba943bd7474576bdcf033ec7f14553d13ad02d93214c3f7b5c",
+      "path": "static/opendesign-landing/assets/about.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-1.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1040580,
+      "sha256": "b00b875887ad896d6e6ad25a5f161250afa91ea6d0ca10a915e245915ec8d174",
+      "path": "static/opendesign-landing/assets/method-1.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/observe/base.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 60812,
+      "sha256": "22c5bb445146a75e2726c399c3f991bec31972c9245a4e4ed456cc5b083d4b3c",
+      "path": "static/opendesign-landing/assets/method-layers/observe/base.webp"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/observe/collage.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 354507,
+      "sha256": "a163cf93baee6f67f1b9e61ccfbd15bc30ddc4f830563e4dff61fe82890c53e0",
+      "path": "static/opendesign-landing/assets/method-layers/observe/collage.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/observe/signal.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 17198,
+      "sha256": "afd3fd7d3f7d9c59b4494987754d92697d103710cd8a5c5d4a2542c76090a4d5",
+      "path": "static/opendesign-landing/assets/method-layers/observe/signal.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/observe/note.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 25617,
+      "sha256": "93e23259857a1b712929c74ccc0a4b9cc22ab33ba542e03611850c176947d3cf",
+      "path": "static/opendesign-landing/assets/method-layers/observe/note.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-2.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1054628,
+      "sha256": "4d7b3b2d182bd2f2a98d12b66c4cbedf20e9906b465d5d056b794a49e2cf3f9a",
+      "path": "static/opendesign-landing/assets/method-2.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/plan/base.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 72996,
+      "sha256": "66614a780868ae4c6cb6e24dc1ce948d76cae7299c7bbf937de06e17de8e29e7",
+      "path": "static/opendesign-landing/assets/method-layers/plan/base.webp"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/plan/workspace.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 366106,
+      "sha256": "3f8e8e1f0ac5eb05c79e3d1d3d1a204d80336cd71bc99aacf5bdff42fea46c3e",
+      "path": "static/opendesign-landing/assets/method-layers/plan/workspace.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/plan/tokens.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 63644,
+      "sha256": "7265b978c493ffd39acbb5b1003dc02e0a82e48789bcc404f7ee3ddc3edddd2f",
+      "path": "static/opendesign-landing/assets/method-layers/plan/tokens.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/plan/left-hand.png?v=20260720-1",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 86322,
+      "sha256": "2f5e3b3777da484fe2053012005add34421a58326242c675c1e92c680c3001e0",
+      "path": "static/opendesign-landing/assets/method-layers/plan/left-hand.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/plan/right-hand.png?v=20260720-1",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 76668,
+      "sha256": "bf42c738c0800508efea97f89871b12c058d444a443c43fbce439950b263ef65",
+      "path": "static/opendesign-landing/assets/method-layers/plan/right-hand.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-3.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 996578,
+      "sha256": "6eed447a01b0b5f5dca142c7e8c196639befcfaaeb24460ea955f8f78ccc82ac",
+      "path": "static/opendesign-landing/assets/method-3.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/produce/base.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 87698,
+      "sha256": "f1b17c0832acf2569fdb52f1dcc747082593ecd95739a4f78b7a6dc1c5a31c38",
+      "path": "static/opendesign-landing/assets/method-layers/produce/base.webp"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/produce/film.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 101081,
+      "sha256": "815fdc81b2693d63bd1de3f5e39d0a94d956ead2ab705f504f3b74655159026d",
+      "path": "static/opendesign-landing/assets/method-layers/produce/film.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/produce/papers.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 189161,
+      "sha256": "0529bdb09a5e4bb0e9ecdf8068417ed168745a355af4546da43f5c63b633bf59",
+      "path": "static/opendesign-landing/assets/method-layers/produce/papers.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/produce/camera.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 92554,
+      "sha256": "380ab9505c6b3fdf85cb121f15cf2525239b576c31a0dbea450b35706e9a8d74",
+      "path": "static/opendesign-landing/assets/method-layers/produce/camera.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/produce/tokens.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 46706,
+      "sha256": "90a4bdfe1993a8a2294e9ee7a34b5c582b1c24156cc0e29f02014bac45a52016",
+      "path": "static/opendesign-landing/assets/method-layers/produce/tokens.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-4.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 993831,
+      "sha256": "36ab049fb3bd638d5f41442cf43b0086ce318be63251565b80beefaec97dae98",
+      "path": "static/opendesign-landing/assets/method-4.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/base.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 53308,
+      "sha256": "272e976791382739426a38e257fb722a86b719142edce0d80740c2c7c5e99f72",
+      "path": "static/opendesign-landing/assets/method-layers/publish/base.webp"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/portal.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 228701,
+      "sha256": "22bc67e46b3aad451f843cf5868d66a9e5fb7b1d6e862cbd4c7ca908ece0b376",
+      "path": "static/opendesign-landing/assets/method-layers/publish/portal.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/branch.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 99026,
+      "sha256": "2bc4e074a21c5d6da7e5e65cad448f7d0b2322fc4337fa2cc71fa213ed1a0d8c",
+      "path": "static/opendesign-landing/assets/method-layers/publish/branch.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/papers.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 56271,
+      "sha256": "e02913193951f258762700be38f51675aa24a57aeb0ade280dbb528c87da572c",
+      "path": "static/opendesign-landing/assets/method-layers/publish/papers.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/nodes.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 38404,
+      "sha256": "e651c2194e5410e9fb5e7202b575d6c8726097b8db8c2fce87ab31d9dca871c6",
+      "path": "static/opendesign-landing/assets/method-layers/publish/nodes.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/hand-token.png?v=20260718-4",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 14998,
+      "sha256": "774982900ef1c487c9a9c9f8dc316ad9327056d39d26a3c2c82339927d3fac30",
+      "path": "static/opendesign-landing/assets/method-layers/publish/hand-token.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/publish/hand.png?v=20260718-4",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 72240,
+      "sha256": "2a2cf71e693ed6830a701e89170e3a2b84551efd01a5c55578392ddd118d41e2",
+      "path": "static/opendesign-landing/assets/method-layers/publish/hand.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/cta.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1757863,
+      "sha256": "65e5395055f08c4610cd19b0baff4732e56e0d8c50f9c516a008d76f47f857c1",
+      "path": "static/opendesign-landing/assets/cta.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/base.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 97440,
+      "sha256": "c90737993778c8504bfce67ce9ddb85175373a76b37dae2877ddc3d39c577d4b",
+      "path": "static/opendesign-landing/assets/method-layers/review/base.webp"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/wheel.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 405742,
+      "sha256": "d2fd04afe42eb21feaaadab8985c418ec4cb0fb4cf4098c82bd7c0de02bd4ab9",
+      "path": "static/opendesign-landing/assets/method-layers/review/wheel.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/growth.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 296013,
+      "sha256": "b7e445c946cbfd0cc16af6373ed4c4b089520d9ef2444bcbb29e4ebdc9da99b4",
+      "path": "static/opendesign-landing/assets/method-layers/review/growth.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/hand-token.png?v=20260718-3",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 32257,
+      "sha256": "9279fcf072162a6f9541e781befbaf0752cf83e4afcdecabcb5c7bb9093ee4e4",
+      "path": "static/opendesign-landing/assets/method-layers/review/hand-token.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/hand.png?v=20260718-3",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 144017,
+      "sha256": "8d862f075d02371abf40796ca36f502a586e2a038d9fc1987855bdbd9b045cc4",
+      "path": "static/opendesign-landing/assets/method-layers/review/hand.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/method-layers/review/marker.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 16106,
+      "sha256": "f28ed3754a5c4215e99068db246d3e2be71327d035bf4d93a08a370b5f1263d7",
+      "path": "static/opendesign-landing/assets/method-layers/review/marker.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/work-1.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1231123,
+      "sha256": "f45b7eb7efbcfdfe09eaa092ef75c4f5bbdf9b493c9e29679b6fa23822e45b34",
+      "path": "static/opendesign-landing/assets/work-1.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/testimonial.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1737581,
+      "sha256": "2143d928305693a331387836b88ce75ff1d3200a3788a38621b9ba46d323250c",
+      "path": "static/opendesign-landing/assets/testimonial.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/work-2.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1369134,
+      "sha256": "699f83d5d4718d74f0e11bcf92b6a9dda1fea9388c565a4798546e0aefc951d7",
+      "path": "static/opendesign-landing/assets/work-2.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/hero.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2058917,
+      "sha256": "3a59ff4925f2b79ff8da7ac91b10d76e1b2e7f82898c2b256f1caaa4c216eb6f",
+      "path": "static/opendesign-landing/assets/hero.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "bytes": 20765,
+      "sha256": "3e807af42ad597a4cf36abea89ec161471da72af9d205c22742774d3e4dccbac",
+      "path": "static/cdn-cgi/challenge-platform/scripts/jsd/main.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/1698-307e7ca71c892433.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 17801,
+      "sha256": "547d3bd6b9cfa26fe6aa067241017d0aa4c1a57f3f30811c188344f18a689acc",
+      "path": "static/_next/static/chunks/1698-307e7ca71c892433.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/login/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/login/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/contact/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/contact/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/docs/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/docs/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/docs/personal-ip",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1533506,
+      "sha256": "ca8db9e78843f5e0c4a6df0e5bf82d292ba6a9cb6756d1afe8ce3c4f230cf614",
+      "path": "static/docs/personal-ip/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/docs/medical-content",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1533526,
+      "sha256": "7e4ff6c4c46cfe8b5e98c2f0f90045956e2771c753838a31e8a2f1952c9892ff",
+      "path": "static/docs/medical-content/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/docs/silver-economy",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1533521,
+      "sha256": "031bdca2c4f7ec6b832ebbae7e4765d0277ab5c3c2e01f5a6202daa556b9b5fa",
+      "path": "static/docs/silver-economy/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/docs/xiaohongshu-micro-creators",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1533594,
+      "sha256": "2dffd32bdf4288369658daa5dec6e6f6e97eeef421dd5de50bb35e130de0f7a1",
+      "path": "static/docs/xiaohongshu-micro-creators/index.html"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/personal-ip/figure-01.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 903750,
+      "sha256": "14f5cf828c90154618439a1439c803e51c20c5a9e08ffc4d4978c8fa9d11b194",
+      "path": "static/opendesign-landing/assets/reports/personal-ip/figure-01.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/personal-ip/figure-02.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 714703,
+      "sha256": "66b43aa62341996310692b4aac8baf0741c5ec240dc267bd725dda3c163161b3",
+      "path": "static/opendesign-landing/assets/reports/personal-ip/figure-02.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/personal-ip/figure-03.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 44158,
+      "sha256": "9c5f94ed32e75cfc3651bbee97b26b456dd1b8f0e71288b6362bc11dea094c46",
+      "path": "static/opendesign-landing/assets/reports/personal-ip/figure-03.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/personal-ip/figure-04.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 600377,
+      "sha256": "fd3e3af77f2ad2eceeabc124998033d384135c829272e10013943c8d11088065",
+      "path": "static/opendesign-landing/assets/reports/personal-ip/figure-04.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/personal-ip/figure-05.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 50863,
+      "sha256": "2aca87e945df36978da5af18bf6214a6730d5b2b1a44da5e450e3164e3237c66",
+      "path": "static/opendesign-landing/assets/reports/personal-ip/figure-05.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/medical-content/figure-01.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 45794,
+      "sha256": "f089f66668bf96c12f09236d2ad276565962b60b976079965116b8ff59b65580",
+      "path": "static/opendesign-landing/assets/reports/medical-content/figure-01.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/medical-content/figure-02.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 348727,
+      "sha256": "6a068040208e50c7e9cb6148b3857934aa9694baa45524b1b5a7dcbcb244fb1d",
+      "path": "static/opendesign-landing/assets/reports/medical-content/figure-02.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-01.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 70612,
+      "sha256": "b05a71d2c1bd01a4b61ad07a49230b2adc354a547baf446f3246988e24c0c85a",
+      "path": "static/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-01.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-02.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 235717,
+      "sha256": "7e217a6b6d7229a6c9e9778d577a210961294adaab948d268c76037530f3bd3f",
+      "path": "static/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-02.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-03.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 236380,
+      "sha256": "f8ba1907f055d4de14e168ec8428e1df17026bebe9cbabc60d0b06f36ed53e35",
+      "path": "static/opendesign-landing/assets/reports/xiaohongshu-micro-creators/figure-03.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/example/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/example/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/capabilities.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1890771,
+      "sha256": "3f45e6492d6043ee5463c38a3e2c7a13f250bd907b00f3ba3809e1b8db96213b",
+      "path": "static/opendesign-landing/assets/capabilities.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/lab-4.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1246617,
+      "sha256": "b393e98038082d663739934f08aec2cd7937a21f0d6eb68f9c5109efde62a80e",
+      "path": "static/opendesign-landing/assets/lab-4.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/lab-5.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1170933,
+      "sha256": "6d03a9f64e8ef77e6734f21df613663ed9bda818eea93d6999c9a3546cc0c898",
+      "path": "static/opendesign-landing/assets/lab-5.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/globe/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/globe/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/11cb0463275f4f26.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 2189,
+      "sha256": "cb28acfc282938fd530ae014bdcd359d9116dcad431385747f77108882ac4d7a",
+      "path": "static/_next/static/css/11cb0463275f4f26.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/elliptical-carousel/page-1e0ca319f4853e4d.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 6451,
+      "sha256": "f01ac1f9cbdcf38c6b14755b0b28ca07c5ef8edf5f1d94658dfc5a39233510c3",
+      "path": "static/_next/static/chunks/app/elliptical-carousel/page-1e0ca319f4853e4d.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/60f31ace3b0c07b0.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 5054,
+      "sha256": "a9072f976cc5ad63b67aef117ae9553c5028c61bfcb867a27481a5d56622bcee",
+      "path": "static/_next/static/css/60f31ace3b0c07b0.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/guizang-ppt-preview/page-98caa8b7857724f9.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 5861,
+      "sha256": "d1f5e95e2ec762d1ccbb9e60076bbdbe61bb6dbf98e770f28e8caf909674259e",
+      "path": "static/_next/static/chunks/app/guizang-ppt-preview/page-98caa8b7857724f9.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/pricing/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/pricing/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/pricing-v1/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/pricing-v1/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/register/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/register/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/css/ea1f8e3d9dbdd0b1.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 3543,
+      "sha256": "808ccc9849c75fa5398ddeafcb321594b4887b51b1136f7975411ebb7a94e320",
+      "path": "static/_next/static/css/ea1f8e3d9dbdd0b1.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/375a538c-e1965b02c2fe071f.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 232678,
+      "sha256": "91231acb515d7c7a5f34fbcb7771045b951956126152460f1b591b94bca7007e",
+      "path": "static/_next/static/chunks/375a538c-e1965b02c2fe071f.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/b19bb45c-47c0710825680ef1.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 348170,
+      "sha256": "749082d09b4b9facc1e485c35d32d8ceec671d799a4ed0cee7b90735e8dfd408",
+      "path": "static/_next/static/chunks/b19bb45c-47c0710825680ef1.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/8876-779d3f4974fc9c3e.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 133136,
+      "sha256": "c81c1b66a38b5293e536d2b1b1a3aa32cd1640411bd02c2a87732b49d3a8c38f",
+      "path": "static/_next/static/chunks/8876-779d3f4974fc9c3e.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/8011-178c7fee77ee2968.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 24499,
+      "sha256": "777293b38e49f7e421a27c5ccb75eb83ec5107cf301913414bf7644334a4a2c2",
+      "path": "static/_next/static/chunks/8011-178c7fee77ee2968.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/team/page-a30866242a05c91e.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 14040,
+      "sha256": "eee180101b79829e28c2cf4ce3cb3d1e1945ab9268f8a0e371d9bb09ebcf4ec1",
+      "path": "static/_next/static/chunks/app/team/page-a30866242a05c91e.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/brand-workbench.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 22262,
+      "sha256": "890ef740cd347b46989f6a8cb440f17d9eef05cd1089da38f74f2a3ae93f6284",
+      "path": "static/images/generated/brand-workbench.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/content-studio.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 19876,
+      "sha256": "2ba54a353177a6b8bbd775deacaa3bddd23c0a0ac046830c3b0092213d25d206",
+      "path": "static/images/generated/content-studio.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/interface-layers.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 18833,
+      "sha256": "e2aaf1c0efb7d6aa0c0f76895f6e4f124a1b3130f369fca167be444a43d13b2a",
+      "path": "static/images/generated/interface-layers.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/office-cocreation.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 14825,
+      "sha256": "8f12f0066c02d05ce68767c27b31149c020a115a03f0f6a2fe8fe44e85497dde",
+      "path": "static/images/generated/office-cocreation.jpg"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/team-shared-capabilities-gpt-image-2.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2205921,
+      "sha256": "086c55ff9f806d49ef22b1f1472fc8daa0f2506dc979c749c52ddbae5388aa0f",
+      "path": "static/opendesign-landing/assets/team-shared-capabilities-gpt-image-2.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/brand/ResourceHanRoundedCN-Medium.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 5000740,
+      "sha256": "765c2a48f6bc153a649ebd193fedfc4ca181ee014e1accc658303f06f381f4e4",
+      "path": "static/fonts/brand/ResourceHanRoundedCN-Medium.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/brand/ResourceHanRoundedCN-Bold.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 5065656,
+      "sha256": "188cb442e96affad20702a368fa379024fd3efe329fc46c2be06b05c962b29ba",
+      "path": "static/fonts/brand/ResourceHanRoundedCN-Bold.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/cursors/terracotta-arrow.png?v=20260805-apple-fill-only-4",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1121,
+      "sha256": "0d50489d1ebe1671891a439dc644b5e46112b0629f7cc964c0a11d1574f2fa9b",
+      "path": "static/cursors/terracotta-arrow.png"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 118340,
+      "sha256": "1b75c8ee81a05fa77331366e9602b82072bb5223593c928a6488dfe6fd023f1b",
+      "path": "static/fonts/anthropic/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 129868,
+      "sha256": "ffcf21c4e9a729cbf4710401760434bb1d10bc7db244540e4af796d182c6817d",
+      "path": "static/fonts/anthropic/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 175356,
+      "sha256": "e96fe97bb7ba2190a9a227d27380e0c79894408bfc6acea5a511774d93a16f69",
+      "path": "static/fonts/anthropic/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 166724,
+      "sha256": "7f61e32b5941ad6e5699aeb3e03390a43e5f04f3bff6a5853bed08c802596f83",
+      "path": "static/fonts/anthropic/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 66056,
+      "sha256": "49b8b95c950b0bee7ecdf68cda9dd6908e980283c50dc570c401de1e683a22e5",
+      "path": "static/fonts/anthropic/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/fonts/anthropic/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 70384,
+      "sha256": "58bc928b953cea2666c578222a0a7c4fba4b3eb1b07c840a38be00aaba325f85",
+      "path": "static/fonts/anthropic/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/f639721981034f88-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 7252,
+      "sha256": "b7a545bbb08256bd809f11cfe66d88da3e22d169ea4407737b1ef0ec1ed3d791",
+      "path": "static/_next/static/media/f639721981034f88-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/9766a7e9e2e0ad5a-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 14900,
+      "sha256": "6129fc8571c3e0cb0a4c41f5160c974a843b055009dc4ad8858bd808e18a2d86",
+      "path": "static/_next/static/media/9766a7e9e2e0ad5a-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/b66cf8e69499582a-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 7968,
+      "sha256": "f689f638f29fff460a2d5749edb5d5c38d7bef0389f32032d871f23fc6ebb008",
+      "path": "static/_next/static/media/b66cf8e69499582a-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/aa016aab0e6d1295-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 16540,
+      "sha256": "58a6b173d5ca1dec92166ea3c6cb1a84a4144556d10928ac14e8e6b40e4787bd",
+      "path": "static/_next/static/media/aa016aab0e6d1295-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/c95a17d6aa1ccc69-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 26644,
+      "sha256": "4a89b86d992e34430a1674dd4d300520b6bdbc60d12f3eadcb0075e3baa78be9",
+      "path": "static/_next/static/media/c95a17d6aa1ccc69-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/84792440f5374347-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 17052,
+      "sha256": "04e865409d6fd36dd9be4bb45a72c437f31f5904158a5609cce9721da0d9a615",
+      "path": "static/_next/static/media/84792440f5374347-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/10735954b8957dce-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 11736,
+      "sha256": "0c930dc2267b2e8b7341715b8548be46cd61125570b4291cd152f60c61758130",
+      "path": "static/_next/static/media/10735954b8957dce-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/69c8297e91a203ed-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 22212,
+      "sha256": "67b5c3cea0f66a940a37e39e5c4ce62ecd1491fbd735d6625f2dfa1545faa674",
+      "path": "static/_next/static/media/69c8297e91a203ed-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/32ec8d161d520037-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 10508,
+      "sha256": "c753c7f9f2dc179be947a2d677c2db39da161449d2f3702c711774a9521e493a",
+      "path": "static/_next/static/media/32ec8d161d520037-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/ceda3e828136e1b8-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 89820,
+      "sha256": "3c299662298bcf2cbf119996f900acce3782695a35e584bc22a566c5d6ea8b48",
+      "path": "static/_next/static/media/ceda3e828136e1b8-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/287637279c44650d-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 34308,
+      "sha256": "bc5c1f2dca610837c6a11a164ae3cc7ed51b0a0d209eb0cbf705d7f63e87a2c4",
+      "path": "static/_next/static/media/287637279c44650d-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/b387097da7407747-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 105476,
+      "sha256": "bfbcc574c88f5008f497dd150b7d043db484b5d5866c949b1c6e64f50a085ad8",
+      "path": "static/_next/static/media/b387097da7407747-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/47f136985ef5b5cb-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 21144,
+      "sha256": "d7f9db9b1034978ebebdf7312aa4aee55dff3ef6039e7ff71413780bd4a05558",
+      "path": "static/_next/static/media/47f136985ef5b5cb-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/4ead58c4dcc3f285-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 9056,
+      "sha256": "8fa67d5f0ab2a1d0b924729a0411a069b384d7a236edd96a6767ef342a6d048f",
+      "path": "static/_next/static/media/4ead58c4dcc3f285-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/28a2004cf8372660-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 20980,
+      "sha256": "5628567856d60d714e7a35bcac9e3de08b336d63b12138f61b970990a1ee9547",
+      "path": "static/_next/static/media/28a2004cf8372660-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/58f386aa6b1a2a92-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4348,
+      "sha256": "c6f09ee0e0a24b7c85ecb2a601eb99332f65b1f6b37c31e0bbe73fb307625eca",
+      "path": "static/_next/static/media/58f386aa6b1a2a92-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/011e180705008d6f-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 5476,
+      "sha256": "7b59d6bf7f8b8408ac28f27d01dca9a890abeae77045d343b1d8ccb089a92e54",
+      "path": "static/_next/static/media/011e180705008d6f-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/7ba5fb2a8c88521c-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4000,
+      "sha256": "0a8b854cc18641bd1b8222afa7ec82a75e59bc6501f777744ec87db1b6cd7a2c",
+      "path": "static/_next/static/media/7ba5fb2a8c88521c-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/92eeb95d069020cc-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 8860,
+      "sha256": "f1050dc5317b43434c0aeda599d4624c774ffc162e87a8cf204b949b6a85816d",
+      "path": "static/_next/static/media/92eeb95d069020cc-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/ef4d5661765d0e49-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4336,
+      "sha256": "311098be73eac339128f0b5a6e33d72645b6f87488541fdf467c402152d297fd",
+      "path": "static/_next/static/media/ef4d5661765d0e49-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/d29838c109ef09b4-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 5500,
+      "sha256": "d524dc8ff6dbf7ed69772f3b2ff4affaf5a89b5762b270e36c3f21da0d4e39f5",
+      "path": "static/_next/static/media/d29838c109ef09b4-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/e40af3453d7c920a-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4036,
+      "sha256": "b2529fba93fd07a50ffb8fc3d103eb04b0c298d4f6564d2833c44fde286de7e4",
+      "path": "static/_next/static/media/e40af3453d7c920a-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/99dcf268bda04fe5-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 8848,
+      "sha256": "77f03e26f981c582bdba3a7abed4baa2d3149211c01366bb3ab3ba7622ec4ae5",
+      "path": "static/_next/static/media/99dcf268bda04fe5-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/73cb51aac9c97f90-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4320,
+      "sha256": "f746246b6b0b641f99d9e26e0bf4e42197bde692126857857f0195a94362d52a",
+      "path": "static/_next/static/media/73cb51aac9c97f90-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/d26bbd13d6b70f89-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 5548,
+      "sha256": "b814a03d7e57b0626a906f76911b9361d173a1aabc5544c40f72d6a35a1e4940",
+      "path": "static/_next/static/media/d26bbd13d6b70f89-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/20535187d867b7b9-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 4116,
+      "sha256": "69744cabbccc9faf77516ce9b744361e1e6be7f8081400006035a153797d2965",
+      "path": "static/_next/static/media/20535187d867b7b9-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/media/5356a6a4f2c8c8d8-s.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 8960,
+      "sha256": "1b6b18fd0fd240bc6d5850f4df621484722d4b5d3650ebdd1e3a8bbd81c75854",
+      "path": "static/_next/static/media/5356a6a4f2c8c8d8-s.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 118340,
+      "sha256": "1b75c8ee81a05fa77331366e9602b82072bb5223593c928a6488dfe6fd023f1b",
+      "path": "static/opendesign-landing/assets/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 129868,
+      "sha256": "ffcf21c4e9a729cbf4710401760434bb1d10bc7db244540e4af796d182c6817d",
+      "path": "static/opendesign-landing/assets/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 175356,
+      "sha256": "e96fe97bb7ba2190a9a227d27380e0c79894408bfc6acea5a511774d93a16f69",
+      "path": "static/opendesign-landing/assets/fonts/69971a1551eb6cda0d656e8a_AnthropicSerif-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 166724,
+      "sha256": "7f61e32b5941ad6e5699aeb3e03390a43e5f04f3bff6a5853bed08c802596f83",
+      "path": "static/opendesign-landing/assets/fonts/69971a15a9fb8c1107a3570e_AnthropicSerif-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 66056,
+      "sha256": "49b8b95c950b0bee7ecdf68cda9dd6908e980283c50dc570c401de1e683a22e5",
+      "path": "static/opendesign-landing/assets/fonts/69971a2e55d24d61bc045b1a_AnthropicMono-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/fonts/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 70384,
+      "sha256": "58bc928b953cea2666c578222a0a7c4fba4b3eb1b07c840a38be00aaba325f85",
+      "path": "static/opendesign-landing/assets/fonts/69971a2eb93743112c30fe9c_AnthropicMono-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/worldTopoJson.json",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 885646,
+      "sha256": "7799feb9d582c06e61ebf363ffaa99b0cb866fa458c055073db3a989dc47617b",
+      "path": "static/opendesign-landing/anthropic-globe/worldTopoJson.json"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/assets/index-DMWPPJWs.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 225701,
+      "sha256": "dfba843c2b75ae626fa84e9c750570fecb1491e5661cfe6583c3634f62ca2f91",
+      "path": "static/opendesign-landing/anthropic-globe/assets/index-DMWPPJWs.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/assets/index-Ckg4NHgp.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 4397,
+      "sha256": "edafbb7879a6df8936c2bacd6df4958563b90e0e5f15c71be4378223834a71e7",
+      "path": "static/opendesign-landing/anthropic-globe/assets/index-Ckg4NHgp.css"
+    },
+    {
+      "url": "https://www.kreeper.cc/_next/static/chunks/app/docs/%5Barticle%5D/page-8ed43470c351df48.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4327,
+      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286",
+      "path": "static/_next/static/chunks/app/docs/[article]/page-8ed43470c351df48.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 118340,
+      "sha256": "1b75c8ee81a05fa77331366e9602b82072bb5223593c928a6488dfe6fd023f1b",
+      "path": "static/opendesign-landing/anthropic-globe/fonts/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 129868,
+      "sha256": "ffcf21c4e9a729cbf4710401760434bb1d10bc7db244540e4af796d182c6817d",
+      "path": "static/opendesign-landing/anthropic-globe/fonts/69971a016067bf14b9b8f48d_AnthropicSans-Italic-Web.woff2"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4",
+      "status": 200,
+      "bytes": 24178006,
+      "sha256": "cc70b549f9ab2cd51889efd4a2599f00834b82476845a2afbe977bca3039aecc",
+      "path": "static/opendesign-landing/assets/kimi-k3-intelligent-frontier-1080p-silent.mp4",
+      "source": "explicit-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/kreeper-logo-lottie-black.json",
+      "status": 200,
+      "bytes": 247444,
+      "sha256": "4329e343dddf9c5db471b1ad524349b4db18fb63f48ffe4bf4dfb58c3f2a40ec",
+      "path": "static/opendesign-landing/assets/kreeper-logo-lottie-black.json",
+      "source": "explicit-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/kreeper-logo-lottie-white.json",
+      "status": 200,
+      "bytes": 247428,
+      "sha256": "753fc97723e8bf285f3256610ab58a916d9fc9a00d4f530076b9f522913bd3f7",
+      "path": "static/opendesign-landing/assets/kreeper-logo-lottie-white.json",
+      "source": "explicit-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/creator-media.glb",
+      "status": 200,
+      "contentType": "model/gltf-binary",
+      "bytes": 181172,
+      "sha256": "f69c27709fb4edb49631f8cdd5c5ecab15d1c7b48c4dfe8cbb796d4168aa1e63",
+      "path": "static/creator-media-study/creator-media.glb",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/photos-media.ktx2",
+      "status": 200,
+      "contentType": "image/ktx2",
+      "bytes": 1491876,
+      "sha256": "31e6a10c1c635421024312c2ba8b6c2161ead701878d29c383366c06bbed2bc6",
+      "path": "static/creator-media-study/photos-media.ktx2",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/drawing-13.ktx2",
+      "status": 200,
+      "contentType": "image/ktx2",
+      "bytes": 37726,
+      "sha256": "f1e8977edd78a9a0840139a8ebd9b39292f860d91d2757a6a12c0ede37e94019",
+      "path": "static/creator-media-study/drawing-13.ktx2",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/concrete-01.ktx2",
+      "status": 200,
+      "contentType": "image/ktx2",
+      "bytes": 29755,
+      "sha256": "1638005d3b217e370dddb9099c48c2168d0d72c1afb751160f94ba3a8c34c3b1",
+      "path": "static/creator-media-study/concrete-01.ktx2",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/background-images-0.ktx2",
+      "status": 200,
+      "contentType": "image/ktx2",
+      "bytes": 42724,
+      "sha256": "a5c4c9d0538e9eedf05008e1d12e3c9fa52eca18f09835970e49b05c823d3a9f",
+      "path": "static/creator-media-study/background-images-0.ktx2",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/background-images-1.ktx2",
+      "status": 200,
+      "contentType": "image/ktx2",
+      "bytes": 43105,
+      "sha256": "fb709995f0190a8b42bbe6216313f3b47c24a05d1798ae8dc1ff19fd1dfc3138",
+      "path": "static/creator-media-study/background-images-1.ktx2",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/creator-media-study/noise-01.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 120802,
+      "sha256": "9ffa2bf4333d0d50637282ed742ea42e3a50ba6cab92ee55da9d6fc52c18dd33",
+      "path": "static/creator-media-study/noise-01.webp",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/culture-data.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 20910,
+      "sha256": "c092102b0f7aa40f423f98e0755f8a33ccf9f7ecfeafb23b4daf11b9416f1d5f",
+      "path": "static/images/generated/culture-data.jpg",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/images/generated/spatial-model.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 15620,
+      "sha256": "02c521fbb6b290fd15bdd1c5a1679a4a43ddca4629dc37dceaae9129611ec1d2",
+      "path": "static/images/generated/spatial-model.jpg",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/kimi-k3-intelligent-frontier-poster-41485e61e507b196.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 202441,
+      "sha256": "37a4d17d22a69abe403bf1ae1ef0193a9150357162d658b04e9c4c9f8ccf1b52",
+      "path": "static/opendesign-landing/assets/kimi-k3-intelligent-frontier-poster-41485e61e507b196.jpg",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/ko-tv-mnemonic.json",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 298210,
+      "sha256": "945ba7e4b047433b75dc736ba833c17a437c79a72abfcef339407f2d873d3143",
+      "path": "static/opendesign-landing/assets/ko-tv-mnemonic.json",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/sondaven-mask/prolog-left.mp4",
+      "status": 200,
+      "contentType": "video/mp4",
+      "bytes": 99829,
+      "sha256": "facee47c53b63491e9a60417605013831a276fa1202db80780da6904c1c713c2",
+      "path": "static/opendesign-landing/assets/sondaven-mask/prolog-left.mp4",
+      "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/opendesign-landing/assets/sondaven-mask/prolog-right.mp4",
+      "status": 200,
+      "contentType": "video/mp4",
+      "bytes": 98709,
+      "sha256": "de5ad6387e820042e5f7cd75ccb5a006a57f1a631384bef65d5f6755b8705670",
+      "path": "static/opendesign-landing/assets/sondaven-mask/prolog-right.mp4",
+      "source": "dynamic-runtime-asset"
+    }
+  ],
+  "staticFiles": 193,
+  "probeFailures": [
+    {
+      "url": "https://www.kreeper.cc/docs/overview",
+      "status": 404
+    }
+  ]
+}
