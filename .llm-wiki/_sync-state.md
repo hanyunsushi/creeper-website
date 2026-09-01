@@ -2,7 +2,7 @@
 title: Current Documentation Sync State
 updated: 2026-09-01
 base_commit: 0c0b23d2967cb10b07d10027828abe84a631f859
-head_commit: fd486a9dc0e6056abce06fe0f0c248a0b9550efd
+head_commit: b827c7f
 ---
 
 # Impact
