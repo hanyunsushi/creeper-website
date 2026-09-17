@@ -1,0 +1,43 @@
+services:
+  website:
+    build:
+      context: ..
+      dockerfile: oci/Dockerfile
+    image: kreeper-website:oci
+    container_name: kreeper-website
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      WEBSITE_CONTENT_PATH: /app/data/content-overrides.json
+      WEBSITE_MEDIA_OBJECT_BASE_URL: ${WEBSITE_MEDIA_OBJECT_BASE_URL:-}
+      SUB2_API_BASE_URL: ${SUB2_API_BASE_URL:-https://ai.kreeper.cc/api/v1}
+      SUB2_PUBLIC_URL: ${SUB2_PUBLIC_URL:-https://ai.kreeper.cc}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      RESEND_API_KEY_FILE: /run/secrets/website_resend_api_key
+      RESEND_FROM: ${RESEND_FROM:-bonjour@kreeper.cc}
+      RESEND_FROM_NAME: ${RESEND_FROM_NAME:-Kreeper & Co}
+      CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO:-bonjour@creeperxmail.dpdns.org}
+    volumes:
+      - website_data:/app/data
+    secrets:
+      - website_resend_api_key
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  website_data:
+    name: oci_website_data
+
+secrets:
+  website_resend_api_key:
+    file: ${WEBSITE_RESEND_SECRET_FILE:-/home/ubuntu/website-secrets/resend-api-key}

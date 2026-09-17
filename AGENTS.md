@@ -1,5 +1,10 @@
 # Agent 执行规则
 
+<!-- PROJECT-DOCS:START -->
+- 开始项目任务前先读取 `agent.md`。
+- 代码、配置、基础设施、验证、部署或发布事实发生有意义变化后，必须使用 `llm-wiki` 同步项目权威文档与 `.llm-wiki`；无文档影响时允许核对后 no-op。
+<!-- PROJECT-DOCS:END -->
+
 本项目有一份必须优先阅读的权威状态文档：
 
 `/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/dev/creeper-website-project-state.md`
@@ -16,6 +21,6 @@
 8. 保持 docs 页面可滚动，并保留侧边栏行为。
 9. 色彩系统必须与暖纸色、编辑墨色、IKB、黄油赭色、灰尘蓝和颜色指导字体栈一致。
 10. 性能工作优先做不可见的主线程减负，不要以削弱视觉为默认方案。
-11. 正式生产变更必须部署到接管 `www.kreeper.cc/*` 的 Cloudflare Worker，并验证 Static Assets、D1、R2、认证和关键页面；Dockerized `3000` 仅保留为源码级回滚选项，当前不要求本地容器、数据卷或镜像存在。
+11. 当前正式生产发布路径是 OCI 网站容器，经 Cloudflare Tunnel 对外提供服务；发布后验证容器、`/healthz`、关键页面和 `oci_website_data`。Cloudflare Worker、D1、R2 仅作为明确记录的恢复材料，除非权威状态文档另行确认切换。
 12. 声称完成前，运行权威状态文档中对应的验证命令。
 13. 如果项目行为、部署状态、设计规则或已知风险发生变化，必须在同一任务中更新权威状态文档。

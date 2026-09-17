@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文档 · Kreeper & Co</title>
+<title>文档及后台 · Kreeper & Co</title>
 <meta name="description" content="Kreeper & Co 工作手册：从业务现场、内容生产到发布运营与复盘，说明如何与伙伴协作推进。">
 <link rel="stylesheet" href="./css/site.css">
 <style>
@@ -72,6 +72,9 @@
 .platform-admin-sidebar__empty[hidden] { display: none; }
 
 .docs-main { min-width: 0; }
+.docs-control-panel-view { position: relative; height: 0; overflow: hidden; padding: 0; visibility: hidden; pointer-events: none; opacity: 0; }
+.docs-control-panel-view.is-active { height: auto; min-height: calc(100vh - 112px); overflow: visible; visibility: visible; pointer-events: auto; opacity: 1; }
+.docs-control-panel-frame { display: block; width: 100%; min-height: calc(100vh - 112px); border: 0; background: var(--platform-admin-surface, #f9f9f7); }
 .docs-main > section { scroll-margin-top: 92px; padding-bottom: 44px; }
 .docs-main > section + section { border-top: 1px solid var(--border-soft); padding-top: 44px; }
 .docs-main h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); line-height: 1.08; font-weight: 500; }
@@ -998,7 +1001,7 @@
     <nav class="nav" aria-label="主导航" data-od-id="main-nav">
       <a class="nav-item" href="./index.html#method" data-od-id="nav-method">共创机制</a>
       <a class="nav-item" href="./pricing.html" data-od-id="nav-pricing">方案价格</a>
-      <a class="nav-item" href="./docs.html" data-od-id="nav-docs">文档</a>
+      <a class="nav-item" href="./docs.html" data-od-id="nav-docs">文档及后台</a>
       <a class="nav-item" href="./contact.html" data-od-id="nav-contact">联系</a>
     </nav>
     <div class="nav-actions" data-od-id="nav-actions">
@@ -1030,6 +1033,10 @@
             <p class="platform-admin-sidebar__group-title">共创手册</p>
             <a class="platform-admin-sidebar__link" href="/docs" data-docs-article-route="handbook" data-testid="docs-article-route-handbook">共创手册</a>
           </div>
+          <div class="platform-admin-sidebar__group docs-control-panel" data-docs-control-panel hidden>
+            <p class="platform-admin-sidebar__group-title">控制面板</p>
+            <button class="platform-admin-sidebar__link" type="button" data-docs-control-panel-link data-testid="docs-control-panel-kreeperai" aria-pressed="false">KreeperAI</button>
+          </div>
           <div class="platform-admin-sidebar__group">
             <p class="platform-admin-sidebar__group-title">研究报告</p>
             <a class="platform-admin-sidebar__link" href="/docs/personal-ip" data-docs-article-route="personal-ip" data-testid="docs-article-route-personal-ip">个人 IP 行业研究 (2026)</a>
@@ -1042,6 +1049,9 @@
     </div>
 
     <main class="docs-main" id="docs-article-top" data-od-id="docs-main">
+      <div class="docs-control-panel-view" data-docs-control-panel-view aria-hidden="true">
+        <iframe class="docs-control-panel-frame" data-docs-control-panel-frame title="KreeperAI 控制面板" loading="eager" data-src="https://ai.kreeper.cc/admin/dashboard"></iframe>
+      </div>
       <section id="overview" data-docs-article="handbook" data-reveal>
         <span class="doc-eyebrow">GETTING STARTED / 01</span>
         <h2 data-od-id="docs-overview-title">总览</h2>
@@ -1783,7 +1793,7 @@
     <div class="footer-col">
       <h4>产品</h4>
       <a href="./pricing.html">方案价格</a>
-      <a href="./docs.html">文档</a>
+      <a href="./docs.html">文档及后台</a>
       <a href="./contact.html">开始共创</a>
     </div>
     <div class="footer-col">

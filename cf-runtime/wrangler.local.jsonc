@@ -1,13 +1,14 @@
 {
   "$schema": "/Users/hinaw/website/node_modules/wrangler/config-schema.json",
   "name": "kreeper-website-cf-runtime-local",
-  "main": "worker.js",
+  "main": "dev-worker.js",
   "compatibility_date": "2026-07-21",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": "static",
+    "directory": "../app/static",
     "binding": "ASSETS",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "run_worker_first": ["/opendesign-landing/anthropic-globe"]
   },
   "d1_databases": [
     {
@@ -24,8 +25,8 @@
     }
   ],
   "vars": {
-    "SUB2_API_BASE_URL": "http://127.0.0.1:9",
-    "SUB2_PUBLIC_URL": "http://127.0.0.1:9",
+    "SUB2_API_BASE_URL": "https://ai.kreeper.cc/api/v1",
+    "SUB2_PUBLIC_URL": "https://ai.kreeper.cc",
     "AUTH_COOKIE_SECURE": "false",
     "RESEND_FROM": "bonjour@kreeper.cc",
     "RESEND_FROM_NAME": "Kreeper & Co",

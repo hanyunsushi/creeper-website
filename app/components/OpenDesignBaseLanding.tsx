@@ -74,7 +74,17 @@ export default async function OpenDesignBaseLanding() {
         />
       ))}
       <Script id="od-index-ready" strategy="afterInteractive">
-        {`window.dispatchEvent(new Event("page-component-ready"));`}
+        {`const revealHome = () => {
+  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  fontsReady.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.remove("od-home-loading");
+    const homePage = document.querySelector(".od-base-page");
+    homePage?.classList.remove("od-home-loading");
+    homePage?.style.removeProperty("visibility");
+  })));
+};
+if (document.readyState === "complete") revealHome();
+else window.addEventListener("load", revealHome, { once: true });`}
       </Script>
     </div>
   );

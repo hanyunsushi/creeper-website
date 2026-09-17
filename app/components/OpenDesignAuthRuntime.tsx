@@ -194,7 +194,7 @@ function AccountActions({
   return (
     <>
       <AuthenticatedAccountActions user={session.user} onLogout={onLogout} />
-      <div className="split-cta split-menu" aria-label="开始合作" data-split-menu data-testid="auth-collaboration-cta">
+      <div className="split-cta split-menu" aria-label="开始合作" data-split-menu data-od-id="header-split-cta" data-testid="auth-collaboration-cta">
         <a href="/contact" data-od-id="nav-register-label">{labels.register}</a>
         <div className="split-menu-control" data-split-menu-control>
           <button className="split-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="collaboration-menu-auth-runtime" aria-label="打开开始合作菜单">
@@ -223,16 +223,8 @@ function AccountActions({
 
 function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onLogout(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dashboardUrl, setDashboardUrl] = useState<string | null>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (user.role !== "admin") return;
-    void getSettings()
-      .then((settings) => setDashboardUrl(`${settings.sub2_public_url}/admin/dashboard`))
-      .catch(() => setDashboardUrl(null));
-  }, [user.role]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -303,11 +295,6 @@ function AuthenticatedAccountActions({ user, onLogout }: { user: PublicUser; onL
                 <a className="mega-card" href="?edit=content" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-admin-link">
                   <strong>编辑网站文案</strong>
                 </a>
-                {dashboardUrl ? (
-                  <a className="mega-card" href={dashboardUrl} target="_blank" rel="noreferrer" role="menuitem" tabIndex={menuOpen ? 0 : -1} data-testid="auth-sub2-dashboard">
-                    <strong>Kreeper &amp; AI 后台</strong>
-                  </a>
-                ) : null}
               </>
             ) : null}
             <button
@@ -375,6 +362,12 @@ export default function OpenDesignAuthRuntime({
   useEffect(() => {
     if (navHost) window.dispatchEvent(new Event("od-topbar-ready"));
   }, [navHost, session.status]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("od-auth-session-change", {
+      detail: { authenticated: session.status === "authenticated" },
+    }));
+  }, [session.status]);
 
   useEffect(() => {
     const form = document.querySelector<HTMLFormElement>(`[data-auth-form="${page}"]`);

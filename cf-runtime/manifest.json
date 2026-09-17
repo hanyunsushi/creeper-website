@@ -1,6 +1,6 @@
 {
   "versionId": "19146fe0-0116-4dc1-bef4-afcd4c87babe",
-  "exportedAt": "2026-08-31T10:49:35.699Z",
+  "exportedAt": "2026-09-08T00:00:00.000Z",
   "worker": {
     "bytes": 687683
   },
@@ -14,8 +14,8 @@
       "url": "https://www.kreeper.cc/",
       "status": 200,
       "contentType": "text/html",
-      "bytes": 136334,
-      "sha256": "b381c56b7157bfecbe5c7ccda53f6625c6f5b81ffdcceb72d47c6f7d14d33fa8",
+      "bytes": 136466,
+      "sha256": "8d9de064076428aa63e0f144ee5a7c3f867f42da7056528ea22c17a9ec8b47db",
       "path": "static/index.html"
     },
     {
@@ -182,8 +182,8 @@
       "url": "https://www.kreeper.cc/_next/static/css/125ad0a5557feb8c.css",
       "status": 200,
       "contentType": "text/css",
-      "bytes": 252052,
-      "sha256": "d729ebaf7f0436f3bb7fc6ed48f92bbb2dc027ba5cdb16dee4c9d3ec7d8c3062",
+      "bytes": 285605,
+      "sha256": "ad0e3a558329fe577224795111460ce434af30aece2b49caafac5aec86566fc0",
       "path": "static/_next/static/css/125ad0a5557feb8c.css"
     },
     {
@@ -286,16 +286,16 @@
       "url": "https://www.kreeper.cc/_next/static/chunks/3250-16ded8d0ab842acc.js",
       "status": 200,
       "contentType": "text/javascript",
-      "bytes": 20269,
-      "sha256": "7779c20fa6492a7216d9a9df02950800078376f22236c79819be26390a7a49e9",
+      "bytes": 20300,
+      "sha256": "c1fd46514b99294c7697774b5b520d79bf223b9bd399ea9a1591b1ad3cf22eac",
       "path": "static/_next/static/chunks/3250-16ded8d0ab842acc.js"
     },
     {
       "url": "https://www.kreeper.cc/_next/static/chunks/app/page-b9ef197b60c8e894.js",
       "status": 200,
       "contentType": "text/javascript",
-      "bytes": 57486,
-      "sha256": "0cb010821b56c2c0103686990430578b14885ff45387be9052af33cca28904a5",
+      "bytes": 58652,
+      "sha256": "55b49faa701ca49a99dfbbdc45e0d6880d05225c0512b1cf3b0b962bce5a15bf",
       "path": "static/_next/static/chunks/app/page-b9ef197b60c8e894.js"
     },
     {
@@ -310,8 +310,8 @@
       "url": "https://www.kreeper.cc/opendesign-landing/js/site.js?v=20260807-fraunces700-recovered",
       "status": 200,
       "contentType": "text/javascript",
-      "bytes": 54554,
-      "sha256": "b92b3c8cd84570ada33928892f1e456ee6388167371387f57b7145f5d9ad9e56",
+      "bytes": 57492,
+      "sha256": "d5a4b0b52825ccb9f30993f1b43a477e20acc9b939986eb303128ccd1ffbdf43",
       "path": "static/opendesign-landing/js/site.js"
     },
     {
@@ -377,16 +377,16 @@
       "url": "https://www.kreeper.cc/opendesign-landing/css/site.css?v=20260807-fraunces700-recovered",
       "status": 200,
       "contentType": "text/css",
-      "bytes": 51207,
-      "sha256": "b5b0a152664c5758b6f33f5df3d78aaf092470d9e5281ee0e662636b93ef7b42",
+      "bytes": 51237,
+      "sha256": "cd65b8dbf8967189630ffc104e03a0165afedaea7358eba5ce26a7c3d456e040",
       "path": "static/opendesign-landing/css/site.css"
     },
     {
       "url": "https://www.kreeper.cc/opendesign-landing/anthropic-globe/?v=20260804-hero-globe-edge",
       "status": 200,
       "contentType": "text/html",
-      "bytes": 4075,
-      "sha256": "293c706492823dbd021344df28d0df56c13bc8e5c62f52d6d88cd5a156c54f79",
+      "bytes": 4132,
+      "sha256": "96152525907b0b8fcf4f45076562e5dc4f63850fd78276a911291abe0ed3b6ec",
       "path": "static/opendesign-landing/anthropic-globe/index.html"
     },
     {
@@ -1569,9 +1569,41 @@
       "sha256": "de5ad6387e820042e5f7cd75ccb5a006a57f1a631384bef65d5f6755b8705670",
       "path": "static/opendesign-landing/assets/sondaven-mask/prolog-right.mp4",
       "source": "dynamic-runtime-asset"
+    },
+    {
+      "url": "https://www.kreeper.cc/video-exit-narrow.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 14,
+      "sha256": "3e769f2e3307c37c8f71eabc002b37b982aeadca368d25eb4f5990f3e551c5e8",
+      "path": "static/video-exit-narrow.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/pillars-narrow.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 7764,
+      "sha256": "fbc38202679d0eac1d72e4629b62e3d4b2b17de12c1ff3b7e1d48b726474f5ba",
+      "path": "static/pillars-narrow.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/whoweare-narrow.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "bytes": 4161,
+      "sha256": "f045122473d7e95f5e88e29519584150e3e35434c41ae372163f8baf7fa40260",
+      "path": "static/whoweare-narrow.js"
+    },
+    {
+      "url": "https://www.kreeper.cc/portrait-final.css",
+      "status": 200,
+      "contentType": "text/css",
+      "bytes": 15477,
+      "sha256": "2d7e08d70160d98c08940fe59b6a5aca7cf7445835eb913bb1762c51080c2b30",
+      "path": "static/portrait-final.css"
     }
   ],
-  "staticFiles": 193,
+  "staticFiles": 197,
   "probeFailures": [
     {
       "url": "https://www.kreeper.cc/docs/overview",

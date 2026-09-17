@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const docsHtml = readFileSync("public/opendesign-landing/docs.html", "utf8");
@@ -12,6 +12,12 @@ const layout = readFileSync("app/layout.tsx", "utf8");
 const docsRoute = readFileSync("app/docs/[article]/page.tsx", "utf8");
 const staticPage = readFileSync("app/components/OpenDesignStaticPage.tsx", "utf8");
 const pageParser = readFileSync("app/lib/openDesignPage.ts", "utf8");
+const canonicalDocsHtml = readFileSync("app/static/docs/index.html", "utf8");
+const canonicalSiteRuntime = readFileSync("app/static/opendesign-landing/js/site.js", "utf8");
+const canonicalAuthChunkName = readdirSync("app/static/_next/static/chunks").find((file) => /^3250-[a-f0-9]+\.js$/.test(file));
+const canonicalAuthChunk = canonicalAuthChunkName
+  ? readFileSync(`app/static/_next/static/chunks/${canonicalAuthChunkName}`, "utf8")
+  : "";
 const initDocsRuntime = docsRuntime.slice(
   docsRuntime.indexOf("function initDocs()"),
   docsRuntime.indexOf("/* ---------- Native select enhancement ---------- */"),
@@ -27,6 +33,9 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(docsHtml, /class="platform-admin-sidebar__scroll"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__group"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__group-title">共创手册<\/p>/);
+  assert.match(docsHtml, /data-docs-control-panel/);
+  assert.match(docsHtml, /data-testid="docs-control-panel-kreeperai"/);
+  assert.match(docsHtml, /data-docs-control-panel-frame[^>]*src="https:\/\/ai\.kreeper\.cc\/admin\/dashboard"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__link" href="\/docs" data-docs-article-route="handbook"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__link" href="\/docs\/personal-ip" data-docs-article-route="personal-ip"/);
   assert.match(docsHtml, /class="platform-admin-sidebar__link" href="\/docs\/medical-content" data-docs-article-route="medical-content"/);
@@ -57,6 +66,11 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(docsRuntime, /\[data-docs-section-rail-root\]/);
   assert.match(docsRuntime, /sectionNav\.setAttribute\("aria-hidden", "true"\)/);
   assert.match(docsRuntime, /sectionNav\.querySelectorAll\("a\[href\^='#'\]"\)/);
+  assert.match(docsRuntime, /od-auth-session-change/);
+  assert.match(docsRuntime, /ensureControlPanelFrame/);
+  assert.match(docsRuntime, /controlPanelLink\.addEventListener\("click"/);
+  assert.match(docsRuntime, /articleSections\.forEach\(function \(section\) \{ section\.hidden = nextActive; \}\)/);
+  assert.match(docsRuntime, /if \(group === controlPanelGroup\) return;/);
   assert.match(siteCss, /\.od-static-page--docs\s*\{[^}]*overflow:\s*visible !important/s);
   assert.doesNotMatch(docsRuntime, /rail\.classList\.toggle\("is-collapsed", collapsed\)/);
   assert.doesNotMatch(docsHtml, /transparency-sidebar__rail|transparency-sidebar__headers|data-sidebar-state/);
@@ -71,7 +85,7 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(globals, /body:has\(\.od-static-page--docs\) #main-content-wrapper/);
   assert.match(
     pageParser,
-    /page === "docs"[\s\S]*addTopbarPageTitle\(topbarMarkup, "文档", "docs-topbar-title"\)/,
+    /page === "docs"[\s\S]*addTopbarPageTitle\(topbarMarkup, "文档及后台", "docs-topbar-title"\)/,
   );
   assert.match(pageParser, /topbar-page-title \$\{modifierClass\}/);
   assert.match(siteCss, /\.topbar-page-title\s*\{[^}]*position:\s*absolute;[^}]*left:\s*clamp\(20px, 2\.5vw, 40px\);[^}]*font-size:\s*28px/s);
@@ -79,6 +93,13 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.docs-layout\s*\{[^}]*grid-template-columns:\s*1fr/s);
   assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*display:\s*none/s);
   assert.match(docsHtml, /\.platform-admin-sidebar\.is-mobile-open\s*\{[^}]*display:\s*flex/s);
+  assert.match(canonicalDocsHtml, /data-docs-control-panel/);
+  assert.match(canonicalDocsHtml, /文档及后台/);
+  assert.doesNotMatch(canonicalDocsHtml, /auth-sub2-dashboard|Kreeper &amp; AI 后台/);
+  assert.match(canonicalSiteRuntime, /od-auth-session-change/);
+  assert.ok(canonicalAuthChunkName, "canonical docs auth chunk is present");
+  assert.match(canonicalAuthChunk, /od-auth-session-change/);
+  assert.doesNotMatch(canonicalAuthChunk, /auth-sub2-dashboard|Kreeper & AI 后台/);
 
   const canonicalTopbar = pageParser.slice(
     pageParser.indexOf("export const CANONICAL_TOPBAR"),

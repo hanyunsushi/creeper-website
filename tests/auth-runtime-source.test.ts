@@ -34,15 +34,14 @@ test("the authenticated username opens a role-aware account menu", () => {
   assert.match(source, /aria-expanded={menuOpen}/);
   assert.match(source, /data-testid="auth-account-trigger"/);
   assert.match(source, /href="\?edit=content"[^>]*data-testid="auth-admin-link"/);
-  assert.match(source, /data-testid="auth-sub2-dashboard"/);
+  assert.doesNotMatch(source, /data-testid="auth-sub2-dashboard"/);
   assert.match(topbarSource, /<a class="mega-card" href="\?edit=content" role="menuitem" tabindex="-1" data-testid="auth-admin-link"><strong>编辑网站文案<\/strong><\/a>/);
-  assert.match(topbarSource, /<a class="mega-card" href="\$\{escapeHtml\(`\$\{sub2PublicUrl\}\/admin\/dashboard`\)\}"/);
+  assert.doesNotMatch(topbarSource, /auth-sub2-dashboard|\/admin\/dashboard/);
   assert.match(topbarSource, /sub2PublicUrl = getSub2PublicUrl\(\)/);
   assert.match(topbarSource, /data-testid="auth-logout"><strong>退出登录<\/strong><\/button>/);
   assert.match(source, /<strong>编辑网站文案<\/strong>/);
   assert.match(source, /<strong>退出登录<\/strong>/);
-  assert.match(source, /Kreeper &amp; AI 后台/);
-  assert.match(source, /getSettings\(\)[\s\S]*sub2_public_url/);
+  assert.doesNotMatch(source, /Kreeper &amp; AI 后台/);
   assert.match(source, /role="menu"[^>]*data-testid="auth-account-menu"/);
   assert.match(source, /data-testid="auth-collaboration-cta"/);
   assert.match(source, /<a href="\/contact" data-od-id="nav-register-label">\{labels\.register\}<\/a>/);

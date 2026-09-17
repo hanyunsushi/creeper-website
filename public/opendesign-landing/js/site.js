@@ -243,7 +243,8 @@
     }
 
     function update() {
-      setCollapsed(window.scrollY > 0 && !expandedByInteraction);
+      var docsPage = Boolean(document.querySelector(".od-static-page--docs"));
+      setCollapsed(!docsPage && window.scrollY > 0 && !expandedByInteraction);
       animationFrame = 0;
     }
 
@@ -598,7 +599,8 @@
   /* ---------- Docs: article routes + current article section rail ---------- */
   function initDocs() {
     var root = document.querySelector("[data-od-static-page='docs']");
-    if (!root) return;
+    if (!root || root.getAttribute("data-docs-runtime-ready") === "true") return;
+    root.setAttribute("data-docs-runtime-ready", "true");
     var article = root.getAttribute("data-docs-article-page") || "handbook";
     var articleLinks = Array.prototype.slice.call(root.querySelectorAll("[data-docs-article-route]"));
     var articleMain = root.querySelector(".docs-main");
@@ -609,6 +611,11 @@
     var searchInput = root.querySelector("[data-docs-article-search]");
     var searchEmpty = root.querySelector("[data-docs-article-search-empty]");
     var articleGroups = Array.prototype.slice.call(root.querySelectorAll(".platform-admin-sidebar__group"));
+    var controlPanelGroup = root.querySelector("[data-docs-control-panel]");
+    var controlPanelLink = root.querySelector("[data-docs-control-panel-link]");
+    var controlPanelView = root.querySelector("[data-docs-control-panel-view]");
+    var controlPanelFrame = root.querySelector("[data-docs-control-panel-frame]");
+    var articleSections = articleMain ? Array.prototype.slice.call(articleMain.querySelectorAll(":scope > section[data-docs-article]") ) : [];
     var rail = root.querySelector("[data-docs-section-rail-root]");
     var sectionNavs = rail ? Array.prototype.slice.call(rail.querySelectorAll("[data-docs-section-rail]")) : [];
     var sectionLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll(".platform-admin-toc__link[href^='#']")) : [];
@@ -618,6 +625,64 @@
     var compactViewport = window.matchMedia("(max-width: 960px)");
     var hoverCapable = window.matchMedia("(hover: hover)");
     var articleSearchComposing = false;
+    var controlPanelAuthenticated = false;
+    var controlPanelActive = false;
+    var navActionsObserver = null;
+
+    function ensureControlPanelFrame() {
+      if (!controlPanelAuthenticated || !controlPanelView) return controlPanelFrame;
+      if (!controlPanelFrame) {
+        controlPanelFrame = document.createElement("iframe");
+        controlPanelFrame.className = "docs-control-panel-frame";
+        controlPanelFrame.title = "KreeperAI 控制面板";
+        controlPanelFrame.loading = "eager";
+        controlPanelFrame.setAttribute("data-docs-control-panel-frame", "");
+        controlPanelFrame.setAttribute("data-src", "https://ai.kreeper.cc/admin/dashboard");
+        controlPanelView.appendChild(controlPanelFrame);
+      }
+      if (!controlPanelFrame.hasAttribute("src")) {
+        controlPanelFrame.src = controlPanelFrame.getAttribute("data-src");
+      }
+      return controlPanelFrame;
+    }
+
+    function setControlPanelActive(active) {
+      var nextActive = Boolean(active && controlPanelAuthenticated && controlPanelLink && controlPanelView);
+      controlPanelActive = nextActive;
+      articleSections.forEach(function (section) { section.hidden = nextActive; });
+      if (controlPanelView) {
+        controlPanelView.classList.toggle("is-active", nextActive);
+        controlPanelView.setAttribute("aria-hidden", String(!nextActive));
+      }
+      if (controlPanelLink) {
+        controlPanelLink.setAttribute("aria-pressed", String(nextActive));
+        controlPanelLink.classList.toggle("active", nextActive);
+      }
+      if (rail) rail.hidden = nextActive;
+      if (nextActive) {
+        setArticleRailOpen(false);
+        scrollArticleToTop();
+        if (sectionObserver) {
+          sectionObserver.disconnect();
+          sectionObserver = null;
+        }
+      } else {
+        setupSectionRail(article);
+      }
+    }
+
+    function setControlPanelAuthenticated(authenticated) {
+      var nextAuthenticated = Boolean(authenticated);
+      if (nextAuthenticated === controlPanelAuthenticated) return;
+      controlPanelAuthenticated = nextAuthenticated;
+      if (controlPanelGroup) controlPanelGroup.hidden = !controlPanelAuthenticated;
+      if (!controlPanelAuthenticated) {
+        setControlPanelActive(false);
+        if (controlPanelFrame) controlPanelFrame.remove();
+        controlPanelFrame = null;
+      }
+      else ensureControlPanelFrame();
+    }
 
     function normalizePath(pathname) {
       if (pathname === "/") return pathname;
@@ -792,6 +857,7 @@
         : new URL(activeArticleLink.href, window.location.origin).pathname;
 
       articleMain.setAttribute("aria-busy", "true");
+      if (controlPanelActive) setControlPanelActive(false);
       article = nextArticle;
       root.setAttribute("data-docs-article-page", nextArticle);
       setArticleLinkState(nextArticle);
@@ -835,6 +901,7 @@
         if (matches) visibleCount += 1;
       });
       articleGroups.forEach(function (group) {
+        if (group === controlPanelGroup) return;
         var hasVisibleLinks = Boolean(group.querySelector("[data-docs-article-route]:not([hidden])"));
         group.hidden = !hasVisibleLinks;
       });
@@ -848,11 +915,35 @@
     }
 
     buildArticleSearchIndex();
+    setControlPanelAuthenticated(Boolean(root.querySelector("[data-testid='auth-session-actions']")));
     setDocsArticle(article, { path: window.location.pathname, scroll: false });
 
+    if (controlPanelLink) {
+      controlPanelLink.addEventListener("mouseenter", ensureControlPanelFrame);
+      controlPanelLink.addEventListener("focus", ensureControlPanelFrame);
+      controlPanelLink.addEventListener("click", function () {
+        if (!controlPanelAuthenticated) return;
+        ensureControlPanelFrame();
+        setControlPanelActive(!controlPanelActive);
+      });
+    }
+
+    window.addEventListener("od-auth-session-change", function (event) {
+      var detail = event && event.detail;
+      setControlPanelAuthenticated(Boolean(detail && detail.authenticated));
+    });
+    var navActions = root.querySelector('[data-od-id="nav-actions"]');
+    if (navActions) {
+      navActionsObserver = new MutationObserver(function () {
+        setControlPanelAuthenticated(Boolean(navActions.querySelector("[data-testid='auth-session-actions']")));
+      });
+      navActionsObserver.observe(navActions, { childList: true, subtree: true });
+    }
+
     if (articleRail && articleRailToggle) {
-      articleRailToggle.addEventListener("click", function () {
-        setArticleRailOpen(!articleRail.classList.contains("is-mobile-open"));
+      articleRailToggle.addEventListener("click", function (event) {
+        var pointerHoverOpen = hoverCapable.matches && event.detail > 0;
+        setArticleRailOpen(pointerHoverOpen || !articleRail.classList.contains("is-mobile-open"));
       });
       articleNavShell.addEventListener("mouseenter", openArticleRailForHover);
       articleNavShell.addEventListener("mouseleave", closeArticleRailForHover);
@@ -939,13 +1030,19 @@
           searchInput.focus();
           searchInput.select();
         });
-      } else if (event.key === "Escape" && articleRail && articleRail.classList.contains("is-mobile-open")) {
-        setArticleRailOpen(false);
-        if (articleRailToggle) articleRailToggle.focus();
+      } else if (event.key === "Escape") {
+        if (controlPanelActive) {
+          setControlPanelActive(false);
+          if (controlPanelLink) controlPanelLink.focus();
+        } else if (articleRail && articleRail.classList.contains("is-mobile-open")) {
+          setArticleRailOpen(false);
+          if (articleRailToggle) articleRailToggle.focus();
+        }
       }
     });
 
     window.addEventListener("popstate", function () {
+      if (controlPanelActive) setControlPanelActive(false);
       var nextArticle = getDocsArticleFromPath(window.location.pathname);
       if (nextArticle) {
         setDocsArticle(nextArticle, { path: window.location.pathname, scroll: true });
@@ -1193,6 +1290,19 @@
   }
 
   function init() {
+    var homePage = document.querySelector(".od-base-page.od-home-loading");
+    if (homePage) {
+      var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(function () {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            document.documentElement.classList.remove("od-home-loading");
+            homePage.classList.remove("od-home-loading");
+            homePage.style.removeProperty("visibility");
+          });
+        });
+      });
+    }
     initReveal(); initHeroInkTitle(); initTopbar(); initActionMenus(); initKreeperBrand(); initKoTvMnemonic(); initPillarCamera(); initMobileMenu(); initRouteTabs();
     initPricingToggle(); initDocs(); initCustomSelects(); initForms();
   }

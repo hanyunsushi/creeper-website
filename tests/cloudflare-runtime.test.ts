@@ -4,36 +4,44 @@ import test from "node:test";
 
 const readOptional = (path: string) => readFile(path, "utf8").catch(() => "");
 
-test("OpenNext builds static assets for the lightweight Worker and D1 binding", async () => {
-  const [packageJson, wrangler, openNext, migration] = await Promise.all([
+test("OCI production publishing uses the canonical frontend and runtime", async () => {
+  const [packageJson, ociScript, dockerfile, compose, staticVerifier] = await Promise.all([
     readOptional("package.json"),
-    readOptional("wrangler.jsonc"),
-    readOptional("open-next.config.ts"),
-    readOptional("migrations/0001_website_content.sql"),
+    readOptional("scripts/deploy-oci.sh"),
+    readOptional("oci/Dockerfile"),
+    readOptional("oci/docker-compose.yml"),
+    readOptional("scripts/verify-canonical-static.mjs"),
   ]);
 
-  assert.match(packageJson, /@opennextjs\/cloudflare/);
-  assert.match(packageJson, /"preview:cf"/);
-  assert.match(packageJson, /"deploy:cf"/);
-  assert.match(wrangler, /cloudflare\/worker\.ts/);
-  assert.match(wrangler, /\.open-next\/assets/);
-  assert.match(wrangler, /"run_worker_first"/);
-  assert.match(wrangler, /"nodejs_compat"/);
-  assert.match(wrangler, /"binding":\s*"WEBSITE_CONTENT"/);
-  assert.match(openNext, /defineCloudflareConfig/);
-  assert.match(migration, /CREATE TABLE website_content_documents/);
-  assert.match(migration, /CREATE TRIGGER website_content_retain_previous/);
+  assert.match(packageJson, /"verify:oci"/);
+  assert.match(packageJson, /"deploy:oci"/);
+  assert.match(ociScript, /app\/static/);
+  assert.match(ociScript, /docker compose -p oci up -d --no-deps --wait --wait-timeout 90 website/);
+  assert.match(ociScript, /sha256sum --check --status/);
+  assert.match(ociScript, /rollback-\$release_id/);
+  assert.doesNotMatch(packageJson, /"(?:deploy|upload|preview):cf"/);
+  assert.match(compose, /name: oci_website_data/);
+  assert.match(ociScript, /exclude='\.DS_Store'/);
+  assert.match(ociScript, /exclude='\._\*'/);
+  assert.match(dockerfile, /COPY app\/static \.\/app\/static/);
+  assert.match(dockerfile, /COPY app\/api \.\/app\/api/);
+  assert.match(compose, /127\.0\.0\.1:3000:3000/);
+  assert.match(compose, /website_data:\/app\/data/);
+  assert.match(staticVerifier, /app.*static/);
 });
 
-test("Cloudflare builds fetch the current D1 copy before static rendering", async () => {
-  const packageJson = await readOptional("package.json");
-  const exporter = await readOptional("scripts/export-d1-content-for-build.ts");
-  assert.match(packageJson, /"sync:cf-content"/);
-  assert.match(packageJson, /CLOUDFLARE_STATIC_BUILD=true/);
-  assert.match(packageJson, /WEBSITE_CONTENT_PATH=\.wrangler\/content-build\.json/);
-  assert.match(packageJson, /publish-cloudflare-static-pages\.ts/);
-  assert.match(exporter, /WHERE slot = 'current'/);
-  assert.match(exporter, /parseContentDocument/);
+test("OCI keeps content recovery slots and does not publish secrets", async () => {
+  const [compose, runtime, readme] = await Promise.all([
+    readOptional("oci/docker-compose.yml"),
+    readOptional("oci/server.ts"),
+    readOptional("oci/README.md"),
+  ]);
+  assert.match(compose, /WEBSITE_CONTENT_PATH: \/app\/data\/content-overrides\.json/);
+  assert.match(compose, /RESEND_API_KEY_FILE: \/run\/secrets\/website_resend_api_key/);
+  assert.match(runtime, /WebsiteContentStore/);
+  assert.match(runtime, /RESEND_API_KEY_FILE/);
+  assert.match(readme, /previous/);
+  assert.doesNotMatch(readme, /RESEND_API_KEY\s*=/);
 });
 
 test("the native Worker keeps API routes small and injects live D1 content into HTML", async () => {

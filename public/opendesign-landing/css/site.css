@@ -946,3 +946,29 @@ html.od-smooth-scroll,
 body.od-smooth-scroll {
   scroll-behavior: auto !important;
 }
+
+.od-static-page--docs .docs-topbar-title {
+  left: calc(var(--kreeper-page-gutter, 27px) + var(--expanded-width, 151px) + 9px) !important;
+}
+.od-static-page--docs .docs-control-panel-view {
+  position: relative;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.od-static-page--docs .docs-control-panel-view.is-active {
+  height: auto;
+  min-height: calc(100svh - 112px);
+  visibility: visible;
+  pointer-events: auto;
+}
+.od-static-page--docs .docs-control-panel-frame {
+  display: block;
+  width: 100%;
+  min-height: calc(100svh - 112px);
+  border: 0;
+  background: var(--page);
+}
+.od-static-page--docs [data-docs-article][hidden] { display: none !important; }

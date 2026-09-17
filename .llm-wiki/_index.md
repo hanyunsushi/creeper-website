@@ -1,6 +1,6 @@
 ---
 title: Creeper & Co Website Wiki
-updated: 2026-08-31
+updated: 2026-09-17
 ---
 
 [Project Authority](../agent.md)
@@ -31,7 +31,7 @@ updated: 2026-08-31
 
 - [Setup](guides/setup.md) - Local prerequisites and startup
 - [Testing](guides/testing.md) - Risk-based validation
-- [Deployment](guides/deployment.md) - Cloudflare release and rollback
+- [Deployment](guides/deployment.md) - OCI release and Cloudflare recovery
 - [Content Operations](guides/content-operations.md) - D1 content edits and recovery
 
 # Documentation Metadata

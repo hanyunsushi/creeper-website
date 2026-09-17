@@ -11128,6 +11128,61 @@ body main::-webkit-scrollbar {
   background-size: 32px 32px, 32px 32px, auto !important;
 }
 
+@media (orientation: portrait) and (max-width: 900px) {
+  .whoweare {
+    min-height: 100svh !important;
+    overflow: visible !important;
+  }
+
+  .whoweare-frame {
+    min-height: 100svh !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(250px, 42svh) minmax(0, 1fr) !important;
+  }
+
+  .whoweare-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-height: 0 !important;
+    padding: clamp(72px, 16vw, 116px) clamp(18px, 5vw, 28px) 24px !important;
+    justify-content: space-between !important;
+  }
+
+  .whoweare-copy p:last-child {
+    max-width: 38ch !important;
+    font-size: clamp(14px, 3.8vw, 17px) !important;
+    line-height: 1.48 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  .whoweare-container {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 58svh !important;
+    overflow: hidden !important;
+  }
+
+  .whoweare-scroll {
+    width: 360vw !important;
+    height: 58svh !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+
+  .whoweare-header {
+    display: none !important;
+  }
+
+  .whoweare-img {
+    width: 58vw !important;
+    max-width: 260px !important;
+    border-radius: 12px !important;
+  }
+}
+
 .anthropic-pre-method::before,
 .anthropic-post-method::before {
   background:
@@ -14691,5 +14746,36 @@ html.od-content-editing [data-content-editing="true"] {
   .od-base-page .method-card__motion-layer,
   .od-base-page .featured-work__visual img {
     transition: none !important;
+  }
+}
+
+/* Final portrait contract for the production WhoWeAre horizontal rail. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .od-base-page .whoweare-frame {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(250px, 42svh) minmax(0, 1fr) !important;
+  }
+
+  .od-base-page .whoweare-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-height: 0 !important;
+  }
+
+  .od-base-page .whoweare-container {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 58svh !important;
+    overflow: hidden !important;
+  }
+
+  .od-base-page .whoweare-scroll {
+    width: 360vw !important;
+    height: 58svh !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
   }
 }

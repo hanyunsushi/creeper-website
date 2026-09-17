@@ -1,6 +1,6 @@
 ---
 title: Design and Motion Contract
-updated: 2026-08-27
+updated: 2026-09-07
 sources:
   - app/globals.css
   - public/opendesign-landing/css/site.css
@@ -35,10 +35,15 @@ Open Design HTML/CSS supplies the base composition. React components add runtime
 
 ## Mobile Homepage Contract
 
-- At widths up to `720px`, the topbar keeps the complete wordmark and one React staggered-menu control; the legacy navigation toggle is hidden when the React control is mounted.
-- The mobile Hero gives title, proof rail and navigation separate layout regions. The small globe is hidden on mobile while the desktop globe remains unchanged.
+- At widths up to `720px`, the topbar keeps the complete `151px × 40px` wordmark, the full-screen React staggered-menu control and the additional source sidebar toggle; both controls remain reachable when the React control is mounted.
+- The mobile Hero gives title, proof rail and navigation separate layout regions. The compact 112px globe remains visible at the upper-right edge; the desktop globe remains unchanged.
+- At <=720px the Hero right rail is a continuous 44% column: the globe cell sits directly above the black proof cell. The globe is a fluid square sized to that column, while proof padding and copy type scale with viewport width. The video handoff begins 72px before the Hero boundary so a lower-left video slice remains visible before the existing sticky upward cover and scale transition.
 - The staggered-menu control uses a minimum `44px` touch height at widths up to `640px`; opening the panel locks Lenis scrolling, and close or Escape restores scrolling.
 - Video-exit editorial copy uses natural mobile width and height. Mobile sections remain in vertical document flow without page-level horizontal overflow.
+- The narrow homepage video exit keeps its scroll-scrubbed scene shrink at widths up to 720px; the shrink completes as the hidden triptych player hole enters the lower viewport, the triptych remains in natural mobile flow, and reduced-motion still bypasses the exit timeline.
+- The narrow Three Pillars component keeps the compiled sticky right-hand stage. Its two scroll-part thresholds switch the existing media, copy, details and navigation state one panel at a time; it must not fall back to three vertically rendered cards or introduce an independent horizontal drag rail. Through `720px`, only the right green stage remains visible in portrait mode.
+- The narrow WhoWeAre composition keeps copy above the horizontal image rail; the source fixed/clipPath open/visibility handoff owns entry, the page-colored stage prevents a white flash, vertical page scroll drives the rail with a compositor transform until the last card center reaches the gallery viewport center, and the changing description stays in a fixed upper-right copy column instead of covering the image rail. Reduced motion retains the accessible native flow.
+- KOTV keeps the desktop triptych anatomy on portrait screens, scales the complete showcase down and centers it, and keeps the footer as the sticky cover layer.
 
 ## Motion Invariants
 
@@ -51,6 +56,7 @@ Open Design HTML/CSS supplies the base composition. React components add runtime
 - Docs article headings split at measured visual line breaks and animate each line with the homepage ordinary-text entrance timing. Fixed topbar labels remain anchored to the expanded Lottie state. The co-creation intro/card boundary has no decorative horizontal rule, and the horizontal `WhoWeAre` rail reuses the canonical expanded Lottie wordmark.
 - Performance work starts with measurement, visibility gating and fewer recalculations; it does not silently weaken the design.
 - The Co-creation identity block uses the canonical black expanded Lottie wordmark and standard `btn brand` CTA. Its five source cards retain the existing visual effect; image layers use compositor hints only during hover/focus to reduce idle work. The 07 horizontal gallery focuses the card whose center is nearest the right viewport center and synchronizes the left copy without waiting for left-side exit.
+- The 2026-09-08 homepage repair restores reveal ownership without a font-ready dependency: the static script performs only the two-frame removal of `.od-home-loading` and inline `visibility`; cache marker `v=20260908-home-entry1` ensures the browser receives that code. The React Shift5 route transition alone owns `shift5-route-transition-pending`, `navigating`, `revealing` and the route entrance animation. Portrait bridges remain opt-in at `<=720px`: native vertical scroll drives Three Pillars `0 -> 1 -> 2` and the WhoWeAre horizontal transform, while the source desktop motion path remains untouched above the breakpoint.
 
 ## See Also
 
