@@ -2,7 +2,7 @@
 title: Current Documentation Sync State
 updated: 2026-09-14
 base_commit: 0c0b23d2967cb10b07d10027828abe84a631f859
-head_commit: 2974760
+head_commit: 08c29c3a5143f632ea3bd643b847c776dad897f9
 ---
 
 # Impact
@@ -80,3 +80,7 @@ head_commit: 2974760
 
 | Homepage method and WhoWeAre jank repair | `app/components/WhoWeAre.tsx`, `app/static/whoweare-narrow.js`, shared Open Design CSS | `modules/motion-system.md`, `guides/testing.md`, project authority | On 2026-09-20, preserved all existing animation geometry and timing while caching source transform setters and asynchronously preparing method/gallery images during idle time. Restored the desktop-only Work in Context copy in the triptych gap; portrait hides the duplicate. TypeScript, affected-script syntax and diff checks passed; CUA browser provider was unavailable, so no new frame-rate or screenshot claim is made; local 3100 only, not published. |
 | Docs KreeperAI iframe preload repair | `public/opendesign-landing/docs.html`, `app/generated/compiled-open-design/docs.json`, five `app/static/docs/*/index.html` outputs, `app/static/opendesign-landing/css/site.css`, `app/static/opendesign-landing/js/site.js` contract | `modules/open-design-runtime.md`, `guides/testing.md`, project authority | On 2026-09-20, added the real AI dashboard `src`, regenerated the compiled docs output, synchronized five static routes with recomputed Flight lengths and CSS digest `37999329d8a5`, and made the active container/iframe explicitly viewport-sized and visible while preserving authenticated gating. A real Chromium probe on local `3100` saw `runtimeReady=true`, dispatched a test authenticated event, clicked KreeperAI, and measured active visible view plus non-zero iframe geometry. The iframe child then resolved to `https://ai.kreeper.cc/login?redirect=/admin/dashboard` and rendered the AI login form because the AI origin had no session; website auth is not cross-origin SSO. Target `200` allows localhost framing. `pnpm compile:open-design`, docs portal/rail tests 22/22, TypeScript, syntax and diff checks pass; local only, not published. |
+
+# 发布与恢复收尾
+
+运维合同及当前产物/恢复材料已同步。源码发布和文档后续提交分别记录；历史数据缺口不伪造恢复点。详细验证与真实运行身份归agent.md及operations-retention。
