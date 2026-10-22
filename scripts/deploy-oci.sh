@@ -56,6 +56,7 @@ test -z "$(find "$stage" -type l -print -quit)"
 test -f "$root/oci/.env" || { echo 'Provision OCI server environment before publishing' >&2; exit 1; }
 docker volume inspect oci_website_data >/dev/null
 test "$(docker inspect kreeper-website --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')" = oci_website_data
+sudo -n python3 /usr/local/lib/kreeper-oci-operations/recovery.py website --apply
 mkdir -p "$backup"
 docker cp kreeper-website:/app/data "$backup/content"
 chmod -R go-rwx "$backup"
@@ -83,6 +84,11 @@ fi
 curl -fsS --max-time 10 http://127.0.0.1:3000/healthz
 printf '\n'
 docker inspect kreeper-website --format 'image={{.Image}} health={{.State.Health.Status}} restarts={{.RestartCount}}'
+test "$(docker inspect kreeper-website --format '{{.Image}}')" = "$(docker image inspect "kreeper-website:candidate-$release_id" --format '{{.Id}}')"
+test "$(docker inspect kreeper-website --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')" = oci_website_data
+for route in / /docs /contact /api/auth/settings; do
+  curl -fsS --max-time 15 "http://127.0.0.1:3000$route" -o /dev/null
+done
 mapfile -t old_candidates < <(docker image ls 'kreeper-website:candidate-*' --format '{{.Repository}}:{{.Tag}}')
 for image_ref in "${old_candidates[@]}"; do
   [[ -n "$image_ref" ]] && docker image rm "$image_ref"
