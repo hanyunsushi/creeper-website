@@ -1,6 +1,6 @@
 ---
 title: Creeper & Co Website Wiki
-updated: 2026-09-17
+updated: 2026-09-20
 ---
 
 [Project Authority](../agent.md)
@@ -38,3 +38,5 @@ updated: 2026-09-17
 
 - [Wiki Schema](_schema.md)
 - [Current Sync State](_sync-state.md)
+
+- [发布、备份与保留合同](guides/operations-retention.md)

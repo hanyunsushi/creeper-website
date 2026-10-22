@@ -73,8 +73,8 @@
 
 .docs-main { min-width: 0; }
 .docs-control-panel-view { position: relative; height: 0; overflow: hidden; padding: 0; visibility: hidden; pointer-events: none; opacity: 0; }
-.docs-control-panel-view.is-active { height: auto; min-height: calc(100vh - 112px); overflow: visible; visibility: visible; pointer-events: auto; opacity: 1; }
-.docs-control-panel-frame { display: block; width: 100%; min-height: calc(100vh - 112px); border: 0; background: var(--platform-admin-surface, #f9f9f7); }
+.docs-control-panel-view.is-active { display: block; height: calc(100svh - 112px); min-height: calc(100svh - 112px); overflow: visible; visibility: visible; pointer-events: auto; opacity: 1; }
+.docs-control-panel-frame { display: block; width: 100%; height: 100%; min-height: calc(100svh - 112px); border: 0; background: var(--platform-admin-surface, #f9f9f7); }
 .docs-main > section { scroll-margin-top: 92px; padding-bottom: 44px; }
 .docs-main > section + section { border-top: 1px solid var(--border-soft); padding-top: 44px; }
 .docs-main h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); line-height: 1.08; font-weight: 500; }
@@ -1050,7 +1050,7 @@
 
     <main class="docs-main" id="docs-article-top" data-od-id="docs-main">
       <div class="docs-control-panel-view" data-docs-control-panel-view aria-hidden="true">
-        <iframe class="docs-control-panel-frame" data-docs-control-panel-frame title="KreeperAI 控制面板" loading="eager" data-src="https://ai.kreeper.cc/admin/dashboard"></iframe>
+        <iframe class="docs-control-panel-frame" data-docs-control-panel-frame title="KreeperAI 控制面板" loading="eager" src="https://ai.kreeper.cc/admin/dashboard" data-src="https://ai.kreeper.cc/admin/dashboard"></iframe>
       </div>
       <section id="overview" data-docs-article="handbook" data-reveal>
         <span class="doc-eyebrow">GETTING STARTED / 01</span>

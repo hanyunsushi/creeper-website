@@ -24,3 +24,9 @@
 11. 当前正式生产发布路径是 OCI 网站容器，经 Cloudflare Tunnel 对外提供服务；发布后验证容器、`/healthz`、关键页面和 `oci_website_data`。Cloudflare Worker、D1、R2 仅作为明确记录的恢复材料，除非权威状态文档另行确认切换。
 12. 声称完成前，运行权威状态文档中对应的验证命令。
 13. 如果项目行为、部署状态、设计规则或已知风险发生变化，必须在同一任务中更新权威状态文档。
+
+<!-- OCI-RETENTION:START -->
+## 发布、备份与清理
+
+发布、备份或清理前必须读取`.llm-wiki/guides/operations-retention.md`和agent.md的当前合同。保留当前版及最多三个可用回滚；缺失历史不追补，随发布积累。正式数据/密钥/卷受保护，先dry-run和引用/恢复清单校验再精确清理；不遍历项目根删除、不执行volume prune或down -v。
+<!-- OCI-RETENTION:END -->

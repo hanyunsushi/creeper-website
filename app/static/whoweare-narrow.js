@@ -86,3 +86,47 @@
   window.addEventListener("page-component-ready", start);
   start();
 })();
+
+(() => {
+  const preparedImages = new WeakSet();
+
+  const prepareImages = (root) => {
+    if (!root) return;
+    root.querySelectorAll("img").forEach((image) => {
+      if (preparedImages.has(image)) return;
+      preparedImages.add(image);
+      image.loading = "eager";
+      image.decoding = "async";
+      if (!image.complete && typeof image.decode === "function") image.decode().catch(() => {});
+    });
+  };
+
+  const restoreTriptychCopy = (root) => {
+    const gap = root.querySelector(".od-video-exit-triptych__right-gap");
+    if (!gap || gap.querySelector(".od-video-exit-triptych__right-gap-copy")) return;
+    const copy = document.createElement("div");
+    copy.className = "od-video-exit-triptych__right-gap-copy";
+    copy.innerHTML = '<span lang="zh-CN">工作现场</span><span lang="en">Work in Context</span>';
+    gap.appendChild(copy);
+  };
+
+  const prepareHomepageMedia = () => {
+    const root = document.querySelector(".od-base-page");
+    if (!root) return;
+    prepareImages(root.querySelector("#method .method-board"));
+    prepareImages(root.querySelector('[data-od-react-slot="whoweare"]'));
+    restoreTriptychCopy(root);
+  };
+
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(prepareHomepageMedia, { timeout: 800 });
+    } else {
+      window.setTimeout(prepareHomepageMedia, 0);
+    }
+  };
+
+  schedule();
+  window.addEventListener("page-component-ready", schedule, { passive: true });
+  if (document.body) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+})();

@@ -15,7 +15,7 @@ const narrowVideoExit = readFileSync("app/static/video-exit-narrow.js", "utf8");
 const narrowPillars = readFileSync("app/static/pillars-narrow.js", "utf8");
 const narrowWhoWeAre = readFileSync("app/static/whoweare-narrow.js", "utf8");
 const portraitFinalCss = readFileSync("app/static/portrait-final.css", "utf8");
-const runtimeManifest = JSON.parse(readFileSync("cf-runtime/manifest.json", "utf8")) as {
+const runtimeManifest = JSON.parse(readFileSync("app/static-manifest.json", "utf8")) as {
   files: Array<{ path: string; bytes: number; sha256: string }>;
   staticFiles: number;
 };
@@ -111,7 +111,7 @@ test("CF portrait dropdown reuses the shared single surface and isolates header 
 });
 
 test("CF menus keep the original close toggle above the portrait panel without extra X buttons", () => {
-  assert.match(runtimeSite, /data-nav-close|nav-close/);
+  assert.match(runtimeSite, /toggle\.addEventListener\("click"/);
   assert.match(portraitFinalCss, /\.od-base-page \.nav-close\s*\{\s*display: none !important;/);
   assert.match(portraitFinalCss, /@media \(orientation: portrait\) and \(max-width: 900px\)[\s\S]*?\.od-base-page \.nav-close\s*\{[\s\S]*?display: inline-flex !important;/);
   assert.match(portraitFinalCss, /\.od-base-page \.staggered-menu-header\s*\{\s*z-index: 301 !important;/);
@@ -146,7 +146,7 @@ test("CF dropdown toggle closes and Escape restores focus without reopening on h
       contains: (name: string) => classes.has(name),
     },
   };
-  const source = runtimeSite.slice(runtimeSite.indexOf("function initMobileMenu()"), runtimeSite.indexOf("/* ---------- Route tabs ---------- */"));
+  const source = runtimeSite.slice(runtimeSite.indexOf("function initMobileMenu()"), runtimeSite.indexOf("/* ---------- Route tabs (services, docs, etc.) ---------- */"));
   runInNewContext(`${source}\ninitMobileMenu();`, {
     document: {
       querySelector: (selector: string) => selector === "[data-topbar]" ? bar : toggle,
@@ -157,14 +157,14 @@ test("CF dropdown toggle closes and Escape restores focus without reopening on h
   });
   listeners.get("mouseenter")?.();
   assert.ok(classes.has("nav-open"));
-  closeHandler();
+  listeners.get("click")?.();
   assert.equal(classes.has("nav-open"), false);
   assert.equal(attributes.get("aria-expanded"), "false");
   listeners.get("click")?.();
   assert.ok(classes.has("nav-open"));
   documentListeners.get("keydown")?.({ key: "Escape" });
   assert.equal(classes.has("nav-open"), false);
-  assert.equal(focusCount, 2);
+  assert.equal(focusCount, 1);
   listeners.get("focusin")?.();
   assert.ok(classes.has("nav-open"), "intentional focus should still open the hover menu");
 });
@@ -223,11 +223,11 @@ test("CF runtime keeps portrait WhoWeAre as a scroll-controlled horizontal rail"
 });
 
 test("CF runtime restores the original home reveal and leaves route entrance ownership with Shift5", () => {
-  assert.match(runtimeSite, /initHomeReveal/);
-  assert.match(runtimeSite, /root\.classList\.remove\("od-home-loading"\)/);
-  assert.match(runtimeSite, /window\.requestAnimationFrame\(function \(\)/);
-  assert.match(runtimeSite, /document\.querySelector\("\.od-base-page"\)/);
-  assert.match(runtimeSite, /new MutationObserver\(revealHome\)/);
+  assert.match(runtimeSite, /var homePage = document\.querySelector\("\.od-base-page\.od-home-loading"\)/);
+  assert.match(runtimeSite, /homePage\.classList\.remove\("od-home-loading"\)/);
+  assert.match(runtimeSite, /requestAnimationFrame\(function \(\)/);
+  assert.match(runtimeSite, /homePage\.style\.removeProperty\("visibility"\)/);
+  assert.match(runtimeSite, /fontsReady\.then/);
   assert.match(runtimeSite, /page-component-ready/);
   assert.doesNotMatch(runtimeSite, /initHomeRouteGate/);
   assert.doesNotMatch(runtimeSite, /shift5-route-transition-pending/);
@@ -235,7 +235,7 @@ test("CF runtime restores the original home reveal and leaves route entrance own
   assert.match(runtimeIndex, /data-shift5-route-loader/);
   assert.match(runtimeIndex, /page-component-ready/);
   assert.match(runtimeIndex, /page-component-ready/);
-  assert.match(runtimeIndex, /site\.js\?v=20260909-home-scrollfix1/);
+  assert.match(runtimeIndex, /site\.js\?portal=[a-f0-9]+/);
   assert.doesNotMatch(portraitFinalCss, /html\.od-home-loading \.od-base-page/);
 });
 

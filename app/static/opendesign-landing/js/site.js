@@ -422,6 +422,7 @@
     if (!nav) return;
     var serviceMenu = bar.querySelector(".nav-demo");
     var serviceTrigger = serviceMenu && serviceMenu.querySelector("[data-od-id='nav-services-trigger']");
+    var restoringMenuFocus = false;
     var compactViewport = window.matchMedia("(max-width: 900px)");
     var hoverCapable = window.matchMedia("(hover: hover)");
 
@@ -443,7 +444,7 @@
     }
 
     function openForHover() {
-      if (compactViewport.matches && hoverCapable.matches) setOpen(true);
+      if (!restoringMenuFocus && compactViewport.matches && hoverCapable.matches) setOpen(true);
     }
 
     function closeForHover(event) {
@@ -474,7 +475,9 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && bar.classList.contains("nav-open")) {
         setOpen(false);
+        restoringMenuFocus = true;
         toggle.focus();
+        restoringMenuFocus = false;
       }
     });
     window.addEventListener("od-account-menu-open", function () {
@@ -627,10 +630,10 @@
     var articleSearchComposing = false;
     var controlPanelAuthenticated = false;
     var controlPanelActive = false;
-    var navActionsObserver = null;
+    var authHydrationObserver = null;
 
     function ensureControlPanelFrame() {
-      if (!controlPanelAuthenticated || !controlPanelView) return controlPanelFrame;
+      if (!controlPanelView) return controlPanelFrame;
       if (!controlPanelFrame) {
         controlPanelFrame = document.createElement("iframe");
         controlPanelFrame.className = "docs-control-panel-frame";
@@ -647,7 +650,7 @@
     }
 
     function setControlPanelActive(active) {
-      var nextActive = Boolean(active && controlPanelAuthenticated && controlPanelLink && controlPanelView);
+      var nextActive = Boolean(active && controlPanelLink && controlPanelView);
       controlPanelActive = nextActive;
       articleSections.forEach(function (section) { section.hidden = nextActive; });
       if (controlPanelView) {
@@ -678,10 +681,12 @@
       if (controlPanelGroup) controlPanelGroup.hidden = !controlPanelAuthenticated;
       if (!controlPanelAuthenticated) {
         setControlPanelActive(false);
-        if (controlPanelFrame) controlPanelFrame.remove();
-        controlPanelFrame = null;
       }
       else ensureControlPanelFrame();
+    }
+
+    function syncControlPanelAuthentication() {
+      setControlPanelAuthenticated(Boolean(root.querySelector("[data-testid='auth-session-actions']")));
     }
 
     function normalizePath(pathname) {
@@ -915,14 +920,13 @@
     }
 
     buildArticleSearchIndex();
-    setControlPanelAuthenticated(Boolean(root.querySelector("[data-testid='auth-session-actions']")));
+    syncControlPanelAuthentication();
     setDocsArticle(article, { path: window.location.pathname, scroll: false });
 
     if (controlPanelLink) {
       controlPanelLink.addEventListener("mouseenter", ensureControlPanelFrame);
       controlPanelLink.addEventListener("focus", ensureControlPanelFrame);
       controlPanelLink.addEventListener("click", function () {
-        if (!controlPanelAuthenticated) return;
         ensureControlPanelFrame();
         setControlPanelActive(!controlPanelActive);
       });
@@ -932,13 +936,12 @@
       var detail = event && event.detail;
       setControlPanelAuthenticated(Boolean(detail && detail.authenticated));
     });
-    var navActions = root.querySelector('[data-od-id="nav-actions"]');
-    if (navActions) {
-      navActionsObserver = new MutationObserver(function () {
-        setControlPanelAuthenticated(Boolean(navActions.querySelector("[data-testid='auth-session-actions']")));
-      });
-      navActionsObserver.observe(navActions, { childList: true, subtree: true });
-    }
+    authHydrationObserver = new MutationObserver(syncControlPanelAuthentication);
+    authHydrationObserver.observe(root, { childList: true, subtree: true });
+    window.requestAnimationFrame(syncControlPanelAuthentication);
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(syncControlPanelAuthentication);
+    });
 
     if (articleRail && articleRailToggle) {
       articleRailToggle.addEventListener("click", function (event) {

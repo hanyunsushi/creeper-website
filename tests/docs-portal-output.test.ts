@@ -58,7 +58,7 @@ for (const [article, { href }] of Object.entries(docsArticles)) {
     assert.equal(document("[data-docs-control-panel-view]").prop("tagName"), "DIV");
     const frame = document("[data-docs-control-panel-frame]");
     assert.equal(frame.length, 1);
-    assert.equal(frame.attr("src"), undefined);
+    assert.equal(frame.attr("src"), "https://ai.kreeper.cc/admin/dashboard");
     assert.equal(frame.attr("data-src"), "https://ai.kreeper.cc/admin/dashboard");
     assert.equal(document("[data-od-static-page=docs]").attr("data-docs-article-page"), article);
     assert.ok(document(`[data-docs-article="${article}"]`).length);
@@ -75,13 +75,16 @@ test("published account modules no longer offer the removed backend link", () =>
   assert.equal(readFileSync("app/static/_next/static/chunks/3250-16ded8d0ab842acc.js", "utf8"), auth);
 });
 
-test("auth logout tears down the frame and the portal runtime has one initializer", () => {
+test("auth changes hide the entry without removing the preloaded frame", () => {
   for (const filename of ["public/opendesign-landing/js/site.js", "app/static/opendesign-landing/js/site.js"]) {
     const source = readFileSync(filename, "utf8");
     assert.match(source, /data-docs-runtime-ready/);
-    assert.match(source, /if \(!controlPanelAuthenticated \|\| !controlPanelView\)/);
+    assert.match(source, /if \(!controlPanelView\)/);
+    assert.match(source, /Boolean\(active && controlPanelLink && controlPanelView\)/);
     assert.match(source, /if \(!controlPanelFrame\.hasAttribute\("src"\)\)/);
-    assert.match(source, /if \(controlPanelFrame\) controlPanelFrame\.remove\(\)/);
+    assert.doesNotMatch(source, /if \(controlPanelFrame\) controlPanelFrame\.remove\(\)/);
+    assert.match(source, /authHydrationObserver = new MutationObserver\(syncControlPanelAuthentication\)/);
+    assert.match(source, /window\.requestAnimationFrame\(syncControlPanelAuthentication\)/);
     assert.match(source, /pointerHoverOpen = hoverCapable\.matches && event\.detail > 0/);
   }
 });

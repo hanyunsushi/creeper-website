@@ -1,6 +1,6 @@
 ---
 title: Website Deployment
-updated: 2026-09-14
+updated: 2026-10-17
 sources:
   - package.json
   - wrangler.jsonc
@@ -26,21 +26,12 @@ stale website source files from the dedicated OCI checkout, rebuilds
 The deployment preserves the `oci_website_data` volume and the host-only Resend
 secret. The local `3100` runtime remains a development compatibility preview only.
 
-After health and route checks, the deployment removes disposable `candidate-*`
-tags, dangling images and BuildKit cache, and retains only the three newest
-`kreeper-website:rollback-*` tags. The shared OCI retention workflow additionally
-removes tagged images that no container references after protecting active and
-rollback images. It never removes `oci_website_data`, uses a
-volume-enabled prune, or restarts the Sub2API/PostgreSQL/Redis services. The
-cross-project dry-run and apply workflow is
-`/Users/hinaw/Documents/Codex/2026-09-17/oci/oci-retention-cleanup.sh`.
-
-The 2026-09-14 docs/control-panel release is active on OCI as image
-`sha256:805ff38f0883d6449c9ecb2244ca0c15f4d07e9a6a3d4094a2411c4b37dbeada`.
-The paired Sub2API application image is
-`sha256:b6156e884c745dde520b70bcc2e68d0331105b3bf3a11d197c501b70b045a376`.
-Both services are healthy; only the application containers were recreated and
-the website content volume, PostgreSQL, Redis and their volumes were preserved.
+The current retention and recovery contract is [Operations Retention](operations-retention.md).
+Keep the active image and up to three usable rollback releases, accumulating missing
+history through real releases. The shared recovery command runs separately before a
+release; application data is never implicitly restored by a code rollback. Cleanup
+requires an exact reviewed path/image list, current health and mount checks, and
+verified recovery materials. Historical image IDs below describe past releases only.
 
 Cloudflare is no longer a publishing path. The Worker, D1, R2, version history, and
 external exports remain preserved until OCI is publicly verified and are not deleted
@@ -66,14 +57,12 @@ The complete `cf-runtime/` export is tracked in Git. Its ignored `.wrangler/` di
 
 ## Release Gate
 
-1. Read [Project Authority](../../agent.md) for current runtime, dirty-worktree and authorization boundaries.
-2. Review the exact source/generated diff and confirm D1 recovery material.
-3. Run the full validation set required by the change.
-4. Record the pre-release Worker Version ID.
-5. Deploy, then verify the new Version ID and production domain.
-6. Probe representative pages, auth settings/session behavior, content injection and R2 ranges.
-7. Exercise authenticated admin/email flows when those surfaces changed.
-8. Synchronize documentation and clean temporary artifacts.
+1. Read the Project Authority and operations-retention contract; inspect Git and the exact diff.
+2. Synchronize canonical portal assets and the static manifest; run the affected tests and `pnpm verify:oci`.
+3. Commit/push authorized source, record the active image and verified current recovery baseline.
+4. Run `pnpm deploy:oci`; replace only the website application.
+5. Verify `/healthz`, representative public/API routes, served file hashes and unchanged content-volume hashes.
+6. Review and apply exact cleanup candidates, then synchronize authority/Wiki and commit release receipts.
 
 ## Rollback
 

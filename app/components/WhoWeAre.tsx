@@ -49,6 +49,11 @@ const WhoWeAre = () => {
     gsap.set(whoweareViewport, { clipPath: "none" });
     gsap.set(whoweareScroll, { opacity: 1, scale: 1 });
     measureScrollWidth();
+    const setScrollX = gsap.quickSetter(whoweareScroll, "x", "px");
+    const setImageX = images.map((image) => ({
+      ...image,
+      setX: gsap.quickSetter(image.element, "x", "px"),
+    }));
 
     const scrollTrigger = ScrollTrigger.create({
       trigger: section,
@@ -60,20 +65,16 @@ const WhoWeAre = () => {
       invalidateOnRefresh: true,
       onRefresh: (self) => {
         measureScrollWidth();
-        gsap.set(whoweareScroll, { x: -Math.min(self.progress * maxTranslateAtTarget, maxTranslateX) });
+        setScrollX(-Math.min(self.progress * maxTranslateAtTarget, maxTranslateX));
       },
       onUpdate: (self: any) => {
         const progress = self.progress;
         const translateX = -Math.min(progress * maxTranslateAtTarget, maxTranslateX);
 
-        gsap.set(whoweareScroll, {
-          x: translateX,
-        });
+        setScrollX(translateX);
 
-        images.forEach((image) => {
-          gsap.set(image.element, {
-            x: `${image.endTranslateX * progress}px`,
-          });
+        setImageX.forEach((image) => {
+          image.setX(image.endTranslateX * progress);
         });
       },
     });
