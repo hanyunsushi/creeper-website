@@ -86,6 +86,7 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
           </div>
         </div>
       </div>
+      <a class="nav-item" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>
       <a class="nav-item" href="/#method" data-od-id="nav-method">共创机制</a>
       <a class="nav-item" href="/pricing" data-od-id="nav-pricing">方案价格</a>
       <a class="nav-item" href="/docs" data-od-id="nav-docs">文档</a>
@@ -116,8 +117,6 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
       </div>
     </div>
     <button class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false" data-nav-toggle data-od-id="nav-toggle"><span></span></button>
-    <!-- 普通按钮：独立于账户挂载区，始终作为顶栏最右侧的控制台入口。 -->
-    <a class="btn secondary console-entry" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>
   </div>
 </header>`;
 

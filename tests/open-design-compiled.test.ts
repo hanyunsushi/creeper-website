@@ -6,16 +6,16 @@ import test from "node:test";
 import { parseOpenDesignPage, type OpenDesignPageName } from "../app/lib/openDesignPage";
 
 const expectedAnonymousPageHashes: Record<OpenDesignPageName, string> = {
-  index: "537ca9fa40ab405a364a93264ec3c4004f039466c64be3c5f8a7f4450a30cf3c",
-  team: "fb8d13232dd56be762c998ce7b01dc5a888d816dedfb7098cf23bc26a05908cb",
-  contact: "026a8446ffc540d7292600c5b17cee7fbab4b73fc0e7f7ff7a2249ffbc0e625c",
-  pricing: "fba195f0d2fd2a6843fc010a342a4cbe7256dee19cb855d9465895231798d8a7",
-  "pricing-v1": "348cbcc8df1476c2aa8b7bb2d0c95758f39b6abc7827fc89f1dc6dfba0ebbf7a",
-  register: "2da97cf77c9654429e66b798b007f83f57fca2ab2d32075c96b0377d7b6ca1f7",
-  login: "1eb0f3a7ad13548abb2bce8f0996f9e94f063c63e8042171c9b74c8a38615b81",
-  example: "4cf16adbeadc01342450b52cbaeabaca8b1db259310697ef70ca45f1426c5790",
+  index: "c76ac3a604e190436d47e4e4ba48433b2fc324e97db341a2cfc84ea1cb93a95e",
+  team: "b3ea50cbd0e1a5c1e6013bd286d204575b5adc553afc8363828fb030853bb5b4",
+  contact: "3d069a6cd8f7257aa9fbff09a9e520ad8002bdb62b6457d2d5ce3a33b571c765",
+  pricing: "86a2246776bf5e1019de61fbc0e866a7a89e3d96d9d8a1713f46170c22ee79d9",
+  "pricing-v1": "6484c0aa0df8a2f3b664933abf192ffd037b41339a1bdeea4f2031193c34a63a",
+  register: "53bdd730b9dbac473a1ae20f07ca89b25cd1d3439d63493d6e114e91f8b4a914",
+  login: "6dc3b3c96f1470ac52cc78235b7ee443cd49d4338a57d42ae77994d1d9f6576a",
+  example: "ded84ad2399b3cf50c1a0d395352501c3b1c0a0fcb933002ba58f1e66a78cd4e",
   globe: "615f4607c221762909e595e6ad498867cfcbc22345dc007d9f63985944e97b5e",
-  docs: "18bf89e17f6d9075a93164fb3f49103dbf16edf52d317b90a7ca6ad33397ca67",
+  docs: "8a1e90da10d0e52de5d0d26a7bb18dc8afd8c146e1a02a9959cb31dd74d48d0d",
 };
 
 test("compiled Open Design pages preserve the exact anonymous parser output", async () => {

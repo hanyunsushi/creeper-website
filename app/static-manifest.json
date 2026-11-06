@@ -400,8 +400,8 @@
     },
     {
       "path": "static/admin/index.html",
-      "bytes": 42268,
-      "sha256": "f7f01f257565a4e2aade1b93b0453e21b5d7069a45ac98c99c2055b279e3dc1a"
+      "bytes": 42238,
+      "sha256": "0f1a6333477c8c44df3477832a5a4deeed2517ce9a043d60d8a6633e6b22be9e"
     },
     {
       "path": "static/apple-touch-icon.png",
@@ -415,8 +415,8 @@
     },
     {
       "path": "static/contact/index.html",
-      "bytes": 57895,
-      "sha256": "f254b8cdcdb1afa0b0f18918a26c727d52df35cdb020b347895779eb2d764904"
+      "bytes": 57865,
+      "sha256": "c57accfc1de796139fc42fbd3a940b6cdb3aaad0552b8894f3fa245a08332bb5"
     },
     {
       "path": "static/creator-media-study/background-images-0.ktx2",
@@ -460,28 +460,28 @@
     },
     {
       "path": "static/docs/index.html",
-      "bytes": 1608289,
-      "sha256": "4c09a32c43f364239981505215574272060c5c5fc75ee82cde2fe339be00a824"
+      "bytes": 1608259,
+      "sha256": "20a87b71e35d7bd6ccaf3afa6049a3f9823a865a86b1d67bbab9b6cb86d82532"
     },
     {
       "path": "static/docs/medical-content/index.html",
-      "bytes": 1463486,
-      "sha256": "8bcd5ca4bd595b19285bdaf991a1231cd83ead6c30451fba58c0cda0a7bc8542"
+      "bytes": 1463456,
+      "sha256": "2a9ad86a4e3aa980ff66603a4d81ae6e86e5bf8f12f5aaf392f1fc41cebbb7b4"
     },
     {
       "path": "static/docs/personal-ip/index.html",
-      "bytes": 1463466,
-      "sha256": "bbafe4bcacf4a314a008cb47f01ee2de577afedbb51ca2fcd826b3de5a26ed2d"
+      "bytes": 1463436,
+      "sha256": "12768570835fa04f321a8bd6a6637e55e7c4029bcec6006b11fde06088f27ddd"
     },
     {
       "path": "static/docs/silver-economy/index.html",
-      "bytes": 1463481,
-      "sha256": "38878fe7ed55bba2f70e5e78dd429d92c8103f93007bbc6422dda3f076b26995"
+      "bytes": 1463451,
+      "sha256": "43ce7a911a24bafaf92a839ad49eef7c5658ba4e04f3d1154086f598f48e9889"
     },
     {
       "path": "static/docs/xiaohongshu-micro-creators/index.html",
-      "bytes": 1463554,
-      "sha256": "7929a60964e270eb7598e81c9fa2fc7e2409ce8ee0ae46caae808d76548e1493"
+      "bytes": 1463524,
+      "sha256": "332d188ef0a87604ef5fbfb4702c74b43ec0e31fdaab56b054ac3a395f447ffa"
     },
     {
       "path": "static/elliptical-carousel/index.html",
@@ -490,8 +490,8 @@
     },
     {
       "path": "static/example/index.html",
-      "bytes": 227500,
-      "sha256": "9a899619506341665ef322b4aa39495457431d90e2f08052b0ba86725ad57446"
+      "bytes": 227470,
+      "sha256": "47e465558ecb8f371352d1a9a2b21fa8742c1bddda44e4cbe25d996021369d6b"
     },
     {
       "path": "static/fonts/anthropic/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
@@ -615,13 +615,13 @@
     },
     {
       "path": "static/index.html",
-      "bytes": 132157,
-      "sha256": "dfe71375830e7ef1c704f8673e0739ccee67aa2eaf154587d7391f17a1763c7c"
+      "bytes": 132127,
+      "sha256": "2112502b4612ec442d2d444c180047fb06a4b58c5de11995a47a48dcd24f8d85"
     },
     {
       "path": "static/login/index.html",
-      "bytes": 42268,
-      "sha256": "abf1291838a42638f2e795455ec1e52f0de6740a8b8735817ab94bc79a76409b"
+      "bytes": 42238,
+      "sha256": "3d50eb24752cf8f1a5832a3ad665e6912c31c77b2f1397c7b3113fe2c281dfd6"
     },
     {
       "path": "static/manifest.webmanifest",
@@ -995,13 +995,13 @@
     },
     {
       "path": "static/opendesign-landing/css/first-design-system.css",
-      "bytes": 19455,
-      "sha256": "4eab642cca430e9f1ea79972c582bbfe90bea5279ce5c93cea2abeec82f168b0"
+      "bytes": 18304,
+      "sha256": "f909ef54f3121f7d7b8a2ff70706c2146a067eb63a4c5f54702e94970785873a"
     },
     {
       "path": "static/opendesign-landing/css/site.css",
       "bytes": 52598,
-      "sha256": "6f80542e3df18e76644fc6507d4114e14999b30eacf54320674d049419f46f07"
+      "sha256": "8147dbeb783b111f8c215fb1cb645c75b6573d18df4ebc85b11026392fa5bd3d"
     },
     {
       "path": "static/opendesign-landing/js/lottie.min.js",
@@ -1025,18 +1025,18 @@
     },
     {
       "path": "static/pricing-v1/index.html",
-      "bytes": 71152,
-      "sha256": "3ee5a2cdf86d5ee9cfaf0af274cfe13d1137e24ba24d33a91f8b4b08b5d3ac0f"
+      "bytes": 71122,
+      "sha256": "e39f58984447dd5606cbe8abdbc6948783fdf2b322fb9c97bc9f7405b36c64ab"
     },
     {
       "path": "static/pricing/index.html",
-      "bytes": 74761,
-      "sha256": "4d85bd82695ec790328b1ae6c40a450302cb21f34ef657b33cf43d7b6d48d6a6"
+      "bytes": 74731,
+      "sha256": "f8386898d3f492e84c3f9a9d4b53d0cde8fc7a3a0245704d21e6efe5eedb7dde"
     },
     {
       "path": "static/register/index.html",
-      "bytes": 45713,
-      "sha256": "6e31ea6cde101f32c1e533b23625e3dc01cc656c73de524909b46822baa4aa2e"
+      "bytes": 45683,
+      "sha256": "0a333698679422e8582aa8532b8561ab34db3817a9e21c4ad358a7f3dbf9d786"
     },
     {
       "path": "static/site-logo.png",
@@ -1045,8 +1045,8 @@
     },
     {
       "path": "static/team/index.html",
-      "bytes": 116734,
-      "sha256": "3ab067be36e7ea96d2a6f72b8415a3817e83055686d55a7bcdd9b10891cbf094"
+      "bytes": 116704,
+      "sha256": "9f4cdf68c1502868a69b8feb915793e4edbb7be495c0a237d753eca518f93cb1"
     },
     {
       "path": "static/video-exit-narrow.js",

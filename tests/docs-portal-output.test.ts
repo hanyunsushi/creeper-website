@@ -18,19 +18,23 @@ test("authenticated and anonymous headers both retain the global menu mount", ()
   assert.equal(auth.match(/"data-od-id":"header-split-cta"/g)?.length, 2);
 });
 
-test("Console remains the rightmost header action across session replacement and static hydration", () => {
-  for (const user of [null, { id: 1, username: "reader", email: "reader@example.test", role: "user" as const },
-    { id: 2, username: "editor", email: "editor@example.test", role: "admin" as const }]) {
-    const document = load(getCanonicalTopbarMarkup(user));
+test("Console follows Services as a plain navigation link across sessions and static hydration", () => {
+  const expectNavigation = (document: ReturnType<typeof load>) => {
     const entry = document('[data-od-id="nav-console"]');
     assert.equal(entry.length, 1);
     assert.equal(entry.attr("href"), "https://console.kreeper.cc/");
-    assert.equal(entry.parent().attr("class"), "page-wrapper topbar-inner");
-    assert.equal(entry.is(entry.parent().children().last()), true);
+    assert.equal(entry.attr("class"), "nav-item");
+    assert.equal(entry.parent().attr("data-od-id"), "main-nav");
+    assert.equal(entry.prev().attr("data-od-id"), "nav-services");
+    assert.equal(entry.next().attr("data-od-id"), "nav-method");
+  };
+  for (const user of [null, { id: 1, username: "reader", email: "reader@example.test", role: "user" as const },
+    { id: 2, username: "editor", email: "editor@example.test", role: "admin" as const }]) {
+    expectNavigation(load(getCanonicalTopbarMarkup(user)));
   }
   for (const route of ["", "/docs", "/docs/personal-ip", "/pricing", "/contact", "/team", "/login"]) {
     const source = readFileSync(`app/static${route}/index.html`, "utf8");
-    assert.equal(load(source)('[data-od-id="nav-console"]').attr("href"), "https://console.kreeper.cc/");
+    expectNavigation(load(source));
     assert.match(source, /nav-console[\s\S]*self\.__next_f/);
   }
 });

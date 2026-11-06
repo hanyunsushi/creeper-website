@@ -96,11 +96,10 @@ export async function portalUpdates() {
         .replace(/(\/opendesign-landing\/js\/site\.js)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(runtime)}`)
         .replace(/(\/opendesign-landing\/css\/site\.css)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(css)}`)
         .replace(/(<a\b[^>]*data-od-id="nav-docs"[^>]*>)[^<]*(<\/a>)/g, "$1文档$2");
-      // 普通按钮：同时更新HTML与Flight中的共用顶栏，避免水合后入口丢失。
-      if (!next.includes('data-od-id="nav-console"')) {
-        next = next.replace(/(<button\b[^>]*data-nav-toggle[^>]*>[\s\S]*?<\/button>)/g,
-          '$1\n<a class="btn secondary console-entry" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>');
-      }
+      // 项目超链接：Console紧接服务，与普通导航共用文字和悬浮状态。
+      next = next.replace(/<a\b[^>]*data-od-id="nav-console"[^>]*>[\s\S]*?<\/a>\s*/g, "")
+        .replace(/(<a\b[^>]*data-od-id="nav-method"[^>]*>)/g,
+          '<a class="nav-item" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>\n      $1');
       for (const [asset, version] of visualVersions) {
         const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         next = next.replace(new RegExp(`(${escaped})(?:\\?[^"\\s<]*)?`, "g"), `$1?portal=${version}`);

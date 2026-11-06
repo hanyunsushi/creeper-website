@@ -207,22 +207,6 @@ html .btn:is(.primary,.brand) {
 html .btn:is(.secondary,.tertiary,.tiny) { --button-bg: #fff; --button-fg: oklch(37% 0 0); --button-border: oklch(87% 0 0); --button-bg-hover: #f0f0f0; --button-fg-hover: oklch(37% 0 0); --button-border-hover: oklch(87% 0 0); }
 html .btn:is(.secondary,.tertiary,.tiny):is(:hover,:active) { box-shadow: 0 0 0 1px var(--button-border-hover); }
 html .btn:focus-visible { outline: none; background: var(--button-bg-hover); box-shadow: 0 0 0 2px white, 0 0 0 4px var(--accent); }
-/* 顶栏 / 普通按钮：Console在所有尺寸保留最右位置，触摸命中区44px。 */
-html :is(.od-base-page,.od-static-page) .topbar-inner:has(> .console-entry) { column-gap: 8px; }
-html .topbar .console-entry { flex: 0 0 auto; white-space: nowrap; }
-@media (max-width: 900px) {
-  html .topbar .console-entry { min-height: 44px; }
-}
-@media (max-width: 600px) {
-  html :is(.od-base-page,.od-static-page) .topbar-inner:has(> .console-entry) { column-gap: 6px !important; }
-  html .topbar-inner:has(> .console-entry) > .nav-toggle { margin-left: 0 !important; }
-  html .topbar-inner:has(> .console-entry) > .nav-actions { margin-left: auto !important; }
-  /* 普通按钮：手机全屏菜单保留图形和可访问名称，给Console留出空间。 */
-  html .topbar:has(.console-entry) .split-menu.has-staggered-menu,
-  html .topbar:has(.console-entry) .staggered-menu-wrapper { width: 44px !important; min-width: 44px; flex: 0 0 44px !important; }
-  html .topbar:has(.console-entry) .sm-toggle { width: 44px !important; min-height: 44px; padding: 0 !important; }
-  html .topbar:has(.console-entry) .sm-toggle-textWrap { display: none; }
-}
 html :is(.field-error,.form-status.is-error) { color: var(--danger); }
 html .field :is(input,textarea)[aria-invalid="true"] { border-color: var(--danger); }
 
