@@ -1,6 +1,6 @@
 ---
 title: Open Design Runtime
-updated: 2026-11-06
+updated: 2026-11-07
 sources:
   - app/components/OpenDesignBaseLanding.tsx
   - app/components/OpenDesignStaticPage.tsx

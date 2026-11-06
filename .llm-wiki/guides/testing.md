@@ -1,6 +1,6 @@
 ---
 title: Website Testing
-updated: 2026-11-06
+updated: 2026-11-07
 sources:
   - package.json
   - tests/
@@ -127,4 +127,4 @@ Do not accept animation based on classes alone. At `390x826`, sample a Three Pil
 
 On `https://www.kreeper.cc/` at `390x826`, require `.whoweare-frame` to be a single `390px` column with the copy above the media stage, `.whoweare-scroll` to remain wider than the viewport, and no new console errors. This production check must be performed after deployment; local `3100` behavior does not prove the Cloudflare Worker serves the current CSS.
 
-For the2026-11-07 feedback corrections, check monthly billing text and preserved annual/monthly state, Apple-blue comparison text, inset-only input focus, native checkbox click/Space and visible keyboard focus, direct account-panel padding and compact right anchoring, white docs rail and matching SVG dash states on home/docs. Local1481×816/390×844/360×800 browser probes confirm these states; account styling uses the same canonical authenticated markup in a temporary static fixture and does not establish an authenticated-session flow. Canonical headers and Flight imports are covered by navigation/portal regressions. No form submission, authentication write, physical touch or cross-engine acceptance is inferred.
+For the2026-11-07 feedback corrections, check monthly billing text and preserved annual/monthly state, Apple-blue comparison text, inset-only input focus, native checkbox click/Space and visible keyboard focus, direct account-panel padding and compact right anchoring, white docs rail and matching SVG dash states on home/docs. Local and public1481×816/390×844/360×800 browser probes confirm billing, form, compact-menu and docs states; account styling uses the same canonical authenticated markup in a temporary static fixture and does not establish an authenticated-session flow. Canonical headers and Flight imports are covered by navigation/portal regressions. No form submission, authentication write, physical touch or cross-engine acceptance is inferred.

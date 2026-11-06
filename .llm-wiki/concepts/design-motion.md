@@ -1,6 +1,6 @@
 ---
 title: Design and Motion Contract
-updated: 2026-11-06
+updated: 2026-11-07
 sources:
   - public/opendesign-landing/css/first-design-system.css
   - app/static/opendesign-landing/css/first-design-system.css
