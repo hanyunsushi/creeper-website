@@ -28,6 +28,8 @@ secret. The local `3100` runtime remains a development compatibility preview onl
 
 The publisher labels the candidate image with the source Git revision and verifies the unchanged content-overrides SHA-256/field count after application replacement. It creates the shared recovery baseline before switching. Cleanup is a separate exact plan passed to the shared retention tool; the publisher does not automatically prune images/build cache or scan rollback tags for removal.
 
+Builds use a private configuration directory inside the incoming release stage to avoid permissions inherited from shared Docker CLI state. On the verified host, that isolated configuration uses Docker's legacy builder; its deprecation notice is not a failed build. Keep build/deployment results separate from application health and the public acceptance gates.
+
 The current retention and recovery contract is [Operations Retention](operations-retention.md).
 Keep the active image and up to three usable rollback releases, accumulating missing
 history through real releases. The shared recovery command runs separately before a

@@ -17,8 +17,8 @@ The isolated candidate starts at the existing release branch. Task changes were 
 
 # Verification
 
-Full source tests182/182; color44/44; canonical static, TypeScript, script syntax and diff checks pass. Browser desktop1481×816 and phones360×800/390×844 verify Console placement/size, hydration persistence, no horizontal overflow, docs title separation and actual Console-home navigation. The original task's KOTV behavioral and forward/reverse browser evidence remains in the testing guide. No production success is claimed until release receipts are recorded in project authority.
+Full source tests182/182; color44/44; canonical static, TypeScript, script syntax and diff checks pass. Browser desktop1481×816 and phones360×800/390×844 verify Console placement/size, hydration persistence, no horizontal overflow, docs title separation and actual Console-home navigation. The original task's KOTV behavioral and forward/reverse browser evidence remains in the testing guide. OCI release, recovery/retention identity, unchanged content contract,211 matching static hashes and public route/desktop/phone acceptance are recorded in project authority. Authentication writes, physical touch, cross-engine and full restore boot remain outside this acceptance.
 
 # Documentation Lint
 
-Authority/Wiki links, source references, orphan pages and the agent.md symlink are checked at release closeout. Two known missing report-generator references are unrelated; no report source, bibliography or data refresh is part of this release.
+18 Markdown pages:zero broken links,zero orphan pages;agent.md remains a valid symlink. Two known missing report-generator references are unrelated; no report source, bibliography or data refresh is part of this release. No new sensitive content or unresolved merge markers. This documentation-only closeout does not rebuild the application image.
