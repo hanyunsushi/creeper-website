@@ -141,12 +141,12 @@
     {
       "path": "static/_next/static/chunks/app/pricing-v1/page-8ed43470c351df48.js",
       "bytes": 4327,
-      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286"
+      "sha256": "6fae68c8c6759c3617df869afa69c091efc6016680c948e2f00b55176e1d4399"
     },
     {
       "path": "static/_next/static/chunks/app/pricing/page-8ed43470c351df48.js",
       "bytes": 4327,
-      "sha256": "6517cff39692ae2f5cbcae9f2795f3d31d4d381b50b5dfaafb5a6eafddbfd286"
+      "sha256": "6fae68c8c6759c3617df869afa69c091efc6016680c948e2f00b55176e1d4399"
     },
     {
       "path": "static/_next/static/chunks/app/register/page-8ed43470c351df48.js",
@@ -400,8 +400,8 @@
     },
     {
       "path": "static/admin/index.html",
-      "bytes": 42238,
-      "sha256": "0f1a6333477c8c44df3477832a5a4deeed2517ce9a043d60d8a6633e6b22be9e"
+      "bytes": 42430,
+      "sha256": "6ec780fb8ca640bf629383c5dc38b36f5cf3ce0cabe69bf25b64f060f55c2e14"
     },
     {
       "path": "static/apple-touch-icon.png",
@@ -415,8 +415,8 @@
     },
     {
       "path": "static/contact/index.html",
-      "bytes": 57865,
-      "sha256": "c57accfc1de796139fc42fbd3a940b6cdb3aaad0552b8894f3fa245a08332bb5"
+      "bytes": 58057,
+      "sha256": "db5cd0fcee25a6dc949b8c0f6902bf11a281809aeb051571d9a284017277a1fb"
     },
     {
       "path": "static/creator-media-study/background-images-0.ktx2",
@@ -460,28 +460,28 @@
     },
     {
       "path": "static/docs/index.html",
-      "bytes": 1608259,
-      "sha256": "20a87b71e35d7bd6ccaf3afa6049a3f9823a865a86b1d67bbab9b6cb86d82532"
+      "bytes": 1608271,
+      "sha256": "c469af65163ec397bfd41906b21a9297b332395fa7281d46d87ae19fe4d9283f"
     },
     {
       "path": "static/docs/medical-content/index.html",
-      "bytes": 1463456,
-      "sha256": "2a9ad86a4e3aa980ff66603a4d81ae6e86e5bf8f12f5aaf392f1fc41cebbb7b4"
+      "bytes": 1463648,
+      "sha256": "eef540a7757f6cab11842c99e9cd38ef08646ff01deccd9b74021c36580054c6"
     },
     {
       "path": "static/docs/personal-ip/index.html",
-      "bytes": 1463436,
-      "sha256": "12768570835fa04f321a8bd6a6637e55e7c4029bcec6006b11fde06088f27ddd"
+      "bytes": 1463628,
+      "sha256": "c5de69cd802d2b861cbbe06e8e9481a71e021a9cfb0ea9d100e6c653172f9454"
     },
     {
       "path": "static/docs/silver-economy/index.html",
-      "bytes": 1463451,
-      "sha256": "43ce7a911a24bafaf92a839ad49eef7c5658ba4e04f3d1154086f598f48e9889"
+      "bytes": 1463643,
+      "sha256": "fd1d3716c185910824c15932caac4c5073662c17f213d8e49483e261359857ea"
     },
     {
       "path": "static/docs/xiaohongshu-micro-creators/index.html",
-      "bytes": 1463524,
-      "sha256": "332d188ef0a87604ef5fbfb4702c74b43ec0e31fdaab56b054ac3a395f447ffa"
+      "bytes": 1463716,
+      "sha256": "3a33bc42fc51f6d262e4db5b78b22b269aacd778052b165fc6907f5526fd7aec"
     },
     {
       "path": "static/elliptical-carousel/index.html",
@@ -490,8 +490,8 @@
     },
     {
       "path": "static/example/index.html",
-      "bytes": 227470,
-      "sha256": "47e465558ecb8f371352d1a9a2b21fa8742c1bddda44e4cbe25d996021369d6b"
+      "bytes": 227662,
+      "sha256": "f9b6d23471f13d10fc128c09cadfc1aafacd01b1d72fca613eabea6449b91696"
     },
     {
       "path": "static/fonts/anthropic/69971a00a3295036497e1a28_AnthropicSans-Roman-Web.woff2",
@@ -615,13 +615,13 @@
     },
     {
       "path": "static/index.html",
-      "bytes": 132127,
-      "sha256": "2112502b4612ec442d2d444c180047fb06a4b58c5de11995a47a48dcd24f8d85"
+      "bytes": 132255,
+      "sha256": "1d5dff314c1c645fdaa10b2cb072b348cf5a0bf61801c412187f642622b76732"
     },
     {
       "path": "static/login/index.html",
-      "bytes": 42238,
-      "sha256": "3d50eb24752cf8f1a5832a3ad665e6912c31c77b2f1397c7b3113fe2c281dfd6"
+      "bytes": 42430,
+      "sha256": "333b5c285568e635479456e14b564eff384ad1b772f7878c78a064ed9b39f57b"
     },
     {
       "path": "static/manifest.webmanifest",
@@ -995,13 +995,13 @@
     },
     {
       "path": "static/opendesign-landing/css/first-design-system.css",
-      "bytes": 18304,
-      "sha256": "f909ef54f3121f7d7b8a2ff70706c2146a067eb63a4c5f54702e94970785873a"
+      "bytes": 23396,
+      "sha256": "d63dba458f4f513ade8cbeecc242e199e580fc26564ae6921be594a54e342130"
     },
     {
       "path": "static/opendesign-landing/css/site.css",
       "bytes": 52598,
-      "sha256": "8147dbeb783b111f8c215fb1cb645c75b6573d18df4ebc85b11026392fa5bd3d"
+      "sha256": "cc7ca66c27fb5f1ce879b780bea1d8e2d27f5b5d0d1969e34cd23b8dd01c5dab"
     },
     {
       "path": "static/opendesign-landing/js/lottie.min.js",
@@ -1010,8 +1010,8 @@
     },
     {
       "path": "static/opendesign-landing/js/site.js",
-      "bytes": 56359,
-      "sha256": "90f4267b7704d85c55fa42581a7f4b835f8c13569589884d110df91311fa140f"
+      "bytes": 57036,
+      "sha256": "657de0031bb0c3c5aedf679183e6bda837f8dc5765247ecb5adb139023b9a62a"
     },
     {
       "path": "static/pillars-narrow.js",
@@ -1025,18 +1025,18 @@
     },
     {
       "path": "static/pricing-v1/index.html",
-      "bytes": 71122,
-      "sha256": "e39f58984447dd5606cbe8abdbc6948783fdf2b322fb9c97bc9f7405b36c64ab"
+      "bytes": 71414,
+      "sha256": "1f5bf978f01d0d43903c08592ac74108e18df1c4afd1af8d20b50932047185f0"
     },
     {
       "path": "static/pricing/index.html",
-      "bytes": 74731,
-      "sha256": "f8386898d3f492e84c3f9a9d4b53d0cde8fc7a3a0245704d21e6efe5eedb7dde"
+      "bytes": 75043,
+      "sha256": "54cf8973a981922c090c5d3497a9d4cc61e3a8c1f41da5a6e3530ff8310e6a09"
     },
     {
       "path": "static/register/index.html",
-      "bytes": 45683,
-      "sha256": "0a333698679422e8582aa8532b8561ab34db3817a9e21c4ad358a7f3dbf9d786"
+      "bytes": 45875,
+      "sha256": "e2d12e80159635163c1a8ce93b5059c6a555174f47faacfda98db9553adbcf04"
     },
     {
       "path": "static/site-logo.png",
@@ -1045,8 +1045,8 @@
     },
     {
       "path": "static/team/index.html",
-      "bytes": 116704,
-      "sha256": "9f4cdf68c1502868a69b8feb915793e4edbb7be495c0a237d753eca518f93cb1"
+      "bytes": 116896,
+      "sha256": "0fb1a88a8f01ebaf33920557ca7b20e50f5afbf7be0e0bc7384ccd2e0664f02f"
     },
     {
       "path": "static/video-exit-narrow.js",

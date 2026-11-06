@@ -57,6 +57,26 @@ test("docs root mounts the same menu module and styles as article pages", () => 
   assert.equal(menuModule(layout), menuModule(readFileSync("app/static/_next/static/chunks/app/layout-c7655b8c1aff5e8e.js", "utf8")));
 });
 
+test("pricing scripts and Flight imports use the same revised billing chunk", () => {
+  for (const route of ["pricing", "pricing-v1"]) {
+    const asset = `app/static/_next/static/chunks/app/${route}/page-8ed43470c351df48.js`;
+    const chunk = readFileSync(asset, "utf8");
+    const digest = createHash("sha256").update(chunk).digest("hex").slice(0, 12);
+    const source = readFileSync(`app/static/${route}/index.html`, "utf8");
+    const document = load(source);
+    assert.match(chunk, /children:"月度计费"/);
+    assert.doesNotMatch(chunk, /children:"单次合作"/);
+    assert.equal(document(`script[src*="app/${route}/page-"]`).attr("src"), `/_next/static/chunks/app/${route}/page-8ed43470c351df48.js?portal=${digest}`);
+    const stream = document("script").toArray().map(element => document(element).html() ?? "")
+      .filter(text => text.startsWith("self.__next_f.push("))
+      .map(text => JSON.parse(text.slice("self.__next_f.push(".length, -1)))
+      .filter(row => row[0] === 1).map(row => row[1]).join("");
+    const imports = stream.match(new RegExp(`static/chunks/app/${route}/page-8ed43470c351df48\\.js[^"\\s]*`, "g")) ?? [];
+    assert.ok(imports.length > 0);
+    assert.ok(imports.every(url => url.endsWith(`?portal=${digest}`)));
+  }
+});
+
 test("portal output edits preserve Flight UTF-8 lengths and dollar references", async () => {
   const { transformDocument, transformFlight } = await import("../scripts/sync-docs-portal.mjs");
   const text = "中文 $& </script>";

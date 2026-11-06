@@ -66,10 +66,10 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
     </a>
     <nav class="nav" aria-label="主导航" data-od-id="main-nav">
       <div class="nav-demo" data-od-id="nav-services">
-        <a class="nav-item" href="/#services" aria-haspopup="true" aria-expanded="false" data-od-id="nav-services-trigger">
+        <button class="nav-item" type="button" aria-haspopup="true" aria-expanded="false" data-od-id="nav-services-trigger">
           <span data-od-id="nav-services-label">服务</span>
           <span class="caret" aria-hidden="true"></span>
-        </a>
+        </button>
         <div class="nav-demo-panel" data-od-id="nav-services-panel">
           <div class="mega mega-single">
             <div class="mega-list">

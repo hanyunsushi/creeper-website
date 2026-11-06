@@ -427,7 +427,7 @@
     });
   }
 
-  /* ---------- Navigation menus: click to expand ---------- */
+  /* ---------- 悬浮下拉菜单：桌面悬浮，触屏点击；触发器只控制菜单 ---------- */
   function initMobileMenu() {
     var bar = document.querySelector("[data-topbar]");
     var toggle = document.querySelector("[data-nav-toggle]");
@@ -437,6 +437,11 @@
     var serviceMenu = bar.querySelector(".nav-demo");
     var serviceTrigger = serviceMenu && serviceMenu.querySelector("[data-od-id='nav-services-trigger']");
     var compactViewport = window.matchMedia("(max-width: 900px)");
+    var hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    function usesHover() {
+      return !compactViewport.matches && hoverPointer.matches;
+    }
 
     function setServiceOpen(open) {
       if (!serviceMenu || !serviceTrigger) return;
@@ -492,21 +497,29 @@
       setOpen(false);
     });
     if (serviceMenu && serviceTrigger) {
+      serviceMenu.addEventListener("pointerenter", function (event) {
+        if (usesHover() && event.pointerType !== "touch") setServiceOpen(true);
+      });
+      serviceMenu.addEventListener("pointerleave", function () {
+        if (usesHover() && !serviceMenu.contains(document.activeElement)) setServiceOpen(false);
+      });
       serviceMenu.addEventListener("focusout", function () {
         window.requestAnimationFrame(function () {
           if (!serviceMenu.contains(document.activeElement)) setServiceOpen(false);
         });
       });
       serviceTrigger.addEventListener("click", function (event) {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        setServiceOpen(!serviceMenu.classList.contains("is-open"));
+        setServiceOpen(usesHover() || !serviceMenu.classList.contains("is-open"));
       });
       serviceTrigger.addEventListener("keydown", function (event) {
-        if (event.key !== " ") return;
+        if (event.key !== "ArrowDown") return;
         event.preventDefault();
-        setServiceOpen(!serviceMenu.classList.contains("is-open"));
+        setServiceOpen(true);
+        serviceMenu.querySelector(".mega-card").focus();
       });
+      compactViewport.addEventListener("change", function () { setOpen(false); });
+      hoverPointer.addEventListener("change", function () { setServiceOpen(false); });
     }
     bar.querySelectorAll(".nav a[href]").forEach(function (a) {
       a.addEventListener("click", function () {

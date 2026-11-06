@@ -271,7 +271,7 @@ test("canonical service dropdown is title-only and account actions use a right-a
   assert.match(siteCss, /\.auth-account-panel \.mega\s*{[^}]*padding:\s*20px/s);
   assert.match(siteCss, /\.auth-account-panel \.mega-card\s*{[^}]*padding:\s*2px 0/s);
   assert.match(topbar, /auth-account-paper/);
-  assert.match(topbar, /<a class="nav-item"(?=[^>]*data-od-id="nav-services-trigger")(?=[^>]*aria-expanded="false")[^>]*>/);
+  assert.match(topbar, /<button class="nav-item"(?=[^>]*type="button")(?=[^>]*data-od-id="nav-services-trigger")(?=[^>]*aria-expanded="false")[^>]*>/);
   assert.match(topbar, /<span class="footer-logo-mark" aria-hidden="true"><img src="\/footer-logo\.png\?v=1" alt=""><\/span>/);
   assert.match(siteCss, /\.footer-logo-mark img\s*{[^}]*filter:\s*none/s);
   assert.match(siteCss, /@media \(max-width: 900px\)[\s\S]*\.auth-session-actions\s*{[^}]*margin-left:\s*auto/s);
@@ -286,7 +286,7 @@ test("canonical service dropdown is title-only and account actions use a right-a
   assert.match(mobileMenuRuntime, /var nav = bar\.querySelector\("\.nav"\)/);
   assert.doesNotMatch(mobileMenuRuntime, /addEventListener\("(?:mouseenter|mouseleave|focusin)"/);
   assert.match(mobileMenuRuntime, /serviceTrigger\.addEventListener\("click"/);
-  assert.match(mobileMenuRuntime, /setServiceOpen\(!serviceMenu\.classList\.contains\("is-open"\)\)/);
+  assert.match(mobileMenuRuntime, /usesHover\(\) \|\| !serviceMenu\.classList\.contains\("is-open"\)/);
   assert.doesNotMatch(mobileMenuRuntime, /closeTimer|scheduleClose|setTimeout/);
   assert.match(mobileMenuRuntime, /compactViewport\.matches && !isWithinMenuControl\(event\.target\)/);
   assert.match(mobileMenuRuntime, /event\.key !== "Escape"/);

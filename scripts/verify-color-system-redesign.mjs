@@ -177,7 +177,7 @@ const checks = [
       return (
         parser.includes("const CANONICAL_TOPBAR") &&
         topbar.includes('href="/#method"') &&
-        topbar.includes('href="/#services"') &&
+        /<button\b(?=[^>]*type="button")(?=[^>]*data-od-id="nav-services-trigger")[^>]*>/.test(topbar) &&
         topbar.includes('href="/pricing"') &&
         topbar.includes('href="/docs"') &&
         topbar.includes('href="/contact"') &&

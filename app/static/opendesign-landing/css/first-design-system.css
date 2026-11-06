@@ -127,6 +127,9 @@ html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-accoun
   box-shadow: 0 4px 24px rgba(0,0,0,.05);
 }
 html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega-list { padding: 12px; gap: 2px; }
+/* 悬浮下拉菜单：账户选项直接位于面板内，使用与服务列表相同的内轨。 */
+html :is(.od-base-page,.od-static-page) .topbar .auth-account-panel .auth-account-paper { padding: 12px; gap: 2px; }
+html :is(.od-base-page,.od-static-page) .topbar .auth-account-panel { top: calc(100% + 8px); right: 0; left: auto; padding: 0; transform: none; }
 html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega .mega-card {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px;
@@ -207,8 +210,53 @@ html .btn:is(.primary,.brand) {
 html .btn:is(.secondary,.tertiary,.tiny) { --button-bg: #fff; --button-fg: oklch(37% 0 0); --button-border: oklch(87% 0 0); --button-bg-hover: #f0f0f0; --button-fg-hover: oklch(37% 0 0); --button-border-hover: oklch(87% 0 0); }
 html .btn:is(.secondary,.tertiary,.tiny):is(:hover,:active) { box-shadow: 0 0 0 1px var(--button-border-hover); }
 html .btn:focus-visible { outline: none; background: var(--button-bg-hover); box-shadow: 0 0 0 2px white, 0 0 0 4px var(--accent); }
+/* 填写框：白色表面，蓝色2px内边线，无扩散外晕。 */
+html .field :is(input:not([type="checkbox"]):not([type="radio"]),textarea) {
+  border: 1px solid #d1cfc5; border-radius: 18px; background: #fff; caret-color: var(--accent);
+  transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+html .field :is(input:not([type="checkbox"]):not([type="radio"]),textarea):focus {
+  border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); outline: none;
+}
 html :is(.field-error,.form-status.is-error) { color: var(--danger); }
-html .field :is(input,textarea)[aria-invalid="true"] { border-color: var(--danger); }
+html .field :is(input,textarea)[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+/* 选择器：触发器保持中性边线，沿用原展开与键盘行为。 */
+html .custom-select__trigger,
+html .custom-select__trigger:is(:focus-visible,[aria-expanded="true"]) { border: 1px solid #d1cfc5; border-radius: 18px; background: #fff; box-shadow: none; outline: none; }
+html .custom-select__trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html .custom-select__trigger[aria-invalid="true"] { border-color: var(--danger); }
+
+/* 复选框：16px圆形与蓝底白点，保留原生多选、Space和表单语义。 */
+html .checkbox-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; display: inline-grid; place-items: center;
+  width: 16px; height: 16px; flex: 0 0 16px; padding: 0; margin: 2px 0 0; border: 0; border-radius: 8px;
+  background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06), 0 0 1px rgba(0,0,0,.06);
+  cursor: pointer; transition: background-color .2s ease-out, transform .1s ease-out;
+}
+html .checkbox-row input[type="checkbox"]::before { content: ""; width: 14px; height: 14px; border-radius: inherit; background: #fff; transform: scale(1); transition: transform .2s ease-out, background-color .2s ease-out; }
+html .checkbox-row input[type="checkbox"]:not(:disabled):not(:checked):hover::before { background: #f0f0f0; }
+html .checkbox-row input[type="checkbox"]:is(:checked,:indeterminate) { background: var(--accent); }
+html .checkbox-row input[type="checkbox"]:checked::before { transform: scale(.4286); }
+html .checkbox-row input[type="checkbox"]:indeterminate::before { width: 8px; height: 2px; border-radius: 1px; transform: none; }
+html .checkbox-row input[type="checkbox"]:not(:disabled):active { transform: scale(.95); }
+html .checkbox-row input[type="checkbox"]:checked:not(:indeterminate):not(:disabled):active::before { transform: scale(.5714); }
+html .checkbox-row input[type="checkbox"]:focus { outline: none; }
+html .checkbox-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html .checkbox-row:has(input:disabled) { opacity: .5; }
+html .checkbox-row input[type="checkbox"]:disabled { cursor: default; }
+html .checkbox-row input[type="checkbox"]:disabled:not(:checked):not(:indeterminate) { background: #fafafa; box-shadow: inset 0 0 0 1px #d1cfc5; }
+html .checkbox-row input[type="checkbox"]:disabled::before { background: inherit; }
+html .checkbox-row input[type="checkbox"]:disabled:is(:checked,:indeterminate)::before { background: #fff; }
+
+/* 展示信息模块：方案能力强调使用Apple蓝，文档侧栏使用白色和中性层级。 */
+html table.compare .yes { color: var(--accent); }
+html .od-static-page--docs .platform-admin-sidebar {
+  --platform-admin-surface: #fff; --platform-admin-search-surface: #fff; --platform-admin-search-hover: #fafafa;
+  --platform-admin-row-surface: #f0f0f0; --platform-admin-text: oklch(21% 0 0);
+  --platform-admin-muted: oklch(37% 0 0); --platform-admin-quiet: oklch(55.6% 0 0);
+  --platform-admin-border: oklch(92% 0 0); --platform-admin-border-strong: oklch(87% 0 0);
+}
+html .od-static-page--docs .platform-admin-sidebar__search:focus-within { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* 切换路由：40px轨道与32px选项、单一中性跟随面，触摸放大命中区。 */
 html .route-tabs { min-height: 40px; padding: 4px; border: 0; border-radius: 16px; background: #f0f0f0; box-shadow: none; }
@@ -225,6 +273,11 @@ html .staggered-menu-wrapper[data-open] .sm-toggle[data-hovered="true"] { backgr
 html :is(.od-base-page,.od-static-page) .staggered-menu-panel { --sm-accent: #0088ff; background: #fff !important; }
 html .staggered-menu-panel .sm-panel-item:is(:hover,:focus-visible) { color: #0088ff; }
 html .sm-panel-item::after { color: #0088ff !important; }
+/* 组件绘制动画：菜单图形在所有路由显式保留原500ms路径描绘，独立于Tailwind加载顺序。 */
+html .sm-icon { transform: none; transition: transform .5s ease-in-out; }
+html .sm-icon path:first-child { stroke-dasharray: 12 63; stroke-dashoffset: 0; transition: stroke-dasharray .5s ease-in-out, stroke-dashoffset .5s ease-in-out; }
+html .staggered-menu-wrapper[data-open] .sm-icon { transform: rotate(-45deg); }
+html .staggered-menu-wrapper[data-open] .sm-icon path:first-child { stroke-dasharray: 20 300; stroke-dashoffset: -32.42; }
 html .docs-report-article { --rv6-focus: #0088ff; --rv6-success: #34c759; --rv6-warning: #ff8d28; --rv6-error: #ff383c; --rv6-clay: #0088ff; }
 
 /* 悬浮效果：普通展示卡保留表面、尺寸和位置，仅增加中性阴影。 */
@@ -250,6 +303,8 @@ html [data-dialect-text-reveal="element"][data-dialect-reveal-state="loaded"] { 
   html .od-static-page--docs .docs-topbar-title { top: auto; bottom: 4px; left: var(--kreeper-page-gutter) !important; font-size: 14px; transform: none; }
 }
 @media (pointer: coarse), (max-width: 640px) {
+  html .checkbox-row { min-height: 44px; align-items: center; }
+  html .checkbox-row input[type="checkbox"] { margin-top: 0; }
   html .btn,
   html .btn:is(.primary,.brand,.secondary,.tertiary,.tiny),
   html .od-base-page #method .method-intro__identity .btn { min-height: 44px; padding-block: 12px; }
@@ -257,5 +312,7 @@ html [data-dialect-text-reveal="element"][data-dialect-reveal-state="loaded"] { 
   html .route-tabs button { min-height: 44px; padding-block: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html .checkbox-row input[type="checkbox"]:not(:disabled):active { transform: none; }
+  html .checkbox-row input[type="checkbox"]:checked:not(:indeterminate):not(:disabled):active::before { transform: scale(.4286); }
   html *, html *::before, html *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

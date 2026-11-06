@@ -165,7 +165,7 @@ test("CF menus keep the original close toggle above the portrait panel without e
   assert.match(portraitFinalCss, /\.od-base-page \.topbar-inner:has\(\.has-staggered-menu\) > \.nav-toggle\s*\{[\s\S]*?display: inline-flex !important;/);
 });
 
-test("navigation menus require activation and preserve dismissal and keyboard behavior", () => {
+test("touch navigation menus preserve click, dismissal and keyboard behavior", () => {
   for (const compact of [false, true]) {
     const documentListeners = new Map<string, (event: Record<string, unknown>) => void>();
     const windowListeners = new Map<string, () => void>();
@@ -192,7 +192,7 @@ test("navigation menus require activation and preserve dismissal and keyboard be
     const toggle = element();
     const trigger = element();
     const option = element();
-    const service = Object.assign(element(), { querySelector: () => trigger });
+    const service = Object.assign(element(), { querySelector: (selector: string) => selector === ".mega-card" ? option : trigger });
     const nav = element();
     const bar = Object.assign(element(), {
       querySelector: (selector: string) => selector === ".nav" ? nav : service,
@@ -209,7 +209,7 @@ test("navigation menus require activation and preserve dismissal and keyboard be
     runInNewContext(`${source}\ninitMobileMenu();`, {
       document: documentMock,
       window: {
-        matchMedia: () => ({ matches: compact }), requestAnimationFrame: (callback: () => void) => callback(),
+        matchMedia: (query: string) => ({ matches: query.includes("max-width") && compact, addEventListener() {} }), requestAnimationFrame: (callback: () => void) => callback(),
         addEventListener: (name: string, handler: () => void) => windowListeners.set(name, handler),
         dispatchEvent() {},
       }, Event,
@@ -235,13 +235,12 @@ test("navigation menus require activation and preserve dismissal and keyboard be
     assert.equal(trigger.attributes.get("aria-expanded"), "false");
     assert.equal(documentMock.activeElement, trigger);
     assert.equal(bar.classList.contains("nav-open"), compact, "Escape closes the inner menu first");
-    activate(trigger, "keydown", { key: " ", preventDefault() {} });
+    activate(trigger, "keydown", { key: "ArrowDown", preventDefault() {} });
     assert.equal(trigger.attributes.get("aria-expanded"), "true");
     activate(trigger, "click", { preventDefault() {} });
     assert.equal(trigger.attributes.get("aria-expanded"), "false", "second activation closes the menu");
-    activate(trigger, "click", { ctrlKey: true, preventDefault() { assert.fail("modified navigation remains native"); } });
-    assert.equal(service.classList.contains("is-open"), false);
-    activate(trigger, "click", { preventDefault() {} });
+    activate(trigger, "click", { ctrlKey: true, preventDefault() {} });
+    assert.equal(service.classList.contains("is-open"), true, "the service button has no modified navigation target");
     documentListeners.get("pointerdown")!({ target: {} });
     assert.equal(service.classList.contains("is-open"), false);
     assert.equal(bar.classList.contains("nav-open"), false);

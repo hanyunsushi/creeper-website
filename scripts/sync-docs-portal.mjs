@@ -81,6 +81,8 @@ export async function portalUpdates() {
   const visualAssets = [
     "_next/static/chunks/app/layout-c7655b8c1aff5e8e.js",
     "_next/static/chunks/app/page-b9ef197b60c8e894.js",
+    "_next/static/chunks/app/pricing/page-8ed43470c351df48.js",
+    "_next/static/chunks/app/pricing-v1/page-8ed43470c351df48.js",
   ];
   const visualVersions = await Promise.all(visualAssets.map(async (asset) => [asset, digest(await readFile(path.join(sourceRoot, asset), "utf8"))]));
   const updates = new Map();
@@ -100,9 +102,11 @@ export async function portalUpdates() {
       next = next.replace(/<a\b[^>]*data-od-id="nav-console"[^>]*>[\s\S]*?<\/a>\s*/g, "")
         .replace(/(<a\b[^>]*data-od-id="nav-method"[^>]*>)/g,
           '<a class="nav-item" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>\n      $1');
+      next = next.replace(/<a\b([^>]*data-od-id="nav-services-trigger"[^>]*)>([\s\S]*?)<\/a>/g,
+        (_match, attributes, body) => `<button${attributes.replace(/\s+href="[^"]*"/, "")} type="button">${body}</button>`);
       for (const [asset, version] of visualVersions) {
-        const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        next = next.replace(new RegExp(`(${escaped})(?:\\?[^"\\s<]*)?`, "g"), `$1?portal=${version}`);
+        const escaped = asset.replace(/^_next\//, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        next = next.replace(new RegExp(`((?:_next/)?${escaped})(?:\\?[^"\\s<]*)?`, "g"), `$1?portal=${version}`);
       }
       if (!docs) return next;
       next = next.replace(/色彩只用注册调色板：暖象牙底、暖近黑文字、少量<strong>赤陶<\/strong>强调。同一视图(?:通常只保留 0–1 个赤陶焦点|用蓝色表达主要交互)，其余层次靠表面深浅、细边框与留白表达。/g, "色彩遵循第一设计系统：白色页面、中性灰文字与表面、<strong>Apple 蓝</strong>交互强调。同一视图用蓝色表达主要交互，其余层次靠表面深浅、细边框与留白表达。");
