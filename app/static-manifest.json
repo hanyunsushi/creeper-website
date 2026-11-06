@@ -556,7 +556,7 @@
     {
       "path": "static/fonts/courier-prime/OFL.txt",
       "bytes": 4403,
-      "sha256": "9a755af092b494944c99f471be6fddd19b006a448fefdc4717e4ee0aa09a97b0"
+      "sha256": "4b214c66d2635dbdadac3af741fc4e18ca40d67d87240efbde128e398062f371"
     },
     {
       "path": "static/fonts/inter/Inter-Variable.ttf",
@@ -565,8 +565,8 @@
     },
     {
       "path": "static/fonts/inter/OFL-1.1.txt",
-      "bytes": 4377,
-      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      "bytes": 4376,
+      "sha256": "5dd548d31a85f756e01d63e00d7faf1e324103ed3e9102fcbbabf2cc2db6dd39"
     },
     {
       "path": "static/fonts/source-han/SourceHanSerifCN-VF.woff2",
