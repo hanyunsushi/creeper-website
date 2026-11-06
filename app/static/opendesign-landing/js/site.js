@@ -2,6 +2,20 @@
    Scroll reveal · topbar hide/show · mobile menu · route tabs · pricing toggle · form validation */
 (function () {
   "use strict";
+
+  /* 组件绘制动画：逐帧响应尺寸变化，拆行完成后释放临时自然换行。 */
+  if (!window.__kreeperViewportResizeReady) {
+    window.__kreeperViewportResizeReady = true;
+    var viewportResizeTimer = 0;
+    window.addEventListener("resize", function () {
+      document.documentElement.setAttribute("data-viewport-resizing", "true");
+      window.clearTimeout(viewportResizeTimer);
+      viewportResizeTimer = window.setTimeout(function () {
+        document.documentElement.removeAttribute("data-viewport-resizing");
+      }, 280);
+    }, { passive: true });
+  }
+
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var activeKreeperBrand = null;
   var activeKreeperBrandCleanup = null;
@@ -217,7 +231,7 @@
       renderer: "svg",
       loop: false,
       autoplay: false,
-      path: "/opendesign-landing/assets/kreeper-logo-lottie-black.json?v=20260807-fraunces700-recovered",
+      path: "/opendesign-landing/assets/kreeper-logo-lottie-black.json?v=20261106-first-system",
       rendererSettings: { preserveAspectRatio: "xMinYMid meet" }
     });
 
@@ -413,7 +427,7 @@
     });
   }
 
-  /* ---------- Mobile menu ---------- */
+  /* ---------- Navigation menus: click to expand ---------- */
   function initMobileMenu() {
     var bar = document.querySelector("[data-topbar]");
     var toggle = document.querySelector("[data-nav-toggle]");
@@ -422,34 +436,28 @@
     if (!nav) return;
     var serviceMenu = bar.querySelector(".nav-demo");
     var serviceTrigger = serviceMenu && serviceMenu.querySelector("[data-od-id='nav-services-trigger']");
-    var restoringMenuFocus = false;
     var compactViewport = window.matchMedia("(max-width: 900px)");
-    var hoverCapable = window.matchMedia("(hover: hover)");
+
+    function setServiceOpen(open) {
+      if (!serviceMenu || !serviceTrigger) return;
+      serviceMenu.classList.toggle("is-open", open);
+      serviceTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+    }
 
     function setOpen(open) {
       bar.classList.toggle("nav-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "收起菜单" : "展开菜单");
       if (open) {
         bar.classList.remove("is-hidden");
         window.dispatchEvent(new Event("od-mobile-nav-open"));
-      }
-      if (!open && serviceMenu && serviceTrigger) {
-        serviceMenu.classList.remove("is-open");
-        serviceTrigger.setAttribute("aria-expanded", "false");
+      } else {
+        setServiceOpen(false);
       }
     }
 
     function isWithinMenuControl(target) {
       return Boolean(target && (toggle.contains(target) || nav.contains(target)));
-    }
-
-    function openForHover() {
-      if (!restoringMenuFocus && compactViewport.matches && hoverCapable.matches) setOpen(true);
-    }
-
-    function closeForHover(event) {
-      if (!compactViewport.matches || !hoverCapable.matches || isWithinMenuControl(event.relatedTarget)) return;
-      setOpen(false);
     }
 
     function closeAfterFocusLeaves() {
@@ -461,23 +469,20 @@
     toggle.addEventListener("click", function () {
       setOpen(!bar.classList.contains("nav-open"));
     });
-    toggle.addEventListener("mouseenter", openForHover);
-    toggle.addEventListener("mouseleave", closeForHover);
-    nav.addEventListener("mouseenter", openForHover);
-    nav.addEventListener("mouseleave", closeForHover);
-    toggle.addEventListener("focusin", openForHover);
     toggle.addEventListener("focusout", closeAfterFocusLeaves);
-    nav.addEventListener("focusin", openForHover);
     nav.addEventListener("focusout", closeAfterFocusLeaves);
     document.addEventListener("pointerdown", function (event) {
-      if (compactViewport.matches && !bar.contains(event.target)) setOpen(false);
+      if (serviceMenu && !serviceMenu.contains(event.target)) setServiceOpen(false);
+      if (compactViewport.matches && !isWithinMenuControl(event.target)) setOpen(false);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && bar.classList.contains("nav-open")) {
+      if (event.key !== "Escape") return;
+      if (serviceMenu && serviceMenu.classList.contains("is-open")) {
+        setServiceOpen(false);
+        serviceTrigger.focus();
+      } else if (bar.classList.contains("nav-open")) {
         setOpen(false);
-        restoringMenuFocus = true;
         toggle.focus();
-        restoringMenuFocus = false;
       }
     });
     window.addEventListener("od-account-menu-open", function () {
@@ -487,35 +492,25 @@
       setOpen(false);
     });
     if (serviceMenu && serviceTrigger) {
-      function setServiceOpen(open) {
-        serviceMenu.classList.toggle("is-open", open);
-        serviceTrigger.setAttribute("aria-expanded", open ? "true" : "false");
-      }
-
-      serviceMenu.addEventListener("mouseenter", function () {
-        setServiceOpen(true);
-      });
-      serviceMenu.addEventListener("mouseleave", function () {
-        setServiceOpen(false);
-      });
-      serviceMenu.addEventListener("focusin", function () {
-        setServiceOpen(true);
-      });
       serviceMenu.addEventListener("focusout", function () {
-        requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
           if (!serviceMenu.contains(document.activeElement)) setServiceOpen(false);
         });
       });
       serviceTrigger.addEventListener("click", function (event) {
-        if (!compactViewport.matches || serviceMenu.classList.contains("is-open")) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        setServiceOpen(true);
+        setServiceOpen(!serviceMenu.classList.contains("is-open"));
+      });
+      serviceTrigger.addEventListener("keydown", function (event) {
+        if (event.key !== " ") return;
+        event.preventDefault();
+        setServiceOpen(!serviceMenu.classList.contains("is-open"));
       });
     }
     bar.querySelectorAll(".nav a[href]").forEach(function (a) {
       a.addEventListener("click", function () {
-        if (a === serviceTrigger) return;
-        setOpen(false);
+        if (a !== serviceTrigger) setOpen(false);
       });
     });
   }

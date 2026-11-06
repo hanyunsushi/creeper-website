@@ -1,12 +1,19 @@
 ---
 title: Open Design Runtime
-updated: 2026-09-07
+updated: 2026-11-06
 sources:
   - app/components/OpenDesignBaseLanding.tsx
   - app/components/OpenDesignStaticPage.tsx
   - app/lib/openDesignPage.ts
   - public/opendesign-landing/
   - cf-runtime/
+  - app/static/portrait-final.css
+  - app/static/pillars-narrow.js
+  - app/static/opendesign-landing/css/site.css
+  - public/opendesign-landing/css/first-design-system.css
+  - app/static/opendesign-landing/css/first-design-system.css
+  - scripts/sync-docs-portal.mjs
+  - scripts/update-static-manifest.mjs
 ---
 
 # Open Design Runtime
@@ -28,19 +35,35 @@ This module turns the Open Design source pages into Next.js-rendered routes whil
 - `OpenDesignStaticPage` renders non-home routes, then mounts page-specific runtime, auth and content editing.
 - Styles and source scripts remain attached to the compiled page; React enhancements mount around the generated body rather than rebuilding it as a separate design.
 
+## First Design System Adapter
+
+`CANONICAL_TOPBAR` owns the rightmost `Console` link to `https://console.kreeper.cc/`. It sits after the compact toggle, outside the replaceable account mount, so anonymous/user/admin variants retain it. The portal synchronizer inserts it into both static HTML and Flight text; compilation produces source-rendered variants. It uses the ordinary white button:32px desktop and44px compact/touch. At≤600px the full-screen menu keeps its icon and accessible label within44px, header gaps are6px, and the docs page label sits below the expanded mark. The existing compact navigation and full-screen menu controls remain available. `tests/docs-portal-output.test.ts` covers the entry across session variants and representative static routes.
+
+The [design contract](../concepts/design-motion.md) is implemented by the shared `first-design-system.css`, its canonical copy and font files under `fonts/inter` and `fonts/courier-prime`. Shared `site.css` imports the adapter using its content digest; preserve import order and selector specificity against portrait and compiled styles. The canonical homepage/menu chunks retain runtime ownership, while their accent defaults and route timing match the current authority. Topbar theme selection lives in module `7577` of `app/static/_next/static/chunks/app/page-b9ef197b60c8e894.js`: the existing service-region branch selects `services` for the adapter palette, without changing the 72px boundary, region order, transparent media precedence or work handoff. `tests/cf-runtime-homepage.test.ts` executes that module against boundary/overlap/forward-reverse cases. The shared `site.js` `initMobileMenu` owns explicit click state for the compact navigation and both desktop/compact service submenus. CSS uses `.is-open`, without hover/focus disclosure selectors. The native service anchor retains its href for modified navigation; ordinary activation toggles the menu without anchor scrolling, and Space supports keyboard activation. Outside pointer/focus, link selection, Escape and existing menu-mutual-exclusion events dismiss the appropriate surface. The executable menu regression exercises both viewport branches. The globe document loads its own Inter/Resource Han faces, and its SVG module scales city text to a screen-pixel target.
+
+`scripts/sync-docs-portal.mjs` updates both HTML and Flight references for shared CSS/scripts and the homepage/layout chunks. It also synchronizes the docs label and handbook design paragraph without rebuilding or replacing report bodies. Regenerate the static manifest after asset changes. Parser hash baselines must be updated only after reviewing the compiled-page changes.
+
 ## Generated Boundary
 
 `app/generated/compiled-open-design/` is derived from `public/opendesign-landing/`. Change the owning source or compiler, run `pnpm compile:open-design`, and review generated diffs. Direct edits to generated JSON are not durable.
 
 Research-report regions have an additional source layer. Run `scripts/rebuild-commercial-reports-v6.mjs` before the Open Design compiler when report data, prose, bibliography assembly or chart runtime changes.
 
+## KOTV Proximity and Footer Boundary
+
+The canonical homepage chunk `app/static/_next/static/chunks/app/page-b9ef197b60c8e894.js`, module6068, owns proximity. This export has no separate source component; maintain the readable factory in place and synchronize HTML/Flight digests and the manifest with portal tools. Do not rebuild Next to replace the canonical frontend.
+
+Four `[data-work-grid-media]` wrappers remain fixed layout/hit regions. Only direct figure/image children scale around inherited inner corners, without pointer interception. Four reusable numeric-proxy GSAP `quickTo` animations write2D transforms; do not pass the CSS `scale` alias to `quickTo.resetTo`. The original1.5s/power2.out response and0.3–1.2 range remain. Current untransformed card boxes and `elementFromPoint` handle stationary-pointer scroll and footer/topbar occlusion. Leaving work restores artwork and KO copy. Window exit, media-query changes, document visibility and unmount clear state; touch/compact and reduced-motion modes restore immediately. No per-frame tween creation or document-coordinate cache remains.
+
+The first-system adapter keeps opaque white pair/runway surfaces and clip boundaries while avoiding added nested paint containment/isolation on footer/Lottie. Card wrappers and cover have no forced idle transform promotion. Existing sticky positions, runway distance and autoplay remain. Regressions are in `tests/work-proximity.test.ts`; visual evidence and GPU/browser limits are in [Testing](../guides/testing.md#first-design-system-acceptance).
+
 ## Shared Brand Mark
 
-The canonical topbar keeps its interactive black Lottie mark at `[data-kreeper-brand-lottie]`. Its animation source is the Fraunces 700 outlined vector asset `public/opendesign-landing/assets/kreeper-logo-lottie-black.json` with fixed `wght=700`, `opsz=86`, `SOFT=0`, and `WONK=1` axes; the runtime controls frame 0 and compact frame 18. The canonical footer mounts `[data-kreeper-footer-lottie]` with the matching white variant and stops it at frame 18, so the dark footer does not drift to a separately maintained PNG.
+The canonical topbar keeps its interactive black Lottie mark at `[data-kreeper-brand-lottie]`. Its animation source is the Fraunces 700 outlined vector asset `app/static/opendesign-landing/assets/kreeper-logo-lottie-black.json` with fixed `wght=700`, `opsz=86`, `SOFT=0`, and `WONK=1` axes; the runtime controls frame 0 and compact frame 18. The canonical footer mounts `[data-kreeper-footer-lottie]` with the matching white variant and stops it at frame 18, so the dark footer does not drift to a separately maintained PNG.
 
-Browser and installed-app icons are separate raster derivatives: `site-logo.png` is the transparent compact mark, while the Apple touch and PWA icon files use the opaque square treatment. They are rendered from the same frame-18 Lottie geometry with the visible `K + clay dot` centered in the square canvas. Cache versions live in `app/layout.tsx` and `public/manifest.webmanifest`; update all relevant versions with an asset change.
+Browser and installed-app icons are separate raster derivatives: `site-logo.png` is the transparent compact mark, while the Apple touch and PWA icon files use the opaque square treatment. They are rendered from the same frame-18 Lottie geometry with the visible compact mark centered in the square canvas. Cache versions live in `app/layout.tsx` and `public/manifest.webmanifest`; update all relevant versions with an asset change.
 
-The docs topbar keeps the Lottie wordmark fixed at expanded frame 0 and anchors “文档及后台” after its expanded geometry. Other pages retain their interactive mark. `WhoWeAre` mounts the same black expanded-frame Lottie for its horizontal-rail wordmark.
+The docs topbar keeps the Lottie wordmark fixed at expanded frame 0 and anchors “文档” after its expanded geometry with the same page gutter as the homepage. Other pages retain their interactive mark. `WhoWeAre` mounts the same black expanded-frame Lottie for its horizontal-rail wordmark.
 
 The docs shell owns the authenticated `控制面板 / KreeperAI` item on all five routes, including direct article loads. Its container is a `div`, not an article `section`, so the article filter cannot hide an active panel. The iframe markup keeps both `src="https://ai.kreeper.cc/admin/dashboard"` and `data-src` so the target can begin loading before authentication; the runtime reuses the same node, reveals it when the entry is activated, and keeps it mounted across auth hydration and logout. The active container explicitly restores opacity, visibility and a viewport-sized height, while the iframe fills that height. The React runtime dispatches `od-auth-session-change`; a root-scoped mutation observer and follow-up animation frames also catch the topbar's replace-and-rebuild hydration gap. Anonymous sessions keep the group hidden, but auth state no longer removes or blocks the already-mounted iframe.
 
@@ -58,7 +81,7 @@ The repository also tracks the complete CF Version 21 build snapshot under `cf-r
 
 ### Homepage Interaction Repair (2026-09-01)
 
-The tracked export keeps the original five-card co-creation sequence and visual keyframes. On desktop, the co-creation statement is released from the `.method-intro__copy` wrapper and spans the full two-column body rail instead of the legacy `9ch` cap; the bilingual copy remains in the left column while the identity block remains in the right column. The copy column is explicitly shrink-contained, and mobile restores a normal block wrapper so the wider desktop title cannot create page overflow. The identity block uses the existing black Kreeper Lottie expanded frame and the standard `btn brand` CTA at a 44px minimum height, without a supplemental arrow glyph. The portal entry dispatches its smooth-scroll refresh only after the five cards are mounted on the next animation frame, avoiding an intermediate empty-board measurement. Desktop `WhoWeAre` caches the card centers and right gallery viewport center during refresh, then selects the nearest card from track progress without forcing five layout reads on every scroll update; the left description follows the same index. Mobile remains a vertical card flow with no desktop track transform. The executable chunk and stylesheet references are versioned so the local Worker does not reuse stale hashed assets.
+The tracked export keeps the original five-card co-creation sequence and visual keyframes. On desktop, the co-creation statement is released from the `.method-intro__copy` wrapper and spans the full two-column body rail instead of the legacy `9ch` cap; the bilingual copy remains in the left column while the identity block remains in the right column. The copy column is explicitly shrink-contained, and mobile restores a normal block wrapper so the wider desktop title cannot create page overflow. The identity block uses the existing black Kreeper Lottie expanded frame and the standard `btn brand` CTA with the authority’s desktop/touch minimum height, without a supplemental arrow glyph. The portal entry dispatches its smooth-scroll refresh only after the five cards are mounted on the next animation frame, avoiding an intermediate empty-board measurement. Desktop `WhoWeAre` caches the card centers and right gallery viewport center during refresh, then selects the nearest card from track progress without forcing five layout reads on every scroll update; the left description follows the same index. Mobile remains a vertical card flow with no desktop track transform. The executable chunk and stylesheet references are versioned so the local Worker does not reuse stale hashed assets.
 
 ### Hero Globe Visibility Repair (2026-09-01)
 

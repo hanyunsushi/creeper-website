@@ -5,6 +5,7 @@ import test from "node:test";
 import vm from "node:vm";
 import { load } from "cheerio";
 import { docsArticles } from "../app/lib/docsArticles";
+import { getCanonicalTopbarMarkup } from "../app/lib/openDesignPage";
 
 const authFile = "app/static/_next/static/chunks/3250-40e9f57c9b26424e.js";
 const auth = readFileSync(authFile, "utf8");
@@ -15,6 +16,23 @@ const nav = (document: ReturnType<typeof load>) => document('[data-od-id="main-n
 
 test("authenticated and anonymous headers both retain the global menu mount", () => {
   assert.equal(auth.match(/"data-od-id":"header-split-cta"/g)?.length, 2);
+});
+
+test("Console remains the rightmost header action across session replacement and static hydration", () => {
+  for (const user of [null, { id: 1, username: "reader", email: "reader@example.test", role: "user" as const },
+    { id: 2, username: "editor", email: "editor@example.test", role: "admin" as const }]) {
+    const document = load(getCanonicalTopbarMarkup(user));
+    const entry = document('[data-od-id="nav-console"]');
+    assert.equal(entry.length, 1);
+    assert.equal(entry.attr("href"), "https://console.kreeper.cc/");
+    assert.equal(entry.parent().attr("class"), "page-wrapper topbar-inner");
+    assert.equal(entry.is(entry.parent().children().last()), true);
+  }
+  for (const route of ["", "/docs", "/docs/personal-ip", "/pricing", "/contact", "/team", "/login"]) {
+    const source = readFileSync(`app/static${route}/index.html`, "utf8");
+    assert.equal(load(source)('[data-od-id="nav-console"]').attr("href"), "https://console.kreeper.cc/");
+    assert.match(source, /nav-console[\s\S]*self\.__next_f/);
+  }
 });
 
 test("docs root mounts the same menu module and styles as article pages", () => {
@@ -39,10 +57,10 @@ test("portal output edits preserve Flight UTF-8 lengths and dollar references", 
   const { transformDocument, transformFlight } = await import("../scripts/sync-docs-portal.mjs");
   const text = "中文 $& </script>";
   const stream = `1:T${Buffer.byteLength(text).toString(16)},${text}2:["$","a",null,{"children":"旧标题"}]\n`;
-  const replaced = transformFlight(stream, (value: string) => value.replace("旧标题", "文档及后台"));
+  const replaced = transformFlight(stream, (value: string) => value.replace("旧标题", "文档"));
   assert.equal(transformFlight(replaced, (value: string) => value), replaced);
   const html = `<html><body><script>self.__next_f.push(${JSON.stringify([1, stream]).replace(/</g, "\\u003c")})</script></body></html>`;
-  const result = transformDocument(html, (value: string) => value.replace("旧标题", "文档及后台"));
+  const result = transformDocument(html, (value: string) => value.replace("旧标题", "文档"));
   assert.equal(load(result)("script").length, 1);
   const payload = JSON.parse(load(result)("script").html()!.slice("self.__next_f.push(".length, -1));
   assert.equal(payload[1], replaced);
@@ -63,7 +81,7 @@ for (const [article, { href }] of Object.entries(docsArticles)) {
     assert.equal(document("[data-od-static-page=docs]").attr("data-docs-article-page"), article);
     assert.ok(document(`[data-docs-article="${article}"]`).length);
     assert.deepEqual(nav(document), nav(home));
-    assert.equal(document(".docs-topbar-title").text(), "文档及后台");
+    assert.equal(document(".docs-topbar-title").text(), "文档");
     assert.ok(document(`script[src$="?portal=${authVersion}"]`).length);
   });
 }

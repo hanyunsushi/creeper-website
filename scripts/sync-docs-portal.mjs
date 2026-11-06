@@ -78,6 +78,11 @@ export async function portalUpdates() {
   const runtime = await readFile(path.join(sourceRoot, "opendesign-landing/js/site.js"), "utf8");
   const css = await readFile(path.join(sourceRoot, "opendesign-landing/css/site.css"), "utf8");
   const docsLayout = await readFile(path.join(sourceRoot, "_next/static/chunks/app/layout-fcdb5618e5534e8d.js"), "utf8");
+  const visualAssets = [
+    "_next/static/chunks/app/layout-c7655b8c1aff5e8e.js",
+    "_next/static/chunks/app/page-b9ef197b60c8e894.js",
+  ];
+  const visualVersions = await Promise.all(visualAssets.map(async (asset) => [asset, digest(await readFile(path.join(sourceRoot, asset), "utf8"))]));
   const updates = new Map();
   const oldAuth = path.join(sourceRoot, "_next/static/chunks/3250-16ded8d0ab842acc.js");
   if (await readFile(oldAuth, "utf8") !== auth) updates.set(oldAuth, auth);
@@ -86,13 +91,23 @@ export async function portalUpdates() {
     if (!source.includes("data-od-id=")) continue;
     const docs = filename.startsWith(path.join(sourceRoot, "docs") + path.sep);
     const transform = (value) => {
-      let next = value.replace(/(3250-(?:16ded8d0ab842acc|40e9f57c9b26424e)\.js)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(auth)}`)
+      let next = value.replaceAll("文档及后台", "文档").replace(/(3250-(?:16ded8d0ab842acc|40e9f57c9b26424e)\.js)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(auth)}`)
         .replace(/(layout-fcdb5618e5534e8d\.js)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(docsLayout)}`)
         .replace(/(\/opendesign-landing\/js\/site\.js)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(runtime)}`)
         .replace(/(\/opendesign-landing\/css\/site\.css)(?:\?[^"\s<]*)?/g, `$1?portal=${digest(css)}`)
-        .replace(/(<a\b[^>]*data-od-id="nav-docs"[^>]*>)[^<]*(<\/a>)/g, "$1文档及后台$2");
+        .replace(/(<a\b[^>]*data-od-id="nav-docs"[^>]*>)[^<]*(<\/a>)/g, "$1文档$2");
+      // 普通按钮：同时更新HTML与Flight中的共用顶栏，避免水合后入口丢失。
+      if (!next.includes('data-od-id="nav-console"')) {
+        next = next.replace(/(<button\b[^>]*data-nav-toggle[^>]*>[\s\S]*?<\/button>)/g,
+          '$1\n<a class="btn secondary console-entry" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>');
+      }
+      for (const [asset, version] of visualVersions) {
+        const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        next = next.replace(new RegExp(`(${escaped})(?:\\?[^"\\s<]*)?`, "g"), `$1?portal=${version}`);
+      }
       if (!docs) return next;
-      next = next.replace(/(<span\b[^>]*class="topbar-page-title docs-topbar-title"[^>]*>)[^<]*(<\/span>)/g, (_match, open, close) => `${open.replace(/aria-label="[^"]*"/, 'aria-label="文档及后台"')}文档及后台${close}`);
+      next = next.replace(/色彩只用注册调色板：暖象牙底、暖近黑文字、少量<strong>赤陶<\/strong>强调。同一视图(?:通常只保留 0–1 个赤陶焦点|用蓝色表达主要交互)，其余层次靠表面深浅、细边框与留白表达。/g, "色彩遵循第一设计系统：白色页面、中性灰文字与表面、<strong>Apple 蓝</strong>交互强调。同一视图用蓝色表达主要交互，其余层次靠表面深浅、细边框与留白表达。");
+      next = next.replace(/(<span\b[^>]*class="topbar-page-title docs-topbar-title"[^>]*>)[^<]*(<\/span>)/g, (_match, open, close) => `${open.replace(/aria-label="[^"]*"/, 'aria-label="文档"')}文档${close}`);
       for (const label of labels) {
         const text = home(`[data-od-id="${label}"]`).first().text();
         next = next.replace(new RegExp(`(<(?:a|strong)\\b[^>]*data-od-id="${label}"[^>]*>)[^<]*(<\\/(?:a|strong)>)`, "g"), (_match, open, close) => `${open}${text}${close}`);

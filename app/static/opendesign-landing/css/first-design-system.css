@@ -1,0 +1,277 @@
+/* Kreeper 第一设计系统：网站适配层；保留原信息架构、媒体与滚动场景。 */
+@font-face { font-family: "Inter"; src: url("/fonts/inter/Inter-Variable.ttf") format("truetype"); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; size-adjust: 125.53%; ascent-override: 77.1728%; descent-override: 19.2154%; line-gap-override: 0%; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime/CourierPrime-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; size-adjust: 125.53%; ascent-override: 77.1728%; descent-override: 19.2154%; line-gap-override: 0%; }
+
+/* 展示信息模块：白色页面、FAFAFA一级表面、白色二级、F2F2F7三级。 */
+html:root,
+html :is(.od-base-page, .od-static-page) {
+  --color-ivory-light: #fff !important;
+  --color-ivory-medium: #fafafa !important;
+  --color-ivory-dark: #fff !important;
+  --color-oat: #f2f2f7 !important;
+  --color-slate-dark: oklch(21% 0 0) !important;
+  --color-slate-medium: oklch(37% 0 0) !important;
+  --color-slate-light: oklch(37% 0 0) !important;
+  --color-cloud-dark: oklch(55.6% 0 0) !important;
+  --color-cloud-medium: #8e8e93 !important;
+  --color-cloud-light: oklch(92% 0 0) !important;
+  --color-clay: #0088ff !important;
+  --color-clay-deep: #0088ff !important;
+  --color-clay-interactive: color-mix(in srgb, #0088ff 84%, white) !important;
+  --color-focus: #0088ff !important;
+  --accent: #0088ff !important;
+  --accent-deep: #0088ff !important;
+  --focus: #0088ff !important;
+  --success: #34c759;
+  --warning: #ff8d28;
+  --danger: #ff383c;
+  --ink: oklch(21% 0 0) !important;
+  --anth-bg: #fff !important;
+  --anth-surface: #fff !important;
+  --anth-section: #fafafa !important;
+  --anth-raised: #fff !important;
+  --anth-panel: #f2f2f7 !important;
+  --anth-fg: oklch(21% 0 0) !important;
+  --anth-muted: oklch(37% 0 0) !important;
+  --anth-faint: oklch(55.6% 0 0) !important;
+  --anth-accent: #0088ff !important;
+  --anth-accent-2: #0088ff !important;
+  --anth-white: #fff !important;
+  --hero-olive: #0088ff !important;
+  --paper: #fff !important;
+  --paper-2: #fafafa !important;
+  --warm-white: #fff !important;
+  --ikb: #0088ff !important;
+  --font-body-latin: "Inter" !important;
+  --font-body-stack: "Inter", "Resource Han Rounded CN", sans-serif !important;
+  --font-body: "Inter", "Resource Han Rounded CN", sans-serif !important;
+  --font-sans: "Inter", "Resource Han Rounded CN", sans-serif !important;
+  --font-sans-guide: "Inter", "Resource Han Rounded CN", sans-serif !important;
+  --font-display: "Fraunces", "Source Han Serif SC", serif !important;
+  --font-serif-guide: "Fraunces", "Source Han Serif SC", serif !important;
+  --font-mono: "Courier Prime", "Resource Han Rounded CN", monospace !important;
+  --font-mono-guide: "Courier Prime", "Resource Han Rounded CN", monospace !important;
+  --ease-out: cubic-bezier(.2,.75,.2,1) !important;
+  --kreeper-page-gutter: clamp(20px, 1.875vw, 36px);
+}
+html:root, html body { cursor: auto !important; background: #fff !important; }
+html body, html .topbar { font-family: var(--font-body) !important; }
+html :is(h1,h2,h3,h4,h5,h6) { font-family: var(--font-display) !important; }
+html :is(p,button,input,textarea,select,.nav,.mega-card,.docs-sidebar,.platform-admin-sidebar) { font-family: var(--font-body) !important; }
+html :is(pre,code,kbd,samp,.numeric) { font-family: var(--font-mono) !important; }
+html ::selection { background: rgba(0,136,255,.2); color: inherit; }
+
+/* 展示信息模块：原绿色重点场景采用Apple蓝；深色媒体保留独立表面。 */
+html .od-base-page :is(.hero,.hero-main,.hero-intro,.hero-shift5),
+html .od-base-page :is(#pillars,.pillars-solutions,.pillars-solutions__sticky,.pillars-solutions__right,.pillars-solutions__mobile) { background: #0088ff !important; }
+/* 展示信息模块：服务项目蓝底延伸至视口两侧，白字保留原列表层级与07独立交接。 */
+html .od-base-page #services,
+html .od-base-page #services > .service-tech__sticky { background: #0088ff !important; }
+html .od-base-page #services > .service-tech__sticky {
+  --ink: #fff;
+  --fg: #fff;
+  --muted: rgba(255,255,255,.78);
+  --border-soft: rgba(255,255,255,.35);
+  color: #fff;
+}
+/* 展示信息模块：服务项目小字加重，2px分隔线保留原白色透明层级。 */
+html .od-base-page #services > .service-tech__sticky :is(.service-tech__label,.service-flow__copy-source),
+html .od-base-page #services > .service-tech__sticky .service-flow__title [lang="en"] { font-weight: 600; }
+html .od-base-page #services > .service-tech__sticky .service-flow__window { border-top-width: 2px; }
+html .od-base-page #services > .service-tech__sticky .service-flow__item { border-bottom-width: 2px; }
+
+/* 组件绘制动画：实体舞台裁切边界，不给嵌套的sticky/SVG添加paint containment。 */
+html .od-base-page .od-footer-sticky-pair,
+html .od-base-page .od-footer-cover-runway { background: #fff; }
+html .od-base-page .od-footer-sticky-pair { overflow: clip !important; }
+html .od-base-page .od-footer-cover { background: #fff !important; overflow: clip; will-change: auto; }
+html .od-base-page .od-footer-sticky-pair > .site-footer { overflow: clip; }
+/* 悬浮效果：命中区域保持静止，内部画面围绕原来的内侧角缩放。 */
+html .od-base-page #work .co-creation-work-card { will-change: auto; }
+html .od-base-page #work .co-creation-work-card > :is(figure,img) { transform-origin: inherit; pointer-events: none; }
+html .od-base-page .hero-aside__globe,
+html [class*="team_page"] .od-static-page--team { background: #fff !important; }
+html .od-base-page .hero-company-intro__body { font-family: var(--font-body) !important; }
+
+/* 顶栏 / 品牌标识：全站使用同一边距，文档标题与151px标识分开占位。 */
+html :is(.od-base-page,.od-static-page) .topbar-inner { width: 100%; max-width: none; margin: 0; padding-inline: var(--kreeper-page-gutter); font-family: var(--font-body) !important; }
+/* 顶栏：保留区域切换，Hero与服务舞台使用各自的Apple蓝配色。 */
+html .od-base-page .topbar:is([data-topbar-theme="hero-split"],[data-topbar-theme="services"]) {
+  --topbar-surface: #0088ff;
+  --page: #0088ff;
+  background: #0088ff !important; background-color: #0088ff !important;
+}
+html .od-base-page .topbar[data-topbar-theme="services"] {
+  --topbar-fg: #fff;
+  --topbar-border: transparent;
+  --topbar-button-surface: var(--ink);
+  --topbar-button-fg: #fff;
+  --fg: var(--topbar-fg);
+  --border: var(--topbar-border);
+}
+html .od-static-page--docs .docs-topbar-title { left: calc(var(--kreeper-page-gutter) + 151px + 20px) !important; font-size: 20px; line-height: 1.2; }
+html .brand-motion { flex-shrink: 0; }
+
+/* 项目超链接：移除括号，导航与页脚保留原色，以文字下划线反馈。 */
+html :is(.nav-item,.mega-card,.footer-link,.btn)::before,
+html :is(.nav-item,.mega-card,.footer-link,.btn)::after { content: none !important; }
+html :is(.od-base-page,.od-static-page) :is(.nav-item,.footer-link) { color: inherit !important; text-decoration: none !important; text-underline-offset: .22em; text-decoration-thickness: .07em; }
+html :is(.od-base-page,.od-static-page) :is(.nav-item,.footer-link):is(:hover,:focus-visible) { color: inherit !important; text-decoration: underline !important; }
+
+/* 悬浮下拉菜单：16px白色表面、12px内距、40/44px选项与中性悬浮底。 */
+html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega {
+  width: max-content; min-width: 0; max-width: calc(100vw - 16px);
+  margin: 0; padding: 0; border: 1px solid oklch(92% 0 0); border-radius: 16px;
+  background: #fff !important; color: var(--ink) !important;
+  box-shadow: 0 4px 24px rgba(0,0,0,.05);
+}
+html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega-list { padding: 12px; gap: 2px; }
+html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega .mega-card {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px;
+  color: var(--ink) !important; font: 400 14px/20px var(--font-body); font-weight: 400 !important;
+  text-align: center; text-decoration: none !important;
+  transition: background-color .3s ease, color .3s ease;
+}
+html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega-card:is(:hover,:focus-visible) { background: #f0f0f0; color: var(--ink) !important; text-decoration: none !important; outline: none; }
+html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega-card strong { font: inherit; font-weight: 400 !important; }
+html :is(.od-base-page,.od-static-page) .topbar .nav-demo:not(.is-open) .nav-demo-panel { visibility: hidden; pointer-events: none; }
+@media (min-width: 901px) {
+  html .topbar :is(.nav-demo-panel,.auth-account-panel) {
+    top: calc(100% + 8px); padding: 0; z-index: 1100; transition: none;
+  }
+  html .topbar .nav-demo-panel { left: 50%; transform: translateX(-50%); }
+  html .topbar .auth-account-panel { right: 0; transform: none; }
+  html .topbar :is(.nav-demo-panel,.auth-account-panel)::before { top: -8px; height: 8px; }
+  html .topbar .nav-demo.is-open .nav-demo-panel,
+  html .topbar .auth-account-menu.is-open .auth-account-panel {
+    transition: grid-template-rows .2s cubic-bezier(.77,0,.175,1), opacity .3s cubic-bezier(.77,0,.175,1);
+  }
+  html .topbar .nav-demo.is-open .nav-demo-panel { transform: translateX(-50%); }
+  html .topbar .auth-account-menu.is-open .auth-account-panel { transform: none; }
+}
+
+/* 顶栏 / 普通按钮：窄屏导航点击展开，44px控件与单一白色菜单面。 */
+@media (max-width: 900px) {
+  html :is(.od-base-page,.od-static-page) .topbar .topbar-inner > .nav-toggle {
+    width: 44px !important; height: 44px !important; min-width: 44px; flex: 0 0 44px !important; padding: 0;
+    border: 1px solid oklch(87% 0 0); border-radius: 8px;
+    background: #fff; color: var(--ink);
+    transition: background-color .3s ease; cursor: pointer;
+  }
+  html :is(.od-base-page,.od-static-page) .topbar .nav-toggle:is(:hover,:active,[aria-expanded="true"]) { background: #f0f0f0; color: var(--ink); }
+  html :is(.od-base-page,.od-static-page) .topbar .nav-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav {
+    --fg: var(--ink); --page: #fff;
+    top: calc(100% + 8px); right: var(--kreeper-page-gutter);
+    width: max-content; min-width: 144px; max-width: calc(100vw - 2 * var(--kreeper-page-gutter));
+    padding: 12px; gap: 2px; border: 1px solid oklch(92% 0 0); border-radius: 16px;
+    background: #fff !important; color: var(--ink) !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,.05);
+  }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav::before { display: none; }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav .nav-item {
+    width: 100%; min-height: 44px; height: auto; padding: 12px;
+    justify-content: flex-start; border-radius: 8px;
+    font: 400 14px/20px var(--font-body); font-weight: 400 !important;
+  }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav .nav-item:is(:hover,:focus-visible) { background: #f0f0f0; text-decoration: none !important; }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav .nav-demo-panel .mega {
+    width: 100%; max-width: 100%; border: 0; border-radius: 8px;
+    background: #fafafa !important; box-shadow: none;
+  }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav .nav-demo-panel .mega-list { padding: 4px; }
+  html :is(.od-base-page,.od-static-page) .topbar.nav-open .nav .nav-demo-panel .mega-card { justify-content: flex-start; text-align: left; }
+}
+
+/* 强调按钮：蓝底、32px高、8px角；300ms提亮，同色外ring不改变布局。 */
+html .btn,
+html .btn:is(.primary,.brand,.secondary,.tertiary,.tiny),
+html .od-base-page #method .method-intro__identity .btn {
+  --button-bg: #0088ff; --button-fg: #fff; --button-border: #0088ff;
+  --button-bg-hover: color-mix(in srgb,#0088ff 84%,white); --button-fg-hover: #fff; --button-border-hover: var(--button-bg-hover);
+  min-height: 32px; padding: 6px 10px; border: 0; border-radius: 8px;
+  background: var(--button-bg); color: var(--button-fg) !important;
+  box-shadow: 0 0 0 1px var(--button-border); font: 500 13px/20px var(--font-body);
+  text-decoration: none; transform: none;
+  transition: background-color .3s ease, box-shadow .3s ease, color .3s ease;
+}
+html .btn:is(:hover,:active),
+html .od-base-page #method .method-intro__identity .btn:is(:hover,:active) { background: var(--button-bg-hover); color: var(--button-fg-hover) !important; box-shadow: 0 0 0 2px var(--button-border-hover); transform: none; }
+html .btn:is(.primary,.brand) {
+  --button-bg: #0088ff; --button-fg: #fff; --button-border: #0088ff;
+  --button-bg-hover: color-mix(in srgb,#0088ff 84%,white); --button-fg-hover: #fff; --button-border-hover: var(--button-bg-hover);
+}
+/* 普通按钮：白色实体底，悬浮灰色，固定1px边缘。 */
+html .btn:is(.secondary,.tertiary,.tiny) { --button-bg: #fff; --button-fg: oklch(37% 0 0); --button-border: oklch(87% 0 0); --button-bg-hover: #f0f0f0; --button-fg-hover: oklch(37% 0 0); --button-border-hover: oklch(87% 0 0); }
+html .btn:is(.secondary,.tertiary,.tiny):is(:hover,:active) { box-shadow: 0 0 0 1px var(--button-border-hover); }
+html .btn:focus-visible { outline: none; background: var(--button-bg-hover); box-shadow: 0 0 0 2px white, 0 0 0 4px var(--accent); }
+/* 顶栏 / 普通按钮：Console在所有尺寸保留最右位置，触摸命中区44px。 */
+html :is(.od-base-page,.od-static-page) .topbar-inner:has(> .console-entry) { column-gap: 8px; }
+html .topbar .console-entry { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 900px) {
+  html .topbar .console-entry { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  html :is(.od-base-page,.od-static-page) .topbar-inner:has(> .console-entry) { column-gap: 6px !important; }
+  html .topbar-inner:has(> .console-entry) > .nav-toggle { margin-left: 0 !important; }
+  html .topbar-inner:has(> .console-entry) > .nav-actions { margin-left: auto !important; }
+  /* 普通按钮：手机全屏菜单保留图形和可访问名称，给Console留出空间。 */
+  html .topbar:has(.console-entry) .split-menu.has-staggered-menu,
+  html .topbar:has(.console-entry) .staggered-menu-wrapper { width: 44px !important; min-width: 44px; flex: 0 0 44px !important; }
+  html .topbar:has(.console-entry) .sm-toggle { width: 44px !important; min-height: 44px; padding: 0 !important; }
+  html .topbar:has(.console-entry) .sm-toggle-textWrap { display: none; }
+}
+html :is(.field-error,.form-status.is-error) { color: var(--danger); }
+html .field :is(input,textarea)[aria-invalid="true"] { border-color: var(--danger); }
+
+/* 切换路由：40px轨道与32px选项、单一中性跟随面，触摸放大命中区。 */
+html .route-tabs { min-height: 40px; padding: 4px; border: 0; border-radius: 16px; background: #f0f0f0; box-shadow: none; }
+html .route-tabs::before { top: 4px; bottom: 4px; border-radius: 12px; background: #fafafa; box-shadow: none; transition: transform .24s cubic-bezier(.215,.61,.355,1), width .24s cubic-bezier(.215,.61,.355,1); }
+html .route-tabs button { min-height: 32px; padding: 6px 14px; border-radius: 12px; font: 500 13px/20px var(--font-body); color: oklch(37% 0 0); }
+html .route-tabs button:is(:hover,:focus-visible,[aria-selected="true"]) { color: oklch(37% 0 0); }
+html .route-tabs button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(29,39,51,.16); }
+
+/* 悬浮菜单按钮：保留MENU/CLOSE图形，只让控件表面变蓝，无扩散水波。 */
+html .sm-toggle-origin-fill { display: none; }
+html .sm-toggle { transition: background-color .3s ease, color .3s ease; }
+html .sm-toggle[data-hovered="true"],
+html .staggered-menu-wrapper[data-open] .sm-toggle[data-hovered="true"] { background: #0088ff !important; color: #fff !important; }
+html :is(.od-base-page,.od-static-page) .staggered-menu-panel { --sm-accent: #0088ff; background: #fff !important; }
+html .staggered-menu-panel .sm-panel-item:is(:hover,:focus-visible) { color: #0088ff; }
+html .sm-panel-item::after { color: #0088ff !important; }
+html .docs-report-article { --rv6-focus: #0088ff; --rv6-success: #34c759; --rv6-warning: #ff8d28; --rv6-error: #ff383c; --rv6-clay: #0088ff; }
+
+/* 悬浮效果：普通展示卡保留表面、尺寸和位置，仅增加中性阴影。 */
+html .tile:is(:hover,:focus-visible) { background: var(--tile-bg); box-shadow: 0 8px 28px rgba(0,0,0,.08); transform: none; }
+html .od-base-page .method-card:is(:hover,:focus-visible) .method-card__motion { transform: none; }
+html .od-base-page .method-board:has(.method-card:is(:hover,:focus-visible)) .method-card .method-card__body { background: var(--page) !important; }
+
+/* 组件绘制动画：缩放期间文字自然换行，避免拆行重建重复播放入场。 */
+html[data-viewport-resizing] :is(.reveal-lines,.dialect-text-reveal) .line,
+html[data-viewport-resizing] .dialect-reveal-line { display: contents; white-space: normal; opacity: 1; transform: none; translate: none; clip-path: none; transition: none; animation: none; }
+.dialect-reveal-line { white-space: normal; }
+.dialect-reveal-line,
+[data-dialect-text-reveal="element"] { animation-timing-function: cubic-bezier(.16,1,.3,1) !important; }
+html .reveal-lines .line { transition-duration: 1.008s; transition-timing-function: cubic-bezier(.16,1,.3,1); }
+html .reveal-lines.is-inview .line { transition-delay: calc(var(--line, 0) * 38ms); }
+html [data-reveal] { transition-duration: 1.008s; transition-timing-function: cubic-bezier(.16,1,.3,1); }
+html [data-dialect-reveal-state="loaded"] .dialect-reveal-line,
+html [data-dialect-text-reveal="element"][data-dialect-reveal-state="loaded"] { animation: firstSystemTextEnter 1.008s cubic-bezier(.16,1,.3,1) var(--dialect-reveal-delay,.05s) both; }
+@keyframes firstSystemTextEnter { from { clip-path: inset(0 0 100% 0); transform: translateY(1em); opacity: 0; } to { clip-path: inset(0); transform: none; opacity: 1; } }
+
+@media (max-width: 600px) {
+  html .od-static-page--docs .topbar-inner .brand-motion { transform: translateY(-8px); }
+  html .od-static-page--docs .docs-topbar-title { top: auto; bottom: 4px; left: var(--kreeper-page-gutter) !important; font-size: 14px; transform: none; }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  html .btn,
+  html .btn:is(.primary,.brand,.secondary,.tertiary,.tiny),
+  html .od-base-page #method .method-intro__identity .btn { min-height: 44px; padding-block: 12px; }
+  html :is(.od-base-page,.od-static-page) .topbar :is(.nav-demo-panel,.auth-account-panel) .mega .mega-card { min-height: 44px; }
+  html .route-tabs button { min-height: 44px; padding-block: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

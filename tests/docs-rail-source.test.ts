@@ -85,7 +85,7 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(globals, /body:has\(\.od-static-page--docs\) #main-content-wrapper/);
   assert.match(
     pageParser,
-    /page === "docs"[\s\S]*addTopbarPageTitle\(topbarMarkup, "文档及后台", "docs-topbar-title"\)/,
+    /page === "docs"[\s\S]*addTopbarPageTitle\(topbarMarkup, "文档", "docs-topbar-title"\)/,
   );
   assert.match(pageParser, /topbar-page-title \$\{modifierClass\}/);
   assert.match(siteCss, /\.topbar-page-title\s*\{[^}]*position:\s*absolute;[^}]*left:\s*clamp\(20px, 2\.5vw, 40px\);[^}]*font-size:\s*28px/s);
@@ -94,7 +94,7 @@ test("docs uses the third sidebar demo for article routes and the fourth demo fo
   assert.match(docsHtml, /@media \(max-width: 960px\)[\s\S]*\.platform-admin-sidebar\s*\{[^}]*display:\s*none/s);
   assert.match(docsHtml, /\.platform-admin-sidebar\.is-mobile-open\s*\{[^}]*display:\s*flex/s);
   assert.match(canonicalDocsHtml, /data-docs-control-panel/);
-  assert.match(canonicalDocsHtml, /文档及后台/);
+  assert.match(canonicalDocsHtml, /文档/);
   assert.doesNotMatch(canonicalDocsHtml, /auth-sub2-dashboard|Kreeper &amp; AI 后台/);
   assert.match(canonicalSiteRuntime, /od-auth-session-change/);
   assert.ok(canonicalAuthChunkName, "canonical docs auth chunk is present");

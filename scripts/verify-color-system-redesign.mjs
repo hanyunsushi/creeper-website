@@ -32,8 +32,8 @@ const extractTopbar = (source) =>
   source.match(/<(header|div)\b[^>]*data-od-id=(["'])topbar\2[^>]*>[\s\S]*?<\/\1>/i)?.[0] ?? "";
 
 const globeAssetPaths = (html) => ({
-  script: html.match(/<script[^>]+src="\.\/assets\/([^"']+\.js)"/)?.[1],
-  stylesheet: html.match(/<link[^>]+href="\.\/assets\/([^"']+\.css)"/)?.[1],
+  script: html.match(/<script[^>]+src="\.\/assets\/([^"'?]+\.js)(?:\?[^"']*)?"/)?.[1],
+  stylesheet: html.match(/<link[^>]+href="\.\/assets\/([^"'?]+\.css)(?:\?[^"']*)?"/)?.[1],
 });
 
 const checks = [
@@ -541,16 +541,25 @@ const checks = [
     pass: () => !existsSync(join("app/components/FullScreenMenu.tsx")),
   },
   {
-    name: "global CSS uses the Anthropic warm paper token",
-    pass: () => read("app/globals.css").includes("--anth-bg: #f5f4ed"),
+    name: "first design system uses white page and neutral surface layers",
+    pass: () => {
+      const css = read("public/opendesign-landing/css/first-design-system.css");
+      return css.includes("--anth-bg: #fff !important") && css.includes("--anth-section: #fafafa !important") && css.includes("--anth-panel: #f2f2f7 !important");
+    },
   },
   {
-    name: "global CSS uses the Anthropic near-black token",
-    pass: () => read("app/globals.css").includes("--anth-fg: #141413"),
+    name: "first design system uses neutral text roles",
+    pass: () => {
+      const css = read("public/opendesign-landing/css/first-design-system.css");
+      return css.includes("--anth-fg: oklch(21% 0 0) !important") && css.includes("--anth-muted: oklch(37% 0 0) !important") && css.includes("--anth-faint: oklch(55.6% 0 0) !important");
+    },
   },
   {
-    name: "global CSS uses the Anthropic terracotta action token",
-    pass: () => read("app/globals.css").includes("--anth-accent: #c96442"),
+    name: "first design system uses Apple blue with distinct status colors",
+    pass: () => {
+      const css = read("public/opendesign-landing/css/first-design-system.css");
+      return css.includes("--anth-accent: #0088ff !important") && css.includes("--success: #34c759") && css.includes("--warning: #ff8d28") && css.includes("--danger: #ff383c");
+    },
   },
   {
     name: "global CSS defines guide font stacks",
@@ -560,20 +569,19 @@ const checks = [
     },
   },
   {
-    name: "global CSS has final Anthropic enforcement after legacy and motion blocks",
+    name: "first design system adapter is synchronized and imported by source and canonical styles",
     pass: () => {
-      const css = read("app/globals.css");
-      return (
-        css.includes("Anthropic EOF override") &&
-        css.lastIndexOf("Anthropic EOF override") > css.lastIndexOf("EOF color-guide enforcement") &&
-        css.lastIndexOf("Anthropic EOF override") > css.lastIndexOf("Component motion layer") &&
-        css.includes("--anth-surface: #faf9f5") &&
-        css.includes("--anth-accent-2: #d97757")
-      );
+      const adapter = read("public/opendesign-landing/css/first-design-system.css");
+      return adapter === read("app/static/opendesign-landing/css/first-design-system.css") &&
+        read("app/globals.css").startsWith('@import "../public/opendesign-landing/css/first-design-system.css";') &&
+        ["public", "app/static"].every((prefix) => read(`${prefix}/opendesign-landing/css/site.css`).startsWith('@import url("./first-design-system.css?v=')) &&
+        adapter.includes('--font-body-stack: "Inter", "Resource Han Rounded CN", sans-serif !important') &&
+        adapter.includes('--font-display: "Fraunces", "Source Han Serif SC", serif !important') &&
+        adapter.includes('--font-mono: "Courier Prime", "Resource Han Rounded CN", monospace !important');
     },
   },
   {
-    name: "Guizang effect uses color-system warm paper instead of hardcoded blue-white",
+    name: "Guizang effect retains token-based color and its original visual intensity",
     pass: () => !read("app/components/GuizangAsciiBackground.tsx").includes("rgba(255,255,255"),
   },
   {

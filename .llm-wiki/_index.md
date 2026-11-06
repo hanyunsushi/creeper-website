@@ -1,6 +1,6 @@
 ---
 title: Creeper & Co Website Wiki
-updated: 2026-09-20
+updated: 2026-11-06
 ---
 
 [Project Authority](../agent.md)
@@ -21,7 +21,7 @@ updated: 2026-09-20
 
 # Concepts
 
-- [Design and Motion Contract](concepts/design-motion.md) - Visual language, locators and animation invariants
+- [Design and Motion Contract](concepts/design-motion.md) - First design system adapter, locators and animation invariants
 
 # APIs
 

@@ -14,7 +14,7 @@
     />
     <title>长沙 / 深圳 / 宁乡 Globe</title>
     <link rel="preload" href="./worldTopoJson.json" as="fetch" crossorigin />
-    <script type="module" crossorigin src="./assets/index-DMWPPJWs.js"></script>
+    <script type="module" crossorigin src="./assets/index-DMWPPJWs.js?v=20261106-first-system"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Ckg4NHgp.css">
     <style>
       @font-face {
@@ -35,20 +35,13 @@
         unicode-range: U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-2EBEF;
       }
 
-      @font-face {
-        font-family: "Smiley Sans Body";
-        src: url("/fonts/brand/SmileySans-Oblique.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 100 900;
-        font-display: swap;
-        unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
-      }
+      @font-face { font-family: "Inter"; src: url("/fonts/inter/Inter-Variable.ttf") format("truetype"); font-style: normal; font-weight: 100 900; font-display: swap; }
 
       :root,
       .city-name-button,
       .city-svg-label__text,
       .dot-legend {
-        font-family: "Smiley Sans Body", "Resource Han Rounded CN", sans-serif;
+        font-family: "Inter", "Resource Han Rounded CN", sans-serif;
       }
 
       .app-shell > .topbar,
@@ -87,7 +80,7 @@
         max-width: none;
         margin-inline: 0;
         height: 100vh;
-        background: #faf9f5;
+        background: #fff;
       }
 
       .globe-svg,
@@ -95,6 +88,11 @@
         transform: none;
         transform-origin: center;
       }
+      /* 展示信息：第一设计系统字体与地名配色，保留嵌入式地球尺寸/透明层。 */
+      :root { --paper: #fff; --ink: #8e8e93; --sky: #0088ff; }
+      .city-svg-label__text { fill: #8e8e93; font-weight: 400; }
+      .city-svg-label--muted .city-svg-label__text { fill: #b8b8bd; }
+      .city-name-button { font-size: 12px; font-weight: 400; }
     </style>
   </head>
   <body>

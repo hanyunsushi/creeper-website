@@ -88,7 +88,7 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
       </div>
       <a class="nav-item" href="/#method" data-od-id="nav-method">共创机制</a>
       <a class="nav-item" href="/pricing" data-od-id="nav-pricing">方案价格</a>
-      <a class="nav-item" href="/docs" data-od-id="nav-docs">文档及后台</a>
+      <a class="nav-item" href="/docs" data-od-id="nav-docs">文档</a>
       <a class="nav-item" href="/contact" data-od-id="nav-contact">联系</a>
     </nav>
     <div class="nav-actions" data-od-id="nav-actions">
@@ -116,6 +116,8 @@ export const CANONICAL_TOPBAR = `<header class="topbar" data-topbar data-system-
       </div>
     </div>
     <button class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false" data-nav-toggle data-od-id="nav-toggle"><span></span></button>
+    <!-- 普通按钮：独立于账户挂载区，始终作为顶栏最右侧的控制台入口。 -->
+    <a class="btn secondary console-entry" href="https://console.kreeper.cc/" data-od-id="nav-console">Console</a>
   </div>
 </header>`;
 
@@ -210,7 +212,7 @@ export const CANONICAL_FOOTER = `<footer class="site-footer footer-wrap" data-od
           <div class="footer-bottom-text"><span>© 2026 Kreeper &amp; Co</span><br><span data-od-id="footer-tagline">WILL makes it happen · 志所在，事竟成</span></div>
           <ul class="footer-bottom-list" aria-label="常用入口">
             <li><a href="/contact" class="footer-bottom-link" aria-label="联系"><svg viewBox="0 0 32 32" fill="none"><path d="M5 9.5C5 8.12 6.12 7 7.5 7h17C25.88 7 27 8.12 27 9.5v13c0 1.38-1.12 2.5-2.5 2.5h-17A2.5 2.5 0 0 1 5 22.5v-13Z" stroke="currentColor" stroke-width="2"/><path d="m7 10 9 7 9-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-            <li><a href="/docs" class="footer-bottom-link" aria-label="文档及后台"><svg viewBox="0 0 32 32" fill="none"><path d="M9 5h10l4 4v18H9V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 5v5h5M12 15h8M12 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></li>
+            <li><a href="/docs" class="footer-bottom-link" aria-label="文档"><svg viewBox="0 0 32 32" fill="none"><path d="M9 5h10l4 4v18H9V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 5v5h5M12 15h8M12 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></li>
             <li><a href="/pricing" class="footer-bottom-link" aria-label="价格方案"><svg viewBox="0 0 32 32" fill="none"><path d="M7 8h18v16H7V8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 13h10M11 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></li>
           </ul>
         </div>
@@ -312,7 +314,7 @@ export const addTopbarPageTitle = (topbarMarkup: string, title: string, modifier
 
 export const getPageTopbarMarkup = (page: OpenDesignPageName, topbarMarkup: string) =>
   page === "docs"
-    ? addTopbarPageTitle(topbarMarkup, "文档及后台", "docs-topbar-title")
+    ? addTopbarPageTitle(topbarMarkup, "文档", "docs-topbar-title")
     : topbarMarkup;
 
 export const scopeDocumentSelectors = (css: string, page: OpenDesignPageName) => {

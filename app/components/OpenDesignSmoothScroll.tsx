@@ -44,6 +44,9 @@ export default function OpenDesignSmoothScroll() {
     const previousScrollRestoration = window.history.scrollRestoration;
     const hasHashTarget = Boolean(window.location.hash);
     let rafId = 0;
+    let resizeFrame = 0;
+    let resizeTimer = 0;
+    let lastResizeRefresh = -Infinity;
     let lenis: Lenis | null = null;
 
     const readSavedScrollPosition = () => {
@@ -148,8 +151,18 @@ export default function OpenDesignSmoothScroll() {
     };
 
     const handleResize = () => {
-      scheduleRefresh(80);
-      scheduleRefresh(260);
+      if (!resizeFrame) resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = 0;
+        lenis?.resize();
+        const now = performance.now();
+        if (now - lastResizeRefresh >= 120) {
+          lastResizeRefresh = now;
+          ScrollTrigger.refresh();
+        }
+        ScrollTrigger.update();
+      });
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(refreshScrollSystems, 160);
     };
 
     const handleAssetSettled = () => {
@@ -204,6 +217,7 @@ export default function OpenDesignSmoothScroll() {
 
     if (!reduceMotion.matches) {
       lenis = new Lenis({
+        autoResize: false,
         duration: 1.05,
         easing: easeOutExpo,
         lerp: 0.11,
@@ -259,6 +273,8 @@ export default function OpenDesignSmoothScroll() {
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.clear();
       if (rafId) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimer);
       saveScrollPosition();
       lenis?.destroy();
       window.history.scrollRestoration = previousScrollRestoration;

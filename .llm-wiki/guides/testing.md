@@ -1,6 +1,6 @@
 ---
 title: Website Testing
-updated: 2026-09-20
+updated: 2026-11-06
 sources:
   - package.json
   - tests/
@@ -21,11 +21,10 @@ pnpm test:website-auth
 pnpm verify:oci
 pnpm verify:color-system
 pnpm exec tsc --noEmit
-pnpm build
 git diff --check
 ```
 
-Do not run `pnpm build` and TypeScript checking concurrently because both can update `.next/types`.
+Canonical releases use `app/static`; do not run Next build to replace this export. Compile Open Design templates, synchronize portal HTML/Flight references and regenerate the manifest instead.
 
 ## Risk-Based Selection
 
@@ -36,7 +35,7 @@ Do not run `pnpm build` and TypeScript checking concurrently because both can up
 - Docs control panel: run `pnpm exec tsx --test tests/docs-rail-source.test.ts tests/admin-source.test.ts`, `pnpm exec tsc --noEmit`, and `node scripts/verify-canonical-static.mjs`; verify `app/static/docs/index.html` contains the authenticated control-panel markup and its referenced `_next` assets exist. Separately inspect the target response for `X-Frame-Options` and `Content-Security-Policy` before claiming the iframe is usable.
 - Animation, layering, overflow, video/canvas or responsive behavior: add a real browser after machine contracts pass.
 - Initial route entry: open a fresh browser context on a clean local port, sample `performance.getEntriesByType("navigation")[0].type === "navigate"`, the `shift5-route-transition-pending` gate, loader stage changes (`navigating -> revealing`) and main visibility. The first entry must not be inferred from a completed screenshot alone.
-- Homepage motion regression: after compiling Open Design, verify at `1280x720` that `#method h2` spans the full content rail, the identity block contains the rendered black expanded Lottie SVG, the `开始共创` CTA is 44px high with the standard `btn brand` treatment and no supplemental arrow glyph, and all five method cards remain present. Verify the method image layers do not carry a permanent `will-change` hint and opt in only on hover/focus.
+- Homepage motion regression: after compiling Open Design, verify at `1280x720` that `#method h2` spans the full content rail, the identity block contains the rendered black expanded Lottie SVG, the `开始共创` CTA follows the current desktop/touch minimum height with the standard `btn brand` treatment and no supplemental arrow glyph, and all five method cards remain present. Verify the method image layers do not carry a permanent `will-change` hint and opt in only on hover/focus.
 - Co-creation and 07 focus regression: open service 07 and sample horizontal progress; the card center nearest the right gallery viewport center must be the only `.is-active` card and match `data-active-index` plus the left description panel. Mobile keeps the upper text/lower horizontal gallery composition and does not apply desktop track transforms.
 - Homepage mobile regression: hard-refresh a clean local process at `390x844`; require `scrollWidth` to equal the viewport, the compact 112px Hero globe to be visible in the upper-right shell, the method title and identity block to remain inside the 14px page gutter, all five method cards and `stance`/`pillars`/`services`/`work` sections to be reachable, and the topbar to retain its existing transition behavior.
 - Hero globe iframe regression: the local Wrangler config must route `/opendesign-landing/anthropic-globe` through `run_worker_first`; the local wrapper serves the directory without a redirect and the globe HTML `<base>` preserves relative map/module URLs. At `390x844`, `360x800` and desktop, the embedded frame must contain one SVG with five paths and the page must have no horizontal overflow.
@@ -73,6 +72,24 @@ The OCI release gate additionally requires the candidate archive SHA-256, zero s
 The tracked runtime export includes the independent source-map module set plus the restored `app/lib/sub2/types.ts` contract and standard `[scope]` route directory, so the full repository passes TypeScript checking and Next production build without altering the Worker bundle.
 
 For the 2026-09-08 local homepage motion repair, use a code-and-runtime contract suite: assert that `site.js?v=20260908-home-entry1` restores a direct two-frame reveal without a font-promise dependency and does not implement a second Shift5 gate; on a live refresh, assert `.od-base-page` has no inline visibility lock and Shift5 reaches `revealing`; assert every manifest path, byte count and SHA-256 entry against disk; then run the focused homepage suite, full `pnpm test:website-auth`, color verification, TypeScript, affected-script syntax checks and `git diff --check`. The recorded result is 11/11 focused checks, 159/159 full tests and 44/44 color checks.
+
+## First Design System Acceptance
+
+The isolated first-system/Console release passes182/182 full tests, color44/44, canonical static and TypeScript checks. It contains211 static assets. The independent uncommitted Authentik, Golden Skate replacement and earlier responsive work are excluded. The Console entry is exercised on desktop1481×816 and phone360×800/390×844:32/44px button height, rightmost placement, no horizontal overflow, retained entry after hydration, docs mark/label separation, and real click navigation to the Console home. Authentication writes and cross-engine/physical-touch coverage are not inferred from this check.
+
+Run the core commands after synchronizing the public/canonical adapter, HTML/Flight digests and static manifest. The current color guard checks the first design system's page/surface, text, accent/status and font-role aliases plus adapter/import equality; historical warm/Clay literal declarations no longer count as the active palette. Preserve the existing autoplay, visual-density, component and auth checks. Reviewed parser baselines include the intended “文档” label and handbook design paragraph.
+
+Browser checks cover homepage, docs overview/article, pricing, contact and team at representative desktop and phone widths. Check the blue logo dot, native cursor, hero/pillar backgrounds, globe labels, nav/footer underline hover/focus with unchanged text color, original region-dependent homepage topbar transitions with hero-split and service-region palettes replaced, service dropdown, MENU hover/focus and open/Escape. Buttons require separate primary/secondary and desktop/touch samples. Pricing cycle selection must still change its content.
+
+The focused topbar/menu regression run passes 57/57, including execution of the canonical theme module at its 72px boundary, media-cover precedence, service/work overlap and reverse transition. Desktop browser sampling confirms blue/white services, transparent/ink co-creation and blue Hero; the service dropdown uses 40px rows, 14px/20px/400 text, 12px inset, a 16px white panel and neutral/ink keyboard feedback without underlines. Check compact navigation and service submenus with mouse and keyboard: hover/focus alone must stay closed, click toggles, the service trigger must not scroll the page, outside click dismisses, and Escape closes the child before the parent while restoring focus. The compact toggle must measure 44×44px; submenu options must be at least44px with no horizontal overflow. Compact panels size to content with a144px minimum; all dropdown/compact menu options omit underlines while desktop top-level links retain them. Current394×816 browser measurements confirm144px panel width,44×44px toggle,44px child options and no page overflow. Desktop option focus retains ink text and no underline; the top-level service trigger stays white with its underline.
+
+Service/footer checks retain600-weight labels/subtitles/actions and2px rules. `tests/work-proximity.test.ts` executes canonical module6068:240 ticker frames allocate four reusable animations, wrappers retain layout size, stationary-pointer scroll updates distance, occlusion restores scale, and mode/document-exit/visibility/unmount clear state. The pre-fix factory created964 animations and failed current-geometry handling. Run with the focused homepage/portal suites:60/60 passed, plus color44/44, canonical static/TypeScript and diff checks.
+
+At1481×816, repeat KO-card center/edge entry/exit, scroll KOTV/footer forward and backward, then enter footer whitespace. Outer card transforms must remainnone while inner artwork scales in2D, then returns to1; Lottie continues playing. At390×844,360×800 and844×390, verify zero horizontal overflow and cleared inner transforms after rotation. Pair/runway remain opaque white; pair/cover/footer clip, footer/Lottie containment remainsnone, and cover/card will-change isauto. These browser samples did not reproduce blue/black rectangular spill or card disappearance after repair; this does not establish a universal compositor/GPU or cross-engine guarantee. Reset viewport overrides and retain the local preview.
+
+For resize, use 1440×900, 390×844, 360×800, 360×640, 768×1024 and 844×390, including portrait → landscape → portrait without reload. Require page `scrollWidth === innerWidth`, readable work copy and functioning pillar forward/reverse changes. Confirm the docs logo/page label/menu do not collide and that the sidebar and scroll root still work. Inspect route-stage progression and final visibility after navigation; retain the reduced-motion source contract. Discrete viewport changes do not establish a measured FPS improvement during continuous native window dragging or physical touch.
+
+The current adaptation is local-only. Full production, authenticated write flows, physical touch, cross-browser and an actual reduced-motion browser run are separate acceptance boundaries. Keep the user-requested preview open and reset temporary viewport overrides after testing.
 
 ## See Also
 

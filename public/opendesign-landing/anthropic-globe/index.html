@@ -13,9 +13,16 @@
     />
     <title>长沙 / 深圳 / 宁乡 Globe</title>
     <link rel="preload" href="./worldTopoJson.json" as="fetch" crossorigin />
-    <script type="module" crossorigin src="./assets/index-DMWPPJWs.js"></script>
+    <script type="module" crossorigin src="./assets/index-DMWPPJWs.js?v=20261106-first-system"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Ckg4NHgp.css">
     <style>
+      @font-face { font-family: "Inter"; src: url("/fonts/inter/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+      @font-face { font-family: "Resource Han Rounded CN"; src: url("/fonts/brand/ResourceHanRoundedCN-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+      :root { --paper: #fff; --ink: #8e8e93; --sky: #0088ff; font-family: "Inter", "Resource Han Rounded CN", sans-serif; }
+      .city-svg-label__text, .city-name-button, .dot-legend { font-family: "Inter", "Resource Han Rounded CN", sans-serif; }
+      .city-svg-label__text { fill: #8e8e93; font-weight: 400; }
+      .city-svg-label--muted .city-svg-label__text { fill: #b8b8bd; }
+      .city-name-button { font-size: 12px; font-weight: 400; }
       .app-shell > .topbar,
       .wordmark {
         display: none !important;

@@ -26,6 +26,8 @@ stale website source files from the dedicated OCI checkout, rebuilds
 The deployment preserves the `oci_website_data` volume and the host-only Resend
 secret. The local `3100` runtime remains a development compatibility preview only.
 
+The publisher labels the candidate image with the source Git revision and verifies the unchanged content-overrides SHA-256/field count after application replacement. It creates the shared recovery baseline before switching. Cleanup is a separate exact plan passed to the shared retention tool; the publisher does not automatically prune images/build cache or scan rollback tags for removal.
+
 The current retention and recovery contract is [Operations Retention](operations-retention.md).
 Keep the active image and up to three usable rollback releases, accumulating missing
 history through real releases. The shared recovery command runs separately before a

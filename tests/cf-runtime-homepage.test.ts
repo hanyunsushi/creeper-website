@@ -15,6 +15,51 @@ const narrowVideoExit = readFileSync("app/static/video-exit-narrow.js", "utf8");
 const narrowPillars = readFileSync("app/static/pillars-narrow.js", "utf8");
 const narrowWhoWeAre = readFileSync("app/static/whoweare-narrow.js", "utf8");
 const portraitFinalCss = readFileSync("app/static/portrait-final.css", "utf8");
+
+test("topbar follows service color while preserving region thresholds and handoff precedence", () => {
+  const chunk = readFileSync("app/static/_next/static/chunks/app/page-b9ef197b60c8e894.js", "utf8");
+  const factory = chunk.slice(chunk.indexOf("7577:") + 5, chunk.indexOf("9995:"));
+  const header = { dataset: {} as Record<string, string> };
+  let regions: Array<{ selector: string; top: number; bottom: number }> = [];
+  let cover: { top: number; bottom: number } | undefined;
+  let onUpdate = () => {};
+  const root = {
+    querySelector: (selector: string) => selector === "[data-topbar]" ? header
+      : selector === ".od-video-exit-triptych__cover" && cover ? { getBoundingClientRect: () => cover } : null,
+    querySelectorAll: () => regions.map(region => ({
+      matches: (selector: string) => selector === region.selector,
+      getBoundingClientRect: () => ({ left: 0, right: 1481, ...region }),
+    })),
+  };
+  const plugin = { create: (options: { onUpdate: () => void }) => { onUpdate = options.onUpdate; return { kill() {} }; }, refresh() {} };
+  const dependencies: Record<number, unknown> = {
+    8880: { useEffect: (effect: () => void) => effect() },
+    582: { os: { registerPlugin() {} } }, 9581: { u: plugin },
+  };
+  const require = Object.assign((id: number) => dependencies[id], {
+    d: (target: { default?: () => void }, definitions: { default: () => () => void }) => { target.default = definitions.default(); },
+  });
+  const exports: { default?: () => void } = {};
+  runInNewContext(`(${factory.trim().replace(/,$/, "")})`, {
+    document: { querySelector: () => root },
+    window: { innerWidth: 1481, addEventListener() {}, requestAnimationFrame(callback: () => void) { callback(); return 0; } },
+    MutationObserver: class { observe() {} },
+  })({}, exports, require);
+  exports.default!();
+  const region = (selector: string, top = 0) => ({ selector, top, bottom: 816 });
+  const expectTheme = (theme: string) => { onUpdate(); assert.equal(header.dataset.topbarTheme, theme); };
+  expectTheme("hero-split");
+  regions = [region("#services", 73)]; expectTheme("hero-split");
+  regions = [region("#services", 72)]; expectTheme("services");
+  regions.push(region(".whoweare-act3")); expectTheme("light");
+  regions.pop(); expectTheme("services");
+  regions = [region("#method")]; expectTheme("transparent-ink");
+  regions = [region(".pillars-solutions")]; expectTheme("transparent");
+  regions = [region("#services")]; cover = { top: 72, bottom: 100 }; expectTheme("transparent-ink");
+  cover.bottom = 0; expectTheme("services");
+  regions = [region("#work")]; expectTheme("light");
+});
+
 const runtimeManifest = JSON.parse(readFileSync("app/static-manifest.json", "utf8")) as {
   files: Array<{ path: string; bytes: number; sha256: string }>;
   staticFiles: number;
@@ -120,53 +165,102 @@ test("CF menus keep the original close toggle above the portrait panel without e
   assert.match(portraitFinalCss, /\.od-base-page \.topbar-inner:has\(\.has-staggered-menu\) > \.nav-toggle\s*\{[\s\S]*?display: inline-flex !important;/);
 });
 
-test("CF dropdown toggle closes and Escape restores focus without reopening on hover devices", () => {
-  const classes = new Set<string>();
-  const listeners = new Map<string, () => void>();
-  const documentListeners = new Map<string, (event: { key: string }) => void>();
-  const attributes = new Map<string, string>();
-  let closeHandler = () => {};
-  let focusCount = 0;
-  const closeButton = {
-    addEventListener: (_event: string, handler: () => void) => { closeHandler = handler; },
-  };
-  const toggle = {
-    getAttribute: (name: string) => attributes.get(name),
-    setAttribute: (name: string, value: string) => attributes.set(name, value),
-    addEventListener: (name: string, handler: () => void) => listeners.set(name, handler),
-    focus: () => { focusCount++; listeners.get("focusin")?.(); },
-  };
-  const nav = { querySelector: () => closeButton, addEventListener: () => {} };
-  const bar = {
-    querySelector: (selector: string) => selector === ".nav" ? nav : null,
-    querySelectorAll: () => [],
-    classList: {
-      toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name),
-      remove: (name: string) => classes.delete(name),
-      contains: (name: string) => classes.has(name),
-    },
-  };
-  const source = runtimeSite.slice(runtimeSite.indexOf("function initMobileMenu()"), runtimeSite.indexOf("/* ---------- Route tabs (services, docs, etc.) ---------- */"));
-  runInNewContext(`${source}\ninitMobileMenu();`, {
-    document: {
+test("navigation menus require activation and preserve dismissal and keyboard behavior", () => {
+  for (const compact of [false, true]) {
+    const documentListeners = new Map<string, (event: Record<string, unknown>) => void>();
+    const windowListeners = new Map<string, () => void>();
+    const element = () => {
+      const classes = new Set<string>();
+      const attributes = new Map<string, string>();
+      const listeners = new Map<string, Array<(event: Record<string, unknown>) => void>>();
+      const descendants = new Set<unknown>();
+      return {
+        attributes, listeners, descendants,
+        contains(target: unknown) { return target === this || descendants.has(target); },
+        setAttribute: (name: string, value: string) => attributes.set(name, value),
+        addEventListener(name: string, handler: (event: Record<string, unknown>) => void) {
+          listeners.set(name, [...listeners.get(name) ?? [], handler]);
+        },
+        classList: {
+          toggle: (name: string, enabled: boolean) => enabled ? classes.add(name) : classes.delete(name),
+          remove: (name: string) => classes.delete(name),
+          contains: (name: string) => classes.has(name),
+        },
+        focus() { documentMock.activeElement = this; },
+      };
+    };
+    const toggle = element();
+    const trigger = element();
+    const option = element();
+    const service = Object.assign(element(), { querySelector: () => trigger });
+    const nav = element();
+    const bar = Object.assign(element(), {
+      querySelector: (selector: string) => selector === ".nav" ? nav : service,
+      querySelectorAll: () => [trigger, option],
+    });
+    service.descendants.add(trigger); service.descendants.add(option);
+    for (const child of [service, trigger, option]) nav.descendants.add(child);
+    const documentMock = {
+      activeElement: null as unknown,
       querySelector: (selector: string) => selector === "[data-topbar]" ? bar : toggle,
-      addEventListener: (name: string, handler: (event: { key: string }) => void) => documentListeners.set(name, handler),
-    },
-    window: { matchMedia: () => ({ matches: true }), addEventListener: () => {}, dispatchEvent: () => {} },
-    Event,
-  });
-  listeners.get("mouseenter")?.();
-  assert.ok(classes.has("nav-open"));
-  listeners.get("click")?.();
-  assert.equal(classes.has("nav-open"), false);
-  assert.equal(attributes.get("aria-expanded"), "false");
-  listeners.get("click")?.();
-  assert.ok(classes.has("nav-open"));
-  documentListeners.get("keydown")?.({ key: "Escape" });
-  assert.equal(classes.has("nav-open"), false);
-  assert.equal(focusCount, 1);
-  listeners.get("focusin")?.();
-  assert.ok(classes.has("nav-open"), "intentional focus should still open the hover menu");
+      addEventListener: (name: string, handler: (event: Record<string, unknown>) => void) => documentListeners.set(name, handler),
+    };
+    const source = runtimeSite.slice(runtimeSite.indexOf("function initMobileMenu()"), runtimeSite.indexOf("/* ---------- Route tabs (services, docs, etc.) ---------- */"));
+    runInNewContext(`${source}\ninitMobileMenu();`, {
+      document: documentMock,
+      window: {
+        matchMedia: () => ({ matches: compact }), requestAnimationFrame: (callback: () => void) => callback(),
+        addEventListener: (name: string, handler: () => void) => windowListeners.set(name, handler),
+        dispatchEvent() {},
+      }, Event,
+    });
+    const activate = (target: typeof toggle, name: string, event: Record<string, unknown> = {}) => {
+      for (const handler of target.listeners.get(name) ?? []) handler(event);
+    };
+    for (const target of [toggle, service, trigger, nav]) {
+      activate(target, "mouseenter"); activate(target, "focusin");
+    }
+    assert.equal(bar.classList.contains("nav-open"), false, "hover and focus must not open navigation");
+    assert.equal(service.classList.contains("is-open"), false, "hover and focus must not open services");
+    if (compact) {
+      activate(toggle, "click");
+      assert.equal(toggle.attributes.get("aria-expanded"), "true");
+      assert.equal(toggle.attributes.get("aria-label"), "收起菜单");
+    }
+    let prevented = false;
+    activate(trigger, "click", { preventDefault() { prevented = true; } });
+    assert.equal(prevented, true, "opening the menu must not scroll to the service anchor");
+    assert.equal(trigger.attributes.get("aria-expanded"), "true");
+    documentListeners.get("keydown")!({ key: "Escape" });
+    assert.equal(trigger.attributes.get("aria-expanded"), "false");
+    assert.equal(documentMock.activeElement, trigger);
+    assert.equal(bar.classList.contains("nav-open"), compact, "Escape closes the inner menu first");
+    activate(trigger, "keydown", { key: " ", preventDefault() {} });
+    assert.equal(trigger.attributes.get("aria-expanded"), "true");
+    activate(trigger, "click", { preventDefault() {} });
+    assert.equal(trigger.attributes.get("aria-expanded"), "false", "second activation closes the menu");
+    activate(trigger, "click", { ctrlKey: true, preventDefault() { assert.fail("modified navigation remains native"); } });
+    assert.equal(service.classList.contains("is-open"), false);
+    activate(trigger, "click", { preventDefault() {} });
+    documentListeners.get("pointerdown")!({ target: {} });
+    assert.equal(service.classList.contains("is-open"), false);
+    assert.equal(bar.classList.contains("nav-open"), false);
+    if (compact) {
+      activate(toggle, "click"); activate(toggle, "click");
+      assert.equal(toggle.attributes.get("aria-expanded"), "false");
+      activate(toggle, "click");
+      documentListeners.get("keydown")!({ key: "Escape" });
+      assert.equal(documentMock.activeElement, toggle);
+      assert.equal(toggle.attributes.get("aria-expanded"), "false");
+      activate(toggle, "focusin");
+      assert.equal(bar.classList.contains("nav-open"), false, "restored focus must not reopen");
+      activate(toggle, "click"); windowListeners.get("od-action-menu-open")!();
+      assert.equal(bar.classList.contains("nav-open"), false);
+    }
+    activate(trigger, "click", { preventDefault() {} });
+    activate(option, "click");
+    assert.equal(service.classList.contains("is-open"), false, "selecting a link closes menus");
+  }
 });
 
 test("CF runtime keeps Three Pillars as a narrow scroll-controlled slider", () => {

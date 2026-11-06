@@ -16,6 +16,7 @@ cd "$project_root"
 node scripts/verify-canonical-static.mjs
 [[ "$oci_root" == /home/ubuntu/kreeper-website ]] || { echo 'Refusing unreviewed deployment directory' >&2; exit 1; }
 readonly release_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+readonly source_revision="$(git rev-parse HEAD)"
 readonly archive="$(mktemp -t website-oci).tar.gz"
 trap 'rm -f "$archive" "${archive%.tar.gz}"' EXIT
 tar_options=()
@@ -38,12 +39,13 @@ COPYFILE_DISABLE=1 tar "${tar_options[@]}" -C "$project_root" -czf "$archive" \
 readonly archive_hash="$(shasum -a 256 "$archive" | cut -d ' ' -f1)"
 ssh "${ssh_options[@]}" "$oci_host" "umask 077; mkdir -p '$oci_root'; mkdir '$oci_root/.incoming-$release_id'"
 scp -q "${ssh_options[@]}" "$archive" "$oci_host:$oci_root/.incoming-$release_id/source.tar.gz"
-ssh "${ssh_options[@]}" "$oci_host" bash -s -- "$oci_root" "$release_id" "$archive_hash" <<'REMOTE'
+ssh "${ssh_options[@]}" "$oci_host" bash -s -- "$oci_root" "$release_id" "$archive_hash" "$source_revision" <<'REMOTE'
 set -euo pipefail
 umask 077
 root="$1"
 release_id="$2"
 archive_hash="$3"
+source_revision="$4"
 stage="$root/.incoming-$release_id"
 backup="/home/ubuntu/website-backups/$release_id"
 exec 9>"$root/.deploy.lock"
@@ -57,6 +59,10 @@ test -f "$root/oci/.env" || { echo 'Provision OCI server environment before publ
 docker volume inspect oci_website_data >/dev/null
 test "$(docker inspect kreeper-website --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')" = oci_website_data
 sudo -n python3 /usr/local/lib/kreeper-oci-operations/recovery.py website --apply
+content_contract() {
+  docker exec kreeper-website node -e 'const fs=require("fs"),crypto=require("crypto"),p="/app/data/content-overrides.json";if(!fs.existsSync(p)){console.log("absent");process.exit(0)}const b=fs.readFileSync(p),d=JSON.parse(b);console.log(JSON.stringify({sha256:crypto.createHash("sha256").update(b).digest("hex"),fields:Object.values(d.pages||{}).reduce((n,p)=>n+Object.keys(p).length,0)}))'
+}
+previous_content="$(content_contract)"
 mkdir -p "$backup"
 docker cp kreeper-website:/app/data "$backup/content"
 chmod -R go-rwx "$backup"
@@ -64,7 +70,7 @@ cp "$root/oci/.env" "$backup/runtime.env"
 tar -czf "$backup/runtime.tar.gz" -C "$root" app oci package.json pnpm-lock.yaml
 previous_image="$(docker inspect kreeper-website --format '{{.Image}}')"
 docker tag "$previous_image" "kreeper-website:rollback-$release_id"
-docker build -f "$stage/oci/Dockerfile" -t "kreeper-website:candidate-$release_id" "$stage"
+docker build --label "org.opencontainers.image.revision=$source_revision" -f "$stage/oci/Dockerfile" -t "kreeper-website:candidate-$release_id" "$stage"
 mv "$root/app" "$backup/source-app"
 mv "$stage/app" "$root/app"
 cp "$stage"/oci/* "$root/oci/"
@@ -86,26 +92,12 @@ printf '\n'
 docker inspect kreeper-website --format 'image={{.Image}} health={{.State.Health.Status}} restarts={{.RestartCount}}'
 test "$(docker inspect kreeper-website --format '{{.Image}}')" = "$(docker image inspect "kreeper-website:candidate-$release_id" --format '{{.Id}}')"
 test "$(docker inspect kreeper-website --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Name}}{{end}}{{end}}')" = oci_website_data
+test "$(content_contract)" = "$previous_content" || { echo 'Content contract changed during deployment; inspect before cleanup' >&2; exit 1; }
+printf 'source=%s content=%s\n' "$source_revision" "$previous_content"
 for route in / /docs /contact /api/auth/settings; do
   curl -fsS --max-time 15 "http://127.0.0.1:3000$route" -o /dev/null
 done
-mapfile -t old_candidates < <(docker image ls 'kreeper-website:candidate-*' --format '{{.Repository}}:{{.Tag}}')
-for image_ref in "${old_candidates[@]}"; do
-  [[ -n "$image_ref" ]] && docker image rm "$image_ref"
-done
-mapfile -t website_rollbacks < <(
-  docker image ls 'kreeper-website:rollback-*' --format '{{.Repository}}:{{.Tag}}' |
-    while IFS= read -r image_ref; do
-      created="$(docker image inspect "$image_ref" --format '{{.Created}}')"
-      printf '%s\t%s\n' "$created" "$image_ref"
-    done | sort -r | cut -f2-
-)
-for index in "${!website_rollbacks[@]}"; do
-  if (( index >= 3 )); then
-    docker image rm "${website_rollbacks[$index]}"
-  fi
-done
-docker image prune -f
-docker builder prune -af
+# 清理只由已seal的精确保留清单执行；发布脚本不扫描删除历史或全局prune。
+echo 'Review and seal the website retention plan before removing release artifacts.'
 printf 'Release %s; rollback image kreeper-website:rollback-%s; backup %s\n' "$release_id" "$release_id" "$backup"
 REMOTE

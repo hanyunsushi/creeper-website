@@ -1,3 +1,4 @@
+@import url("./first-design-system.css?v=4eab642cca43");
 /* Creeper & Co — shared design system (Claude / Anthropic 风格)
    暖纸面 · 克制赤陶 · Serif 表达 / Sans 操作 / Mono 数字 */
 
@@ -260,7 +261,7 @@ img { max-width: 100%; }
 }
 .nav-demo-panel::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; height: 12px; background: transparent; pointer-events: auto; }
 .nav-demo-panel > * { overflow: hidden; }
-.nav-demo:hover .nav-demo-panel, .nav-demo:focus-within .nav-demo-panel {
+.nav-demo.is-open .nav-demo-panel {
   grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-20%, 0); transition-delay: 0s;
 }
 .caret { width: 1.25rem; height: 1.25rem; display: inline-grid; place-items: center; transform: translateY(1px) rotate(0deg); transform-origin: 50% 50%; transition: transform .2s ease-in-out; }
@@ -269,7 +270,7 @@ img { max-width: 100%; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.nav-demo:hover .caret, .nav-demo:focus-within .caret,
+.nav-demo.is-open .caret,
 .split-trigger:hover .caret, .split-trigger:focus-visible .caret { transform: translateY(1px) rotate(180deg); }
 .mega {
   width: min(760px, calc(100vw - 40px)); margin-top: 4px;
@@ -738,8 +739,6 @@ img { max-width: 100%; }
     transition: grid-template-rows .25s var(--ease-out);
   }
   .topbar.nav-open .nav .nav-demo-panel::before { display: none; }
-  .topbar.nav-open .nav .nav-demo:hover .nav-demo-panel,
-  .topbar.nav-open .nav .nav-demo:focus-within .nav-demo-panel,
   .topbar.nav-open .nav .nav-demo.is-open .nav-demo-panel { grid-template-rows: 1fr; pointer-events: auto; }
   .topbar.nav-open .nav .nav-demo-panel .mega {
     width: 100%;
